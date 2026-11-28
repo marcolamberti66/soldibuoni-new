@@ -188,7 +188,7 @@ export function calcolaAvvisi(stato) {
 
   // 5. Consumi rispetto al riferimento ARERA
   const luce = consumoAnnuo(stato, 'luce');
-  if (luce?.affidabile && luce.annuo > RIFERIMENTO_ARERA.luce.annuo * 1.35) {
+  if (luce?.affidabile && luce.annuo > RIFERIMENTO_ARERA.luce.annuo * 1.5) {
     av.push({
       id: `cons-luce-${Math.round(luce.annuo / 100)}`, livello: 'info', categoria: 'luce',
       titolo: 'Consumi di luce sopra il riferimento',
@@ -196,7 +196,7 @@ export function calcolaAvvisi(stato) {
     });
   }
   const gas = consumoAnnuo(stato, 'gas');
-  if (gas?.affidabile && casa.riscaldamento === 'gas_autonomo' && gas.annuo > RIFERIMENTO_ARERA.gas.annuo * 1.35) {
+  if (gas?.affidabile && casa.riscaldamento === 'gas_autonomo' && gas.annuo > RIFERIMENTO_ARERA.gas.annuo * 1.5) {
     av.push({
       id: `cons-gas-${Math.round(gas.annuo / 100)}`, livello: 'info', categoria: 'gas',
       titolo: 'Consumi di gas sopra il riferimento',

@@ -11,6 +11,7 @@ import Account from './Account.jsx';
 import { useAccount } from '../../casa/sync.js';
 import { vociCosto, calendarioAnno, nomeMese } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
+import CasaDisegno from './CasaDisegno.jsx';
 
 export function Avviso({ a, vai }) {
   const ico = a.livello === 'info' ? 'info' : 'allerta';
@@ -71,8 +72,10 @@ export default function Panoramica({ stato, vai }) {
           <p className="ca-dash-k">Intanto, una stima</p>
           <p className="ca-stima-n"><span className="num">{eur(st.mese)}</span> al mese di luce, gas e TARI</p>
           <p className="ca-muted">Per una casa come la tua{st.citta ? ` a ${st.citta.citta}` : ''}, ai prezzi ARERA di questo trimestre. Ogni documento che carichi sostituisce la stima con il dato vero.</p>
-          <div className="ca-stima-v">
-            {st.voci.map((v) => <span key={v.cat}><IconaCategoria cat={v.cat} size={28} /> {v.label} <b className="num">{eur(v.anno / 12)}</b></span>)}
+          <div className="ca-stima-casa">
+            <CasaDisegno stima vai={vai} titolo={stato.casa?.titolo}
+              voci={st.voci.map((v) => ({ cat: v.cat, mensile: v.anno / 12, fonte: 'stima' }))}
+              mancanti={vociAttese(stato.casa).filter((c) => !st.voci.find((v) => v.cat === c))} />
           </div>
         </div>
         <Completa mancanti={vociAttese(stato.casa)} vai={vai} />
@@ -115,10 +118,10 @@ export default function Panoramica({ stato, vai }) {
       <section className="ca-dash-s" aria-labelledby="dash-costo">
         <div className="ca-h2-row"><h2 className="ca-h2" id="dash-costo">Quanto costa la casa</h2></div>
         <div className="ca-card ca-costo">
+          <div className="ca-costo-g">
+          <CasaDisegno voci={costi.voci} mancanti={mancanti} titolo={stato.casa?.titolo} vai={vai} />
+          <div>
           <p className="ca-costo-tot"><span className="num">{eur(costi.totale)}</span> l'anno <span className="ca-costo-m">· <span className="num">{eur(costi.totale / 12)}</span> al mese</span></p>
-          <div className="ca-stack" role="img" aria-label={costi.voci.map((v) => `${v.label} ${Math.round(v.quota)}%`).join(', ')}>
-            {costi.voci.map((v) => <span key={v.cat} style={{ flexGrow: v.anno, background: CATEGORIE[v.cat].colore }} />)}
-          </div>
           <div className="ca-split">
             {costi.gruppi.map((g) => <div key={g.g}><span className="ca-kpi-l">{g.label}</span><span className="num">{eur(g.anno)}</span></div>)}
           </div>
@@ -137,6 +140,8 @@ export default function Panoramica({ stato, vai }) {
                 <span className="ca-costo-v"><span className="num">{eur(v.anno)}</span><small className="num">{eur(v.mensile)}/mese</small></span>
               </button>
             ))}
+          </div>
+          </div>
           </div>
         </div>
       </section>

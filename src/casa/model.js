@@ -1,3 +1,4 @@
+import { LUCE, GAS } from '../data/energia.js';
 // ─────────────────────────────────────────────────────────────
 // Modello dati di "La tua casa".
 // Pensato per essere sincronizzato 1:1 con le tabelle Supabase
@@ -72,12 +73,12 @@ export const RISCALDAMENTO = {
   altro: 'Altro o non so',
 };
 
-// Riferimento ARERA "cliente domestico tipo": 2.700 kWh/anno con 3 kW,
-// 1.400 Smc/anno di gas (riscaldamento autonomo). È un riferimento di
+// Riferimento ARERA "cliente domestico tipo", lo stesso dei prezzi in src/data/energia.js:
+// 2.000 kWh/anno con 3 kW per la luce, 1.100 Smc/anno per il gas. È un riferimento di
 // regolazione, non una media statistica per numero di persone.
 export const RIFERIMENTO_ARERA = {
-  luce: { annuo: 2700, unita: 'kWh', nota: 'Cliente domestico tipo ARERA: 2.700 kWh/anno, 3 kW' },
-  gas:  { annuo: 1400, unita: 'Smc', nota: 'Cliente domestico tipo ARERA: 1.400 Smc/anno, riscaldamento autonomo' },
+  luce: { annuo: LUCE.consumoTipo, unita: 'kWh', nota: `Cliente domestico tipo ARERA: ${LUCE.consumoTipo.toLocaleString('it-IT')} kWh l'anno, ${LUCE.potenzaTipo} kW` },
+  gas:  { annuo: GAS.consumoTipo, unita: 'Smc', nota: `Cliente domestico tipo ARERA: ${GAS.consumoTipo.toLocaleString('it-IT')} Smc l'anno` },
 };
 
 // UUID v4: gli id devono essere validi anche per il database (colonne uuid).
