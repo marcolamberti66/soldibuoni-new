@@ -12,7 +12,7 @@ export const prerender = false;
 const env = (k) => (typeof process !== 'undefined' && process.env?.[k]) || (typeof Netlify !== 'undefined' && Netlify.env?.get?.(k)) || null;
 const URL_SB = () => env('PUBLIC_SUPABASE_URL') || 'https://wudxegrfbjxwzuzadykh.supabase.co';
 
-const pagina = (titolo, testo, form = '') => new Response(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titolo} — SoldiBuoni</title>
+const pagina = (titolo, testo, form = '') => new Response(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titolo} | SoldiBuoni</title>
 <style>body{margin:0;background:#f5f2ec;color:#17150f;font:16px/1.6 Georgia,serif;display:grid;place-items:center;min-height:100vh}main{max-width:440px;padding:32px 24px}h1{font-size:28px;font-weight:400;margin:0 0 12px}p{color:#47433a;margin:0 0 20px}button{font:inherit;background:#17150f;color:#f5f2ec;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}a{color:#2c5a43}</style></head>
 <body><main><h1>${titolo}</h1><p>${testo}</p>${form}<p style="font-size:14px;margin-top:24px"><a href="/casa">Apri La tua casa</a></p></main></body></html>`,
   { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });

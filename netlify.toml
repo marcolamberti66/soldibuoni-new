@@ -208,3 +208,65 @@
   to = "/casa"
   status = 302
   force = true
+
+# Città ritirate da /affitto-vs-mutuo (dati non verificabili da una fonte unica e datata, nov 2026)
+[[redirects]]
+  from = "/affitto-vs-mutuo/torino"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/napoli"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/bari"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/verona"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/padova"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/brescia"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/bergamo"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/trieste"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/catania"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/palermo"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/cagliari"
+  to = "/affitto-vs-mutuo"
+  status = 301
+
+[[redirects]]
+  from = "/affitto-vs-mutuo/pisa"
+  to = "/affitto-vs-mutuo"
+  status = 301
+

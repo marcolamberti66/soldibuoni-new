@@ -20,15 +20,15 @@ const RISC = [
   { v: 'pompa_calore', l: 'Pompa di calore' },
 ];
 const FOND = {
-  mutuo: { label: 'Mutuo', sub: 'le fondamenta', eur: ISTAT.rataMutuoMedia, nota: `Rata media delle famiglie con mutuo in Italia (${ISTAT.fonte.split(' – ')[0]}, ${ISTAT.anno}).`,
+  mutuo: { label: 'Mutuo', sub: 'rata mensile', eur: ISTAT.rataMutuoMedia, nota: `Rata media delle famiglie con mutuo in Italia (ISTAT, dati ${ISTAT.anno}).`,
     cosa: 'La voce più pesante e più lunga: decenni di rate, con interessi che si possono detrarre al 19% sulla prima casa.',
     noi: 'Ti mostro rate residue, quota interessi e capitale, e la detrazione che recuperi nel 730.',
     guida: '/guida/detrazione-interessi-mutuo', g: 'Detrazione degli interessi del mutuo' },
-  affitto: { label: 'Affitto', sub: 'in prestito', eur: ISTAT.affittoMedio, nota: `Affitto medio delle famiglie in affitto in Italia (${ISTAT.fonte.split(' – ')[0]}, ${ISTAT.anno}).`,
+  affitto: { label: 'Affitto', sub: 'canone mensile', eur: ISTAT.affittoMedio, nota: `Affitto medio delle famiglie in affitto in Italia (ISTAT, dati ${ISTAT.anno}).`,
     cosa: 'Canone fisso, con aggiornamento ISTAT se previsto dal contratto. Le scadenze del contratto contano quanto la rata.',
     noi: 'Ti avviso sei mesi prima della fine del contratto, quando c\'è ancora tempo per la disdetta o per trattare.',
     guida: '/guida/costi-casa', g: 'Quanto costa davvero una casa' },
-  proprieta: { label: 'Casa tua', sub: 'già pagata', eur: 0, nota: 'Niente rata né canone: restano IMU (se non è prima casa), manutenzione e assicurazione.',
+  proprieta: { label: 'Casa tua', sub: 'senza mutuo', eur: 0, nota: 'Niente rata né canone: restano IMU (se non è prima casa), manutenzione e assicurazione.',
     cosa: 'Senza mutuo le fondamenta non costano, ma la casa sì: manutenzione ordinaria e straordinaria, assicurazione, IMU sulle seconde case.',
     noi: 'Metto in calendario le scadenze di IMU, assicurazione e manutenzioni ricorrenti.',
     guida: '/guida/imu', g: 'IMU: chi la paga e quando' },

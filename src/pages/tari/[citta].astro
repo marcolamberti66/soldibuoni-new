@@ -43,7 +43,7 @@ const schema = [
     '@type': 'Dataset', name: `TARI 2025 a ${t.citta} per una famiglia tipo`, url,
     description: `Importo annuo della TARI 2025 a ${t.citta} per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², con confronto 2024.`,
     temporalCoverage: '2024/2025', spatialCoverage: { '@type': 'Place', name: `${t.citta}, ${t.regione}, Italia` },
-    creator: { '@type': 'Organization', name: 'Cittadinanzattiva – Osservatorio Prezzi & Tariffe' },
+    creator: { '@type': 'Organization', name: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe' },
     publisher: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true, inLanguage: 'it-IT',
   },
   {
@@ -129,7 +129,7 @@ const schema = [
         <p>Chi vive da solo in un bilocale paga di solito meno della famiglia tipo; una famiglia di cinque persone in una casa grande paga di più. Riduzioni per compostaggio, abitazioni con un solo occupante o case tenute a disposizione dipendono dal regolamento del Comune.</p>
 
         <h2>Scadenze e bonus</h2>
-        <p>Rate e date le decide ogni Comune e sono scritte sull'avviso di pagamento, insieme ai modelli F24 o PagoPA già compilati. Dal 2026 le famiglie con ISEE fino a 9.796 euro (20.000 con almeno quattro figli a carico) hanno uno sconto del 25%, applicato senza domanda. Tutti i dettagli sono nella <a href="/guida/tari">guida alla TARI</a>.</p>
+        <p>Rate e date le decide ogni Comune e sono scritte sull'avviso di pagamento, insieme ai modelli F24 o PagoPA già compilati. Dal 2026 le famiglie con ISEE basso hanno uno sconto del 25%, applicato senza domanda: nel 2026 vale per chi nel 2025 aveva un ISEE fino a 9.530 euro (20.000 con almeno quattro figli a carico); dalle attestazioni ISEE 2026 la soglia è 9.796 euro, con sconto nel 2027 (fonte: ARERA). Tutti i dettagli sono nella <a href="/guida/tari">guida alla TARI</a>.</p>
 
         <h2>Domande frequenti</h2>
         {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}

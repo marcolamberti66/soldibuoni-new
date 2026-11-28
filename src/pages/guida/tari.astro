@@ -1,57 +1,66 @@
 ---
 import Articolo from '../../components/Articolo.astro';
+import { TARI, FONTE_TARI } from '../../data/tari-2025.js';
+const max = TARI[0], min = TARI[TARI.length - 1];
+const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12-27;147';
 ---
 <Articolo
   slug="tari"
-  title="TARI: chi la paga, come si calcola, scadenze e bonus del 25% | SoldiBuoni"
-  description="TARI spiegata semplice: la paga chi abita la casa, anche in affitto. Quota fissa e variabile, scadenze del Comune e bonus del 25% con ISEE basso."
+  title={`TARI 2025: ${FONTE_TARI.media} € in media, chi la paga, come si calcola e bonus del 25% | SoldiBuoni`}
+  description={`La TARI la paga chi abita la casa, anche in affitto. Nel 2025 la famiglia tipo paga in media ${FONTE_TARI.media} €, da ${min.t25} € a ${min.citta} a ${max.t25} € a ${max.citta}. Calcolo, scadenze e bonus del 25%.`}
   eyebrow="TARI"
   titolo="TARI: la tassa<br /><em>sui rifiuti</em>"
-  lead="È l'unico tributo della casa che paga anche chi è in affitto. Dipende da quanti metri quadri occupi e da quante persone ci vivono, e ogni Comune decide tariffe e rate. Ecco come leggerla."
-  aggiornato="2026-11-25"
+  lead={`La TARI è la tassa comunale sui rifiuti e la paga chi abita la casa, anche se è in affitto. Dipende dai metri quadri e dal numero di persone, e ogni Comune decide tariffe e rate. Nel 2025 una famiglia di tre persone in 100 m² ha pagato in media ${FONTE_TARI.media} euro.`}
+  aggiornato="2026-11-28"
+  fonti={[
+    { t: 'Legge 27 dicembre 2013, n. 147, art. 1, commi 639 e seguenti (disciplina della TARI)', url: L147 },
+    { t: `${FONTE_TARI.nome}, presentato il 25 novembre 2025`, url: FONTE_TARI.url, nota: 'Famiglia di 3 persone in una casa di 100 m², capoluoghi di provincia' },
+    { t: 'ARERA, bonus sociale rifiuti', url: 'https://www.arera.it/consumatori/bonus-sociale/bonus-sociale-per-disagio-economico/bonus-sociale-rifiuti-2-1' },
+    { t: 'ARERA, comunicato del 23 gennaio 2026 (delibera 2/2026/R/com, soglia ISEE a 9.796 euro)', url: 'https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti' },
+  ]}
 >
   <h2>Chi la paga</h2>
-  <p>La TARI la paga <strong>chi occupa o detiene</strong> l'immobile, non necessariamente il proprietario. Se sei in affitto con un contratto di almeno sei mesi, l'avviso arriva a te. Per affitti più brevi resta a carico del proprietario.</p>
-  <p>Quando entri in una nuova casa devi presentare la <strong>dichiarazione TARI</strong> al Comune, di solito entro il 30 giugno dell'anno successivo (molti Comuni chiedono di farlo entro 60 o 90 giorni). Senza dichiarazione l'avviso non arriva, ma il debito sì, con sanzioni.</p>
+  <p>La TARI la paga <strong>chi occupa o detiene</strong> l'immobile, non necessariamente il proprietario. Se la casa è occupata per non più di sei mesi nell'anno, per esempio con un affitto breve, la paga il proprietario (legge 147/2013, art. 1, comma 643).</p>
+  <p>Quando entri in una nuova casa devi presentare la <strong>dichiarazione TARI</strong> al Comune entro il 30 giugno dell'anno successivo, salvo termini più brevi fissati dal regolamento comunale. Senza dichiarazione l'avviso di pagamento non arriva, ma la tassa resta dovuta e si aggiungono le sanzioni.</p>
 
   <h2>Come si calcola</h2>
   <p>La tariffa ha due parti, stabilite ogni anno dal Comune sulla base del piano dei costi del servizio rifiuti:</p>
   <table>
-    <thead><tr><th>Quota</th><th>Da cosa dipende</th><th>Copre</th></tr></thead>
+    <thead><tr><th>Quota</th><th>Da cosa dipende</th><th>Cosa copre</th></tr></thead>
     <tbody>
       <tr><td><strong>Fissa</strong></td><td>Metri quadri calpestabili</td><td>Spazzamento, gestione, ammortamenti</td></tr>
       <tr><td><strong>Variabile</strong></td><td>Numero di persone in casa</td><td>Raccolta e smaltimento dei rifiuti prodotti</td></tr>
     </tbody>
   </table>
-  <p>Al totale si aggiunge il <strong>tributo provinciale</strong> per la tutela ambientale (TEFA), di norma il 5%. Cantine e box rientrano nei metri quadri della quota fissa; la quota variabile si paga una volta sola per l'abitazione.</p>
-  <p class="note"><strong>Perché due case uguali pagano cifre diverse.</strong> A parità di metri quadri, una famiglia di quattro persone paga una quota variabile molto più alta di chi vive da solo. E tra Comuni vicini le tariffe possono essere molto diverse, perché riflettono i costi del servizio locale.</p>
+  <p>Al totale si aggiunge il <strong>tributo provinciale per la tutela ambientale</strong> (TEFA), di norma il 5%. Cantine e box entrano nei metri quadri della quota fissa, mentre la quota variabile si paga una volta sola per l'abitazione.</p>
+  <p class="note">A parità di metri quadri una famiglia di quattro persone paga una quota variabile più alta di chi vive da solo. Tra Comuni anche vicini le tariffe sono diverse, perché dipendono dai costi del servizio locale.</p>
 
   <h2>Le scadenze</h2>
-  <p>Non esiste una data nazionale: il <strong>Comune</strong> decide numero e date delle rate, in genere due, tre o quattro all'anno. L'avviso di pagamento arriva con i modelli F24 o PagoPA già compilati, e si può quasi sempre pagare tutto in un'unica soluzione alla prima scadenza.</p>
+  <p>Non esiste una data nazionale. Il <strong>Comune</strong> decide numero e date delle rate, in genere da due a quattro l'anno. L'avviso arriva con i modelli F24 o PagoPA già compilati, e di solito si può pagare tutto in un'unica soluzione alla prima scadenza.</p>
 
   <h2>Quanto si paga nella tua città</h2>
-  <p>Per una famiglia di tre persone in una casa di 100 m² la TARI 2025 va da 196 euro a Cremona a 602 euro a Catania, con una media di 340 euro (Cittadinanzattiva). L'importo della famiglia tipo per ogni capoluogo è nella <a href="/tari">classifica TARI città per città</a>.</p>
+  <p>Secondo il Dossier Rifiuti 2025 di Cittadinanzattiva, per una famiglia di tre persone in una casa di 100 m² la TARI 2025 va da {min.t25} euro a {min.citta} a {max.t25} euro a {max.citta}, con una media nazionale di {FONTE_TARI.media} euro, il 3,3% in più del 2024 ({FONTE_TARI.media2024} euro). L'importo di ogni capoluogo è nella <a href="/tari">classifica TARI città per città</a>.</p>
 
   <h2>Il bonus sociale rifiuti</h2>
-  <p>Dal 2026 le famiglie con ISEE basso hanno uno <strong>sconto del 25%</strong> sulla TARI, applicato in automatico senza domanda. Le soglie sono le stesse dei bonus luce, gas e acqua: <strong>ISEE fino a 9.796 euro</strong>, oppure fino a 20.000 euro con almeno quattro figli a carico.</p>
-  <p>Conta il tempo: lo sconto si applica nell'<strong>anno successivo</strong> a quello in cui hai presentato la DSU per l'ISEE. Una DSU presentata a fine dicembre ma attestata a gennaio slitta di un anno. Vale per una sola utenza domestica, intestata a un componente del nucleo ISEE.</p>
+  <p>Dal 2026 le famiglie con ISEE basso hanno uno <strong>sconto del 25%</strong> sulla TARI, applicato in automatico senza domanda. Le soglie sono le stesse dei bonus per luce, gas e acqua. Lo sconto del 2026 spetta a chi nel 2025 ha ottenuto un <strong>ISEE fino a 9.530 euro</strong>, o fino a 20.000 euro con almeno quattro figli a carico. Per gli ISEE attestati dal 1° gennaio 2026 la soglia sale a <strong>9.796 euro</strong> (delibera ARERA 2/2026/R/com), e lo sconto corrispondente arriverà nel 2027.</p>
+  <p>Lo sconto si applica nell'<strong>anno successivo</strong> a quello dell'attestazione ISEE. Una DSU presentata a fine dicembre ma attestata a gennaio vale quindi per lo sconto di due anni dopo. Il bonus vale per una sola utenza domestica, intestata a un componente del nucleo ISEE.</p>
 
   <h2>Altre riduzioni da chiedere</h2>
   <ul>
     <li><strong>Compostaggio domestico:</strong> molti Comuni riducono la quota variabile a chi composta l'umido in giardino.</li>
-    <li><strong>Unico occupante o casa usata solo in parte dell'anno:</strong> riduzioni previste da numerosi regolamenti comunali, ma vanno richieste.</li>
-    <li><strong>Distanza dal punto di raccolta:</strong> nelle zone in cui la raccolta non arriva o il punto di conferimento è oltre la distanza fissata dal regolamento, la tariffa si riduce per legge.</li>
+    <li><strong>Un solo occupante o casa usata solo per una parte dell'anno:</strong> riduzioni previste da molti regolamenti comunali, che vanno richieste.</li>
+    <li><strong>Distanza dal punto di raccolta:</strong> dove la raccolta non arriva, la tariffa si riduce fino al 40% (legge 147/2013, art. 1, comma 657).</li>
   </ul>
-  <p>Sono riduzioni <strong>comunali</strong>: trovi l'elenco nel regolamento TARI del tuo Comune, di solito nella sezione Tributi del sito.</p>
-  <p class="note">In <a href="/casa">La tua casa</a> la TARI si inserisce come spesa fissa con importo e rate: compare nel costo mensile della casa e ricevi l'avviso prima di ogni scadenza.</p>
+  <p>Le riduzioni sono decise dal Comune e sono elencate nel regolamento TARI, di solito nella sezione Tributi del sito comunale.</p>
+  <p class="note">In <a href="/casa">La tua casa</a> puoi caricare l'avviso TARI: leggiamo importo e rate e ricevi un avviso prima di ogni scadenza.</p>
 
   <div class="faq">
     <h2>Domande frequenti</h2>
     <h3>Se sono in affitto pago io la TARI?</h3>
-    <p>Sì, se il contratto dura almeno sei mesi nell'anno. È uno dei pochi tributi a carico di chi abita la casa, non del proprietario.</p>
+    <p>Sì, se occupi la casa per più di sei mesi nell'anno. È a carico di chi abita la casa, non del proprietario.</p>
     <h3>Come si richiede il bonus TARI?</h3>
-    <p>Non si richiede: basta presentare la DSU e avere un ISEE entro la soglia. Lo sconto compare nell'avviso dell'anno successivo.</p>
+    <p>Non si richiede. Basta presentare la DSU e avere un ISEE entro la soglia: lo sconto compare nell'avviso dell'anno successivo.</p>
     <h3>Cosa succede se non pago la TARI?</h3>
-    <p>Il Comune notifica un avviso di accertamento con una sanzione del 25% sull'importo non pagato, più gli interessi. Pagando entro i termini del ravvedimento operoso la sanzione si riduce molto.</p>
+    <p>Il Comune notifica un avviso di accertamento con una sanzione del 25% sull'importo non pagato, più gli interessi. Con il ravvedimento operoso, pagando entro i termini, la sanzione si riduce.</p>
   </div>
 </Articolo>

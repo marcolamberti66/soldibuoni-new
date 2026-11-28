@@ -1,45 +1,50 @@
 ---
 import Articolo from '../../components/Articolo.astro';
+import { GAS, eur } from '../../data/energia.js';
+const spread = GAS.consumoTipo * 0.05;
 ---
 <Articolo
   slug="bolletta-gas"
-  title="Come leggere la bolletta del gas: Smc, IVA, consumi | SoldiBuoni"
-  description="Come leggere la bolletta del gas: Smc, quota fissa e variabile, IVA al 10% e 22%, letture stimate e riscaldamento centralizzato o autonomo."
+  title="Come leggere la bolletta del gas: Smc, voci del totale, IVA al 10% e al 22% | SoldiBuoni"
+  description="Come leggere la bolletta del gas: perché si paga in Smc, le quattro voci del totale, IVA al 10% fino a 480 Smc e al 22% oltre, riscaldamento autonomo o centralizzato."
   eyebrow="Bolletta gas"
   titolo="Come leggere la<br /><em>bolletta del gas</em>"
-  lead="La struttura è la stessa della luce, ma due cose cambiano tutto: il riscaldamento e la stagione. Una bolletta di gennaio può valere quattro di luglio."
-  aggiornato="2026-11-25"
+  lead="La bolletta del gas ha le stesse quattro voci di quella della luce: materia prima, trasporto, oneri e imposte. Cambiano l'unità di misura, lo Smc, e il peso del riscaldamento, che concentra i consumi nei mesi freddi."
+  aggiornato="2026-11-28"
+  fonti={[
+    { t: GAS.fonte, url: GAS.url, nota: `Prezzo di ${GAS.periodo} e cliente tipo da ${eur(GAS.consumoTipo)} metri cubi l'anno` },
+  ]}
 >
-  <h2>Smc, non metri cubi</h2>
-  <p>Il contatore misura metri cubi, ma in bolletta paghi <strong>standard metri cubi (Smc)</strong>: il volume riportato a condizioni standard di temperatura e pressione. La conversione usa il <strong>coefficiente C</strong>, che dipende dall'altitudine e dalla zona climatica del comune. Per questo i metri cubi letti al contatore e gli Smc fatturati non coincidono.</p>
+  <h2>Smc e metri cubi</h2>
+  <p>Il contatore misura metri cubi, ma in bolletta paghi <strong>standard metri cubi (Smc)</strong>, cioè il volume riportato a condizioni standard di temperatura e pressione. La conversione usa il <strong>coefficiente C</strong>, che dipende dall'altitudine e dalla zona climatica del comune. Per questo i metri cubi letti al contatore e gli Smc fatturati non coincidono.</p>
 
   <h2>Le voci del totale</h2>
   <table>
     <thead><tr><th>Voce</th><th>Cosa paga</th></tr></thead>
     <tbody>
       <tr><td><strong>Spesa per la materia gas naturale</strong></td><td>Il gas consumato e la quota fissa di commercializzazione. È la parte che dipende dal fornitore.</td></tr>
-      <tr><td><strong>Trasporto e gestione del contatore</strong></td><td>Rete di trasporto e distribuzione locale. Regolata da ARERA.</td></tr>
-      <tr><td><strong>Oneri di sistema</strong></td><td>Costi generali del sistema gas. Regolati da ARERA.</td></tr>
-      <tr><td><strong>Imposte</strong></td><td>Accise e addizionale regionale, a scaglioni di consumo, più IVA.</td></tr>
+      <tr><td><strong>Trasporto e gestione del contatore</strong></td><td>Rete di trasporto e distribuzione locale, regolata da ARERA.</td></tr>
+      <tr><td><strong>Oneri di sistema</strong></td><td>Costi generali del sistema gas, regolati da ARERA.</td></tr>
+      <tr><td><strong>Imposte</strong></td><td>Accisa e addizionale regionale, a scaglioni di consumo, più IVA.</td></tr>
     </tbody>
   </table>
-  <p class="note">L'IVA sul gas domestico è al 10% sui primi 480 Smc dell'anno e al 22% oltre. Superata quella soglia, ogni Smc in più costa sensibilmente di più.</p>
+  <p class="note">L'IVA sul gas per uso domestico è al 10% sui primi 480 Smc dell'anno e al 22% sui consumi oltre questa soglia.</p>
 
   <h2>Prezzo fisso o variabile</h2>
-  <p>Come per la luce: il fisso blocca il prezzo della materia gas per un periodo; il variabile segue il prezzo all'ingrosso (indice PSV) più uno spread. Su un consumo da riscaldamento autonomo anche pochi centesimi per Smc fanno differenza: con 1.400 Smc l'anno, il consumo del cliente tipo ARERA, ogni 5 centesimi di spread valgono circa 70 euro più IVA.</p>
+  <p>Il prezzo fisso blocca il costo della materia gas per un periodo. Il variabile segue il prezzo all'ingrosso (indice PSV) più uno spread. Con il consumo della famiglia tipo ARERA, {eur(GAS.consumoTipo)} metri cubi l'anno, ogni 5 centesimi di spread in più valgono circa {eur(spread)} euro l'anno, IVA esclusa (nostro calcolo).</p>
 
   <h2>Riscaldamento autonomo o centralizzato</h2>
   <ul>
-    <li><strong>Autonomo</strong>: la caldaia è tua e il gas del riscaldamento è nella tua bolletta. I consumi variano molto con la zona climatica, i metri quadri e l'isolamento.</li>
-    <li><strong>Centralizzato</strong>: nella tua bolletta c'è solo il gas per cucina ed eventualmente acqua calda. Il riscaldamento lo paghi nelle spese condominiali, ripartito in base ai contabilizzatori.</li>
+    <li><strong>Autonomo</strong>: la caldaia è tua e il gas del riscaldamento è nella tua bolletta. I consumi dipendono dalla zona climatica, dai metri quadri e dall'isolamento della casa.</li>
+    <li><strong>Centralizzato</strong>: nella tua bolletta c'è solo il gas della cucina ed eventualmente dell'acqua calda. Il riscaldamento lo paghi nelle spese condominiali, ripartito in base ai contabilizzatori.</li>
   </ul>
-  <p>Se il riscaldamento è centralizzato, una bolletta gas bassa non significa che la casa costi poco da scaldare: il costo sta nel condominio.</p>
+  <p>Con il riscaldamento centralizzato la bolletta del gas è bassa, ma il costo del riscaldamento si trova nel <a href="/guida/spese-condominiali">riparto del condominio</a>.</p>
 
   <h2>Cosa controllare</h2>
   <ol>
-    <li><strong>Letture stimate.</strong> D'inverno le stime sbagliano di più. Comunica l'autolettura almeno nei mesi freddi.</li>
-    <li><strong>Conguagli.</strong> Se arriva un conguaglio alto puoi chiedere la rateizzazione al fornitore.</li>
-    <li><strong>Scadenza delle condizioni.</strong> Il rinnovo di un prezzo fisso spesso arriva a fine estate, quando la bolletta è bassa e nessuno ci fa caso.</li>
-    <li><strong>Consumo annuo.</strong> Confrontalo anno su anno, non bolletta su bolletta: la stagionalità rende inutile il confronto tra mesi diversi.</li>
+    <li><strong>Letture stimate.</strong> D'inverno le stime si discostano di più dai consumi reali. Comunica l'<a href="/guida/autolettura-contatore">autolettura</a> almeno nei mesi freddi.</li>
+    <li><strong>Conguagli.</strong> Se arriva un <a href="/guida/conguaglio-bolletta">conguaglio</a> alto puoi chiedere la rateizzazione al fornitore.</li>
+    <li><strong>Scadenza delle condizioni.</strong> La data è scritta nella sezione dell'offerta: segna la data in calendario.</li>
+    <li><strong>Consumo annuo.</strong> Confrontalo con quello dell'anno prima, non con la bolletta precedente: i consumi cambiano molto da un mese all'altro.</li>
   </ol>
 </Articolo>

@@ -3,7 +3,7 @@
 // appendice "Dati regionali". Importi in euro all'anno, IVA e addizionali incluse.
 // Le variazioni sono quelle pubblicate nel rapporto (calcolate sugli importi non arrotondati).
 export const FONTE_TARI = {
-  nome: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe – Dossier Rifiuti 2025',
+  nome: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe, Dossier Rifiuti 2025',
   url: 'https://www.cittadinanzattiva.it/',
   data: 'novembre 2025',
   media: 340, media2024: 329,

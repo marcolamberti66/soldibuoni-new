@@ -96,9 +96,10 @@ function calcolaStipendio(ral) {
   const bonus = integrativo + sommaCuneo;
 
   // ----- Addizionali regionali + comunali -----
-  // Range nazionale reale: min Veneto/Trentino 1,23%+0,1% = 1,33%
-  //                        max Lazio 3,33% + 0,9% = 4,23%
-  const addMin = imponibile * 0.0133;
+  // Range nazionale: min regionale 1,23% (Veneto, Valle d'Aosta, Trentino) + comunale 0% (comuni senza addizionale) = 1,23%
+  //                  max regionale 3,33% (Lazio, scaglione più alto) + comunale 0,9% = 4,23%, applicato a tutto
+  //                  l'imponibile: è un tetto prudenziale, non una stima (le regionali sono a scaglioni).
+  const addMin = imponibile * 0.0123;
   const addMax = imponibile * 0.0423;
   const addMedia = imponibile * 0.023; // media nazionale circa 2,3%
 
@@ -309,7 +310,7 @@ const faqJsonLd = {
         <div class="brk-row brk-row-negative">
           <div>
             <div class="brk-label">– Addizionali regionale + comunale</div>
-            <div class="brk-sub">Range nazionale: 1,33% (Veneto/TAA) – 4,23% (Lazio)</div>
+            <div class="brk-sub">Da 1,23% (Veneto, comune senza addizionale) a 4,23% (tetto: aliquote massime Lazio + comune 0,9%)</div>
           </div>
           <div class="brk-value">– € {fmt(calc.addMin)} / {fmt(calc.addMax)}</div>
         </div>
@@ -406,7 +407,7 @@ const faqJsonLd = {
     <!-- Disclaimer trasparenza -->
     <div style="margin-top: 24px; padding: 16px 20px; background: #efe5cf; border-radius: 12px; border-left: 3px solid #84652d;">
       <div style="font-size: 12px; color: #6b5124; line-height: 1.6;">
-        <strong>Nota metodologica:</strong> i calcoli si basano su scaglioni IRPEF 2026 (L. 199/2025), aliquota INPS dipendente standard del 9,19%, detrazioni lavoro dipendente ex art. 13 TUIR, taglio del cuneo fiscale (L. 207/2024: somma esente fino a 20.000 €, ulteriore detrazione fino a 40.000 €) e trattamento integrativo. Le addizionali regionali e comunali sono mostrate come range nazionale reale (min 1,33% – max 4,23%): il calcolo esatto richiede di specificare Regione e Comune. Non sono incluse detrazioni per familiari a carico, premi di produttività detassati, fringe benefit o quote sindacali. Per il calcolo personalizzato, usa il <a href="/calcolo-stipendio" style="color: #6b5124; text-decoration: underline;">simulatore principale</a>.
+        <strong>Nota metodologica:</strong> i calcoli si basano su scaglioni IRPEF 2026 (L. 199/2025), aliquota INPS dipendente standard del 9,19%, detrazioni lavoro dipendente ex art. 13 TUIR, taglio del cuneo fiscale (L. 207/2024: somma esente fino a 20.000 €, ulteriore detrazione fino a 40.000 €) e trattamento integrativo. Le addizionali regionali e comunali sono mostrate come range nazionale (min 1,23% – max 4,23%; il massimo applica a tutto l'imponibile le aliquote più alte, quindi è un tetto: le regionali sono a scaglioni): il calcolo esatto richiede di specificare Regione e Comune. Non sono incluse detrazioni per familiari a carico, premi di produttività detassati, fringe benefit o quote sindacali. Per il calcolo personalizzato, usa il <a href="/calcolo-stipendio" style="color: #6b5124; text-decoration: underline;">simulatore principale</a>.
       </div>
     </div>
 
