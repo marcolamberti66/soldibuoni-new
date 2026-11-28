@@ -1,42 +1,48 @@
 ---
 import Articolo from '../../components/Articolo.astro';
+import { LUCE, GAS, eur } from '../../data/energia.js';
 ---
 <Articolo
   slug="costi-casa"
-  title="Spese fisse della casa: elenco completo e costo al mese | SoldiBuoni"
-  description="Tutte le spese fisse di una casa, voce per voce, e il modo giusto di calcolare il costo mensile reale riportando tutto a 12 mesi."
+  title="Spese fisse della casa: elenco completo e come calcolare il costo al mese | SoldiBuoni"
+  description="Tutte le spese fisse di una casa con la loro cadenza: luce, gas, acqua, TARI, condominio, internet, assicurazione. Come riportarle a un costo mensile."
   eyebrow="Spese della casa"
-  titolo="Tutte le spese fisse<br /><em>di una casa</em>"
-  lead="Ognuna arriva con una cadenza diversa: mensile, bimestrale, trimestrale, annuale. Per questo è difficile sapere quanto costa davvero una casa al mese, finché non le metti in fila."
-  aggiornato="2026-11-25"
+  titolo="Le spese fisse<br /><em>di una casa</em>"
+  lead="Le spese fisse di una casa sono sette: luce, gas, acqua, TARI, condominio, internet e assicurazione, più il mutuo o l'affitto. Arrivano con cadenze diverse, quindi per sapere quanto costa la casa al mese bisogna riportarle tutte a dodici mesi."
+  aggiornato="2026-11-28"
+  fonti={[
+    { t: `${LUCE.fonte}`, url: LUCE.url, nota: `Cliente tipo da ${eur(LUCE.consumoTipo)} kWh l'anno e ${LUCE.potenzaTipo} kW` },
+    { t: `${GAS.fonte}`, url: GAS.url, nota: `Cliente tipo da ${eur(GAS.consumoTipo)} metri cubi l'anno` },
+  ]}
 >
-  <h2>La mappa</h2>
+  <h2>L'elenco, con la cadenza tipica</h2>
   <table>
     <thead><tr><th>Voce</th><th>Cadenza tipica</th><th>Da cosa dipende</th></tr></thead>
     <tbody>
       <tr><td><strong>Luce</strong></td><td>Mensile o bimestrale</td><td>Consumi, offerta, potenza impegnata</td></tr>
       <tr><td><strong>Gas</strong></td><td>Mensile o bimestrale</td><td>Riscaldamento, zona climatica, offerta</td></tr>
-      <tr><td><strong>Acqua</strong></td><td>Trimestrale o quadrimestrale</td><td>Gestore locale, consumi, componenti del nucleo</td></tr>
-      <tr><td><strong>TARI</strong></td><td>Annuale, di solito in 2–4 rate</td><td>Comune, metri quadri, componenti del nucleo</td></tr>
+      <tr><td><strong>Acqua</strong></td><td>Trimestrale o quadrimestrale</td><td>Gestore locale, consumi, persone in casa</td></tr>
+      <tr><td><strong>TARI</strong></td><td>Annuale, di solito da due a quattro rate</td><td>Comune, metri quadri, persone in casa</td></tr>
       <tr><td><strong>Condominio</strong></td><td>Di solito trimestrale</td><td>Millesimi, servizi, riscaldamento se centralizzato</td></tr>
-      <tr><td><strong>Internet</strong></td><td>Mensile o bimestrale</td><td>Offerta, fine promozione</td></tr>
+      <tr><td><strong>Internet</strong></td><td>Mensile o bimestrale</td><td>Offerta, data di fine della promozione</td></tr>
       <tr><td><strong>Assicurazione casa</strong></td><td>Annuale</td><td>Coperture scelte</td></tr>
     </tbody>
   </table>
 
-  <h2>Come calcolare il costo mensile reale</h2>
-  <p>Per le voci con bolletta, somma gli importi degli ultimi dodici mesi e dividi per dodici. Fare la media di una sola bolletta inganna: il gas di gennaio e quello di luglio non hanno niente in comune. Per le voci senza bolletta, dividi l'importo per i mesi della frequenza: una rata trimestrale di condominio da 240 € vale 80 € al mese.</p>
-  <p class="note">Il numero che conta è il totale mensile medio su un anno. È quello da confrontare con il reddito, e quello che ti dice se un cambio di fornitore vale la fatica.</p>
+  <h2>Come calcolare il costo mensile</h2>
+  <p>Per le voci con bolletta somma gli importi degli ultimi dodici mesi e dividi per dodici. Una sola bolletta non basta, perché il gas di gennaio e quello di luglio hanno importi molto diversi.</p>
+  <p>Per le voci senza bolletta dividi l'importo per i mesi della frequenza. Una rata trimestrale di condominio da 240 € vale 80 € al mese, una TARI annua da 340 € vale circa 28 € al mese.</p>
+  <p class="note">Il dato da confrontare con il reddito è il totale mensile medio su un anno. Con quel totale si capisce anche se un cambio di fornitore vale la pena.</p>
 
-  <h2>Riferimenti per i consumi</h2>
-  <p>ARERA usa come riferimento un <strong>cliente domestico tipo</strong> con 2.700 kWh di luce l'anno e 3 kW di potenza impegnata, e 1.400 Smc di gas l'anno con riscaldamento autonomo. Sono valori di regolazione, non medie per numero di persone: servono come ordine di grandezza, non come obiettivo.</p>
+  <h2>I consumi di riferimento</h2>
+  <p>ARERA calcola le spese della famiglia tipo con <strong>{eur(LUCE.consumoTipo)} kWh di luce l'anno</strong> e {LUCE.potenzaTipo} kW di potenza, e con <strong>{eur(GAS.consumoTipo)} metri cubi di gas l'anno</strong>. Sono valori usati per la regolazione, non medie per numero di persone. Servono per avere un ordine di grandezza: il tuo consumo reale è scritto in bolletta, nel riquadro dei consumi annui.</p>
 
-  <h2>Le scadenze che costano</h2>
+  <h2>Le scadenze da segnare</h2>
   <ul>
-    <li><strong>Fine delle condizioni economiche</strong> di luce e gas: alla scadenza il prezzo può cambiare.</li>
-    <li><strong>Fine della promozione</strong> internet e mobile: il canone sale al listino.</li>
-    <li><strong>Rate TARI e condominio</strong>: in ritardo si pagano interessi e sanzioni.</li>
-    <li><strong>Rinnovo dell'assicurazione</strong>: spesso tacito, e con un nuovo premio.</li>
+    <li><strong>Fine delle condizioni economiche</strong> di luce e gas: dopo quella data il prezzo può cambiare.</li>
+    <li><strong>Fine della promozione</strong> di internet e telefono: il canone passa al prezzo di listino.</li>
+    <li><strong>Rate di TARI e condominio</strong>: chi paga in ritardo paga interessi e sanzioni.</li>
+    <li><strong>Rinnovo dell'assicurazione</strong>: spesso è tacito e il premio può cambiare.</li>
   </ul>
-  <p>Metterle in un unico calendario è metà del lavoro. L'altra metà è guardarle in tempo.</p>
+  <p>Le date si trovano in bolletta, nell'avviso del Comune, nel preventivo del condominio e nel contratto. In <a href="/casa">La tua casa</a> le metti in un unico calendario e ricevi un avviso prima di ognuna.</p>
 </Articolo>

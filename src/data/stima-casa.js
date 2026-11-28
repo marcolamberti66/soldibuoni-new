@@ -60,8 +60,8 @@ export function stimaCasa({ citta, persone = 3, riscaldamento = 'gas_autonomo' }
 
 /** I "numeri del mese" in home, con variazione e fonte. */
 export const LUCE_TRIMESTRI = [
-  { t: 'gen–mar 2026', p: 27.97 },
-  { t: 'apr–giu 2026', p: 30.24 },
-  { t: 'lug–set 2026', p: 31.63 },
-  { t: 'ott–dic 2026', p: 43.43 },
+  { t: 'da gennaio a marzo 2026', p: 27.97 },
+  { t: 'da aprile a giugno 2026', p: 30.24 },
+  { t: 'da luglio a settembre 2026', p: 31.63 },
+  { t: 'da ottobre a dicembre 2026', p: 43.43 },
 ];

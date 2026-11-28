@@ -1,50 +1,55 @@
 ---
 import Articolo from '../../components/Articolo.astro';
+const TUIR = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art15';
 ---
 <Articolo
   slug="detrazione-interessi-mutuo"
-  title="Detrazione interessi mutuo prima casa: 19% fino a 4.000 € | SoldiBuoni"
-  description="Detrazione interessi mutuo prima casa: 19% fino a 4.000 € l'anno. Requisiti, spese detraibili, cointestatari e come inserirla nel 730."
+  title="Detrazione interessi mutuo prima casa: 19% fino a 4.000 €, massimo 760 € l'anno | SoldiBuoni"
+  description="Detrazione degli interessi del mutuo per la prima casa: 19% su un massimo di 4.000 € l'anno, quindi fino a 760 €. Requisiti, oneri accessori, mutuo cointestato, rigo E7 del 730."
   eyebrow="Detrazione interessi mutuo"
   titolo="Interessi del mutuo:<br /><em>la detrazione del 19%</em>"
-  lead="Su un mutuo per la prima casa lo Stato ti restituisce fino a 760 euro l'anno di interessi pagati. Purché tu rispetti alcune condizioni e conservi i documenti giusti."
-  aggiornato="2026-11-25"
+  lead="Chi ha un mutuo per comprare l'abitazione principale detrae il 19% degli interessi pagati, su un massimo di 4.000 euro l'anno. Il risparmio massimo è quindi di 760 euro l'anno, a condizione di rispettare alcuni requisiti."
+  aggiornato="2026-11-28"
+  fonti={[
+    { t: 'Testo unico delle imposte sui redditi (DPR 917/1986), art. 15, comma 1, lettera b) e comma 3-bis', url: TUIR },
+    { t: 'Agenzia delle Entrate, guida "Le agevolazioni fiscali per l\'acquisto della casa"', url: 'https://www.agenziaentrate.gov.it/' },
+  ]}
 >
   <h2>Quanto vale</h2>
-  <p>Puoi detrarre il <strong>19%</strong> degli interessi passivi e degli oneri accessori del mutuo per l'acquisto dell'abitazione principale, su un importo massimo di <strong>4.000 euro l'anno</strong>. Il risparmio massimo è quindi di <strong>760 euro l'anno</strong>.</p>
-  <p class="note">Con un mutuo da 185.000 € al 3,1% il primo anno paghi circa 5.600 € di interessi: oltre il tetto di 4.000 €, quindi detrai il massimo, 760 €. Negli ultimi anni del piano gli interessi scendono sotto la soglia e la detrazione si riduce con loro.</p>
+  <p>Puoi detrarre il <strong>19%</strong> degli interessi passivi e degli oneri accessori del mutuo per l'acquisto dell'abitazione principale, su un importo massimo di <strong>4.000 euro l'anno</strong>. Il risparmio massimo è di <strong>760 euro l'anno</strong>.</p>
+  <p class="note">Con un mutuo da 185.000 € al 3,1% il primo anno si pagano circa 5.600 € di interessi (nostro calcolo, rata costante). È più del tetto di 4.000 €, quindi la detrazione è quella massima, 760 €. Negli ultimi anni del piano gli interessi scendono sotto la soglia e la detrazione si riduce con loro.</p>
 
   <h2>Le condizioni</h2>
   <ul>
     <li>Il mutuo deve servire ad <strong>acquistare l'abitazione principale</strong>.</li>
-    <li>L'acquisto deve avvenire nell'anno precedente o successivo alla stipula del mutuo.</li>
+    <li>L'acquisto deve avvenire nell'anno precedente o in quello successivo alla stipula del mutuo.</li>
     <li>L'immobile deve diventare abitazione principale <strong>entro un anno dall'acquisto</strong>.</li>
     <li>Chi detrae deve essere sia <strong>intestatario del mutuo</strong> sia proprietario dell'immobile.</li>
   </ul>
 
   <h2>Cosa si può detrarre oltre agli interessi</h2>
-  <p>Gli <strong>oneri accessori</strong> legati al mutuo rientrano nello stesso tetto di 4.000 €. Per esempio:</p>
+  <p>Gli <strong>oneri accessori</strong> del mutuo rientrano nello stesso tetto di 4.000 €. Per esempio:</p>
   <ul>
     <li>spese di istruttoria e di perizia;</li>
-    <li>onorario del notaio per il contratto di mutuo (non quello per la compravendita);</li>
+    <li>onorario del notaio per il contratto di mutuo, non quello per la compravendita;</li>
     <li>imposta sostitutiva sul capitale prestato;</li>
     <li>commissioni della banca per l'intermediazione.</li>
   </ul>
 
   <h2>Mutuo cointestato</h2>
-  <p>Ogni cointestatario detrae la propria quota di interessi, fino al proprio limite. Se il coniuge è <strong>fiscalmente a carico</strong>, l'altro può detrarre anche la sua quota.</p>
+  <p>Ogni cointestatario detrae la propria quota di interessi, entro il proprio limite. Se il coniuge è <strong>fiscalmente a carico</strong>, l'altro può detrarre anche la sua quota.</p>
 
   <h2>Mutuo per costruire o ristrutturare</h2>
-  <p>Per i mutui destinati alla costruzione o alla ristrutturazione dell'abitazione principale la detrazione è sempre del 19%, ma su un massimo di <strong>2.582,28 euro</strong> di interessi l'anno, con requisiti propri.</p>
+  <p>Per i mutui destinati a costruire o ristrutturare l'abitazione principale la detrazione è sempre del 19%, ma su un massimo di <strong>2.582,28 euro</strong> di interessi l'anno, con requisiti propri.</p>
 
   <h2>Dove si indica e cosa conservare</h2>
-  <p>Nel 730 gli interessi del mutuo per l'abitazione principale vanno nel <strong>rigo E7</strong>. Di solito li trovi già nel precompilato: verifica che l'importo corrisponda alla <strong>certificazione degli interessi</strong> che la banca rende disponibile nei primi mesi dell'anno.</p>
-  <p>Conserva il contratto di mutuo, l'atto di compravendita e le certificazioni annuali. La riduzione delle detrazioni prevista per i redditi sopra i 120.000 euro non si applica agli interessi del mutuo per l'abitazione principale.</p>
+  <p>Nel 730 gli interessi del mutuo per l'abitazione principale vanno nel <strong>rigo E7</strong>. Di solito sono già nel precompilato: controlla che l'importo corrisponda alla <strong>certificazione degli interessi</strong> che la banca rende disponibile nei primi mesi dell'anno.</p>
+  <p>Conserva il contratto di mutuo, l'atto di compravendita e le certificazioni annuali. La riduzione delle detrazioni per i redditi oltre 120.000 euro non si applica agli interessi del mutuo per l'abitazione principale (art. 15, comma 3-bis del TUIR). Per i redditi oltre 75.000 euro c'è anche un tetto complessivo alle detrazioni, che non riguarda gli interessi dei mutui stipulati fino al 31 dicembre 2024: i dettagli sono nella guida sul <a href="/guida/730-casa">730 di chi ha una casa</a>.</p>
 
   <div class="faq">
     <h2>Domande frequenti</h2>
     <h3>Quanto si recupera al massimo dagli interessi del mutuo?</h3>
-    <p>760 euro l'anno: il 19% di un massimo di 4.000 euro di interessi e oneri accessori.</p>
+    <p>760 euro l'anno, cioè il 19% di un massimo di 4.000 euro di interessi e oneri accessori.</p>
     <h3>Vale anche per la seconda casa?</h3>
     <p>No. La detrazione riguarda il mutuo per l'abitazione principale.</p>
     <h3>Se surrogo il mutuo perdo la detrazione?</h3>

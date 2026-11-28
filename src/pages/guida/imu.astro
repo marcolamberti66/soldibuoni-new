@@ -1,20 +1,26 @@
 ---
 import Articolo from '../../components/Articolo.astro';
+const L160 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2019-12-27;160';
 ---
 <Articolo
   slug="imu"
-  title="IMU 2026: saldo entro il 16 dicembre, chi paga e come si calcola | SoldiBuoni"
-  description="Saldo IMU 2026 entro il 16 dicembre: come calcolarlo con le aliquote del Comune, codici tributo F24, prima casa esente e seconda casa."
+  title="IMU 2026: saldo entro il 16 dicembre, chi paga, come si calcola e codici F24 | SoldiBuoni"
+  description="Saldo IMU 2026 entro mercoledì 16 dicembre: come si calcola con le aliquote del Comune, codici tributo F24, esenzione della prima casa, riduzioni per comodato e canone concordato."
   eyebrow="IMU"
   titolo="IMU: chi la paga,<br /><em>quando e quanto</em>"
-  lead="Sulla prima casa ordinaria non si paga. Su tutto il resto sì, due volte l'anno, con un'aliquota che decide il tuo Comune. Ecco come orientarsi."
-  aggiornato="2026-11-27"
+  lead="L'IMU è l'imposta comunale sugli immobili. Non si paga sull'abitazione principale, salvo le categorie di lusso. Sulle altre case si paga in due rate, il 16 giugno e il 16 dicembre, con l'aliquota decisa dal Comune."
+  aggiornato="2026-11-28"
+  fonti={[
+    { t: 'Legge 27 dicembre 2019, n. 160, art. 1, commi 738 e seguenti (disciplina dell\'IMU)', url: L160 },
+    { t: 'Dipartimento delle Finanze, portale del federalismo fiscale (prospetti delle aliquote IMU dei Comuni)', url: 'https://www.finanze.gov.it/' },
+    { t: 'Agenzia delle Entrate, risoluzione 35/E del 12 aprile 2012 (codici tributo IMU per l\'F24)', url: 'https://www.agenziaentrate.gov.it/portale/web/guest/normativa-e-prassi/risoluzioni' },
+  ]}
 >
   <h2>Chi deve pagarla</h2>
-  <p>L'IMU la paga il <strong>proprietario</strong> dell'immobile, oppure chi ha un diritto reale come l'usufrutto o il diritto di abitazione. <strong>L'inquilino non la paga mai.</strong></p>
+  <p>L'IMU la paga il <strong>proprietario</strong> dell'immobile, oppure chi ha un diritto reale come l'usufrutto o il diritto di abitazione. <strong>L'inquilino non la paga.</strong></p>
 
   <h2>Prima casa: quando è esente</h2>
-  <p>L'abitazione principale, cioè quella in cui hai la residenza e la dimora abituale, è <strong>esente</strong>. Fanno eccezione le abitazioni principali accatastate nelle categorie di lusso <strong>A/1, A/8 e A/9</strong>, che pagano con una detrazione di 200 euro.</p>
+  <p>L'abitazione principale, cioè la casa in cui hai la residenza e la dimora abituale, è <strong>esente</strong>. Pagano solo le abitazioni principali accatastate come <strong>A/1, A/8 e A/9</strong>, con una detrazione di 200 euro.</p>
   <p>L'esenzione vale anche per le <strong>pertinenze</strong>, al massimo una per ciascuna delle categorie C/2 (cantina, soffitta), C/6 (box, posto auto) e C/7 (tettoia).</p>
 
   <h2>Le scadenze</h2>
@@ -25,16 +31,16 @@ import Articolo from '../../components/Articolo.astro';
       <tr><td><strong>Saldo</strong></td><td>16 dicembre</td></tr>
     </tbody>
   </table>
-  <p>Si può anche pagare tutto in un'unica soluzione entro il 16 giugno. Se la scadenza cade di sabato o festivo, slitta al primo giorno lavorativo successivo. Si paga con il modello F24.</p>
+  <p>Puoi anche pagare tutto in un'unica soluzione entro il 16 giugno. Se la scadenza cade di sabato o in un giorno festivo, slitta al primo giorno lavorativo successivo. Si paga con il modello F24.</p>
 
   <h2>Saldo IMU 2026: entro mercoledì 16 dicembre</h2>
-  <p>Il saldo non è semplicemente uguale all'acconto. L'acconto di giugno si calcola con le aliquote dell'anno prima; il saldo invece <strong>chiude il conto dell'anno</strong> con le aliquote che il Comune ha deliberato per il 2026:</p>
+  <p>L'acconto di giugno si calcola con le aliquote dell'anno precedente. Il saldo invece <strong>chiude il conto dell'anno</strong> con le aliquote che il Comune ha deliberato per il 2026:</p>
   <ol>
-    <li>calcola l'IMU di tutto il 2026 con le aliquote 2026 del tuo Comune (il calcolo è nel paragrafo successivo);</li>
-    <li>togli quanto hai versato in acconto a giugno;</li>
+    <li>calcola l'IMU di tutto il 2026 con le aliquote 2026 del tuo Comune (il metodo è nel paragrafo successivo);</li>
+    <li>sottrai quanto hai versato in acconto a giugno;</li>
     <li>la differenza è il saldo da pagare entro il 16 dicembre.</li>
   </ol>
-  <p>Se il Comune ha alzato o abbassato l'aliquota, tutta la differenza dell'anno finisce nel saldo. Le aliquote sono pubblicate nel prospetto del Comune sul portale del Dipartimento delle Finanze.</p>
+  <p>Se il Comune ha cambiato l'aliquota, tutta la differenza dell'anno finisce nel saldo. Le aliquote sono pubblicate nel prospetto del Comune sul portale del Dipartimento delle Finanze.</p>
   <h3>I codici tributo per l'F24</h3>
   <table>
     <thead><tr><th>Codice</th><th>Per cosa</th></tr></thead>
@@ -45,7 +51,7 @@ import Articolo from '../../components/Articolo.astro';
       <tr><td class="num">3914</td><td>terreni</td></tr>
     </tbody>
   </table>
-  <p>Nell'F24 servono anche il codice catastale del Comune, l'anno di riferimento (2026) e la casella "Saldo". Se paghi in ritardo puoi rimediare con il <strong>ravvedimento operoso</strong>: sanzione ridotta e interessi in base ai giorni di ritardo, da versare insieme all'imposta.</p>
+  <p>Nell'F24 servono anche il codice catastale del Comune, l'anno di riferimento (2026) e la casella "Saldo". Se paghi in ritardo puoi rimediare con il <strong>ravvedimento operoso</strong>: una sanzione ridotta e gli interessi in base ai giorni di ritardo, da versare insieme all'imposta.</p>
 
   <h2>Come si calcola</h2>
   <ol>
@@ -55,7 +61,7 @@ import Articolo from '../../components/Articolo.astro';
     <li>Applica l'<strong>aliquota</strong> deliberata dal tuo Comune.</li>
     <li>Rapporta il risultato ai <strong>mesi di possesso</strong> nell'anno e alla tua quota di proprietà.</li>
   </ol>
-  <p class="note"><strong>Esempio</strong> (aliquota ipotetica dell'1,06%, possesso al 100% per tutto l'anno): rendita 800 € → 800 × 1,05 = 840 € → 840 × 160 = 134.400 € di base imponibile → 134.400 × 1,06% = <strong>1.424,64 € l'anno</strong>, cioè 712,32 € a giugno e 712,32 € a dicembre. L'aliquota vera è quella del tuo Comune: verificala sul sito del Comune o sul portale del Dipartimento delle Finanze.</p>
+  <p class="note"><strong>Esempio</strong> con un'aliquota ipotetica dell'1,06% e possesso al 100% per tutto l'anno: rendita 800 € × 1,05 = 840 €. 840 € × 160 = 134.400 € di base imponibile. 134.400 € × 1,06% = <strong>1.424,64 € l'anno</strong>, cioè 712,32 € a giugno e 712,32 € a dicembre (nostro calcolo). L'aliquota da usare è quella del tuo Comune.</p>
 
   <h2>Due riduzioni da conoscere</h2>
   <ul>
@@ -66,7 +72,7 @@ import Articolo from '../../components/Articolo.astro';
   <div class="faq">
     <h2>Domande frequenti</h2>
     <h3>Pago l'IMU sulla casa in cui vivo?</h3>
-    <p>No, se è la tua abitazione principale e non è di categoria A/1, A/8 o A/9.</p>
+    <p>No, se è la tua abitazione principale e non è accatastata come A/1, A/8 o A/9.</p>
     <h3>Se sono in affitto devo pagare l'IMU?</h3>
     <p>No. L'IMU è a carico del proprietario.</p>
     <h3>Quando si paga il saldo IMU 2026?</h3>
@@ -74,6 +80,6 @@ import Articolo from '../../components/Articolo.astro';
     <h3>Il saldo IMU è uguale all'acconto?</h3>
     <p>Solo se il Comune non ha cambiato le aliquote. Il saldo è l'imposta di tutto l'anno calcolata con le aliquote 2026, meno l'acconto già pagato.</p>
     <h3>Dove trovo l'aliquota IMU del mio Comune?</h3>
-    <p>Nel prospetto delle aliquote pubblicato dal Comune sul portale del federalismo fiscale del Dipartimento delle Finanze, oppure sul sito del Comune. Le altre tasse della casa sono riassunte in <a href="/tasse-casa">tasse sulla casa</a>.</p>
+    <p>Nel prospetto delle aliquote pubblicato sul portale del federalismo fiscale del Dipartimento delle Finanze, oppure sul sito del Comune. Le altre tasse della casa sono riassunte in <a href="/tasse-casa">tasse sulla casa</a>.</p>
   </div>
 </Articolo>

@@ -40,9 +40,9 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
     </div>
     
     {type === 'citta' ? (
-      <p class="subtitle">{d.cittaObj.regione} · Dati OMI Agenzia delle Entrate Q4 2025</p>
+      <p class="subtitle">{d.cittaObj.regione} · Prezzi e canoni: <a href={d.cittaObj.fonte.url} rel="noopener" target="_blank">{d.cittaObj.fonte.nome}, {d.cittaObj.fonte.periodo}</a></p>
     ) : (
-      <p class="subtitle">Confronto basato su yield medio nazionale 5% · Tasso mutuo fisso {TM} ({TASSI.aggiornatoTesto}) · Anticipo 20%</p>
+      <p class="subtitle">Ipotesi SoldiBuoni: rendimento lordo da affitto 5% · Tasso mutuo fisso {TM} ({TASSI.aggiornatoTesto}) · Anticipo 20%</p>
     )}
 
     <div class="verdetto-box" style={`background: linear-gradient(135deg, ${d.verdettoColor} 0%, ${d.verdettoColor}dd 100%);`}>
@@ -60,14 +60,14 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
         {type === 'citta' ? `I numeri di ${d.cittaObj.nome}` : `L'equivalente "comprato"`}
       </h2>
       <p class="section-desc">
-        {type === 'citta' ? 'Per un appartamento civile di 80 mq in stato normale (zona semicentrale)' : 'Cosa potresti acquistare con la stessa "uscita" mensile, statisticamente in Italia:'}
+        {type === 'citta' ? 'Per un appartamento di 80 mq ai prezzi medi comunali degli annunci' : 'Cosa potresti acquistare con la stessa "uscita" mensile, con l\'ipotesi di rendimento 5%:'}
       </p>
       
       <div class="kpi-grid">
         <div class="kpi-box">
           <div class="kpi-label">{type === 'citta' ? 'Prezzo acquisto medio' : 'Casa equivalente'}</div>
           <div class="kpi-value">€ {fmt(d.prezzoTotale)}</div>
-          <div class="kpi-sub">{type === 'citta' ? `${fmt(d.cittaObj.prezzoMq)} €/mq` : '@ yield 5% lordo'}</div>
+          <div class="kpi-sub">{type === 'citta' ? `${fmt(d.cittaObj.prezzoMq)} €/mq` : 'ipotesi rendimento 5% lordo'}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">{type === 'citta' ? 'Affitto mensile medio' : 'Anticipo necessario'}</div>
@@ -165,7 +165,7 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
       <div class="info-card">
         <h2 class="section-title" style={`color: ${d.color};`}>Scenario "Resto in affitto"</h2>
         <p class="verdetto-text" style="color: #47433a; margin: 0 0 18px 0;">
-          Se affitti lo stesso tipo di appartamento (80 mq civile, zona semicentro), pagheresti circa <strong>€ {fmt(d.affittoMensile)} al mese</strong>. Il vantaggio nascosto: i <strong>€ {fmt(d.anticipo)}</strong> dell'anticipo restano disponibili — investiti in un ETF globale o conto deposito al 3% lordo annuo.
+          Se affitti lo stesso tipo di appartamento (80 mq civile, zona semicentro), pagheresti circa <strong>€ {fmt(d.affittoMensile)} al mese</strong>. Il vantaggio nascosto: i <strong>€ {fmt(d.anticipo)}</strong> dell'anticipo restano disponibili: investiti in un ETF globale o conto deposito al 3% lordo annuo.
         </p>
       </div>
     ) : (
@@ -199,7 +199,7 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
         <p class="section-desc">{d.cittaObj.note}.</p>
         <ul class="methodology-text" style="padding-left: 20px; color: #47433a; font-size: 14px;">
           <li style="margin-bottom: 6px;">Il rapporto <strong>prezzo/canone annuo</strong> a {d.cittaObj.nome} è di circa <strong>{Math.round(d.prezzoTotale / (d.affittoMensile * 12))}x</strong>.</li>
-          <li>La <strong>rendita lorda</strong> per chi compra per investire è del {d.cittaObj.yield}% lordo.</li>
+          <li>La <strong>rendita lorda</strong> implicita (canone annuo ÷ prezzo, prima di tasse, spese e sfitto) è del {String(d.cittaObj.yield).replace('.', ',')}%.</li>
         </ul>
       </div>
     )}
@@ -236,9 +236,9 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
     <div class="methodology-box">
       <div class="methodology-text">
         <strong>Nota metodologica:</strong> {type === 'citta' ? 
-          `I prezzi al mq derivano dalle quotazioni OMI Q4 2025 dell'Agenzia delle Entrate per zone semicentrali, abitazioni civili in stato normale. Il calcolo del break-even include rata mutuo (tasso fisso ${TM}, media offerte di ${TASSI.aggiornatoTesto}, durata 25 anni, anticipo 20%), spese accessorie all'acquisto (~6%), manutenzione 1%/anno del valore, indicizzazione ISTAT 1,5%/anno dei canoni, costo opportunità dell'anticipo investito al 3% lordo.` 
+          `Prezzi e canoni al mq: ${d.cittaObj.fonte.nome}, ${d.cittaObj.fonte.periodo} (${d.cittaObj.fonte.url}). Sono medie comunali dei prezzi richiesti negli annunci, non prezzi di compravendita effettivi: in trattativa il prezzo finale è di solito più basso, e la tua zona può discostarsi molto dalla media. Il calcolo del break-even include rata mutuo (tasso fisso ${TM}, media offerte di ${TASSI.aggiornatoTesto}, durata 25 anni, anticipo 20%), spese accessorie all'acquisto (~6%), manutenzione 1%/anno del valore, canoni +1,5%/anno, anticipo investito al 3% lordo (ipotesi SoldiBuoni). Il prezzo della casa è tenuto costante: nessuna rivalutazione.` 
           : 
-          `Il prezzo casa equivalente è derivato dal canone applicando lo yield medio italiano del 5% lordo. Questo è un valore medio nazionale.`
+          `Il prezzo casa equivalente è derivato dal canone applicando un rendimento lordo da affitto del 5%: è un'ipotesi di SoldiBuoni, non un dato statistico. Nelle grandi città il rendimento lordo implicito negli annunci va da circa il 4,8% di Milano al 6% di Roma, Modena e Parma (idealista, settembre 2026). Tasso mutuo fisso ${TM} (${TASSI.aggiornatoTesto}), durata 25 anni, anticipo 20%, spese d'acquisto ~6%, manutenzione 1%/anno, canoni +1,5%/anno, anticipo investito al 3% lordo: tutte ipotesi SoldiBuoni.`
         }
       </div>
     </div>

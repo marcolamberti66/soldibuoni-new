@@ -4,31 +4,28 @@ import { TASSI } from '../../data/tassi.js';
 // Calcolo break-even basato su confronto PATRIMONIO NETTO dei due scenari
 // =====================================================================
 
-export const cittaList = ["milano","roma","torino","napoli","firenze","bologna","genova","bari","verona","padova","brescia","bergamo","parma","modena","trieste","venezia","catania","palermo","cagliari","pisa"];
-export const importiList = [400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1700, 2000, 2200, 2500, 3000];
+// Fonti (verificate il 27/11/2026). Valori = media comunale dei prezzi RICHIESTI negli annunci,
+// non prezzi di rogito. Pubblichiamo solo le città per cui abbiamo vendita e affitto
+// dalla stessa fonte e dallo stesso mese; le altre sono state ritirate (redirect in netlify.toml).
+const IDEALISTA = { nome: 'idealista, report prezzi', periodo: 'settembre 2026', url: 'https://www.idealista.it/sala-stampa/report-prezzo-immobile/' };
+const IMMOBILIARE_GE = { nome: 'Immobiliare.it Insights, quotazioni comune di Genova', periodo: 'settembre 2026', url: 'https://www.immobiliare.it/mercato-immobiliare/liguria/genova/' };
 
 const CITTA_DATA = {
-  "milano": { nome: "Milano", regione: "Lombardia", prezzoMq: 5400, affittoMq: 22.5, yield: 5.0, note: "Tra le città più costose d'Italia" },
-  "roma": { nome: "Roma", regione: "Lazio", prezzoMq: 3300, affittoMq: 16.5, yield: 6.0, note: "Mercato molto frammentato tra zone centrali e periferiche" },
-  "torino": { nome: "Torino", regione: "Piemonte", prezzoMq: 2200, affittoMq: 11.0, yield: 6.0, note: "Ottimo rapporto prezzo-qualità" },
-  "napoli": { nome: "Napoli", regione: "Campania", prezzoMq: 2700, affittoMq: 12.5, yield: 5.5, note: "Mercato in crescita, prezzi moderati" },
-  "firenze": { nome: "Firenze", regione: "Toscana", prezzoMq: 4100, affittoMq: 17.0, yield: 5.0, note: "Pressione turistica sui canoni e sui prezzi" },
-  "bologna": { nome: "Bologna", regione: "Emilia-Romagna", prezzoMq: 3800, affittoMq: 17.5, yield: 5.5, note: "Forte domanda studentesca" },
-  "genova": { nome: "Genova", regione: "Liguria", prezzoMq: 2100, affittoMq: 10.5, yield: 6.0, note: "Tra i prezzi più bassi delle grandi città" },
-  "bari": { nome: "Bari", regione: "Puglia", prezzoMq: 2300, affittoMq: 11.0, yield: 5.5, note: "Mercato in crescita costante" },
-  "verona": { nome: "Verona", regione: "Veneto", prezzoMq: 2900, affittoMq: 12.5, yield: 5.0, note: "Mercato stabile con buona qualità della vita" },
-  "padova": { nome: "Padova", regione: "Veneto", prezzoMq: 2700, affittoMq: 12.0, yield: 5.5, note: "Polo universitario con domanda sostenuta" },
-  "brescia": { nome: "Brescia", regione: "Lombardia", prezzoMq: 2400, affittoMq: 11.5, yield: 5.5, note: "Beneficia della prossimità a Milano" },
-  "bergamo": { nome: "Bergamo", regione: "Lombardia", prezzoMq: 2800, affittoMq: 12.0, yield: 5.0, note: "Mercato sostenuto dal pendolarismo verso Milano" },
-  "parma": { nome: "Parma", regione: "Emilia-Romagna", prezzoMq: 2500, affittoMq: 11.0, yield: 5.5, note: "Buon equilibrio tra prezzi e qualità della vita" },
-  "modena": { nome: "Modena", regione: "Emilia-Romagna", prezzoMq: 2400, affittoMq: 10.5, yield: 5.5, note: "Mercato stabile nel polo industriale" },
-  "trieste": { nome: "Trieste", regione: "Friuli", prezzoMq: 2300, affittoMq: 10.5, yield: 5.5, note: "Tra i mercati meno volatili del Nord-Est" },
-  "venezia": { nome: "Venezia", regione: "Veneto", prezzoMq: 4200, affittoMq: 18.0, yield: 5.0, note: "Pressione turistica eccezionale" },
-  "catania": { nome: "Catania", regione: "Sicilia", prezzoMq: 1700, affittoMq: 8.0, yield: 5.5, note: "Tra i mercati più accessibili d'Italia" },
-  "palermo": { nome: "Palermo", regione: "Sicilia", prezzoMq: 1500, affittoMq: 7.5, yield: 6.0, note: "Prezzi tra i più bassi tra i capoluoghi" },
-  "cagliari": { nome: "Cagliari", regione: "Sardegna", prezzoMq: 2400, affittoMq: 11.0, yield: 5.5, note: "Mercato sostenuto dalla domanda turistica" },
-  "pisa": { nome: "Pisa", regione: "Toscana", prezzoMq: 2700, affittoMq: 12.5, yield: 5.5, note: "Polo universitario con domanda continua" }
+  "milano":  { nome: "Milano",  regione: "Lombardia",      prezzoMq: 5659, affittoMq: 22.4, fonte: IDEALISTA, note: "La città più cara d'Italia sia per comprare sia per affittare" },
+  "roma":    { nome: "Roma",    regione: "Lazio",          prezzoMq: 3810, affittoMq: 19.2, fonte: IDEALISTA, note: "Mercato molto frammentato tra zone centrali e periferiche: la media comunale nasconde differenze ampie" },
+  "firenze": { nome: "Firenze", regione: "Toscana",        prezzoMq: 4800, affittoMq: 21.7, fonte: IDEALISTA, note: "Canoni tra i più alti d'Italia, anche per la pressione degli affitti brevi" },
+  "bologna": { nome: "Bologna", regione: "Emilia-Romagna", prezzoMq: 3836, affittoMq: 16.6, fonte: IDEALISTA, note: "Domanda di affitto sostenuta da università e lavoro" },
+  "venezia": { nome: "Venezia", regione: "Veneto",         prezzoMq: 4956, affittoMq: 20.5, fonte: IDEALISTA, note: "La media comunale unisce centro storico e terraferma (Mestre), mercati molto diversi" },
+  "modena":  { nome: "Modena",  regione: "Emilia-Romagna", prezzoMq: 2449, affittoMq: 12.2, fonte: IDEALISTA, note: "Prezzi contenuti rispetto ai capoluoghi maggiori" },
+  "parma":   { nome: "Parma",   regione: "Emilia-Romagna", prezzoMq: 2494, affittoMq: 12.5, fonte: IDEALISTA, note: "Prezzi contenuti rispetto ai capoluoghi maggiori" },
+  "genova":  { nome: "Genova",  regione: "Liguria",        prezzoMq: 1879, affittoMq: 11.15, fonte: IMMOBILIARE_GE, note: "Tra i prezzi d'acquisto più bassi delle grandi città" }
 };
+export const cittaList = Object.keys(CITTA_DATA);
+export const cittaRitirate = ["torino","napoli","bari","verona","padova","brescia","bergamo","trieste","catania","palermo","cagliari","pisa"];
+// Rendimento lordo da affitto = canone annuo / prezzo, calcolato dai dati sopra.
+for (const c of Object.values(CITTA_DATA)) c.yield = Math.round((c.affittoMq * 12 / c.prezzoMq) * 1000) / 10;
+
+export const importiList = [400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1700, 2000, 2200, 2500, 3000];
 
 export function fmt(n) { return new Intl.NumberFormat('it-IT').format(n); }
 
@@ -121,7 +118,7 @@ function calcolaBreakEven(prezzoTotale, affittoMensile) {
 }
 
 export function elaboraDati(type, val) {
-  const YIELD_ITALIA = 5.0;
+  const YIELD_ITALIA = 5.0; // IPOTESI SoldiBuoni (non un dato di mercato): rendimento lordo da affitto
 
   let d = { type, val, color: "#10b981" };
 
@@ -202,8 +199,8 @@ export function elaboraDati(type, val) {
     d.descrSeo = `${d.cittaObj.nome}: 80 mq costano circa ${fmt(d.prezzoTotale)} € all'acquisto vs ${fmt(d.affittoMensile)} €/mese di affitto.`;
     d.faqs = [
       { q: `Conviene comprare casa o restare in affitto a ${d.cittaObj.nome}?`, a: d.breakEven === null ? `A ${d.cittaObj.nome} l'acquisto non raggiunge il pareggio rispetto all'affitto in 30 anni.` : `A ${d.cittaObj.nome} comprare diventa più conveniente dopo circa ${d.breakEven} anni di permanenza.` },
-      { q: `Quanto costa un appartamento di 80 mq a ${d.cittaObj.nome}?`, a: `Costa mediamente ${fmt(d.cittaObj.prezzoMq)} €/mq nelle zone semicentrali. Per 80 mq significa circa ${fmt(d.prezzoTotale)} € totali.` },
-      { q: `Qual è l'affitto medio a ${d.cittaObj.nome}?`, a: `Il canone medio è di ${d.cittaObj.affittoMq} €/mq al mese. Per 80 mq si arriva a circa ${fmt(d.affittoMensile)} €/mese.` }
+      { q: `Quanto costa un appartamento di 80 mq a ${d.cittaObj.nome}?`, a: `Il prezzo medio richiesto negli annunci è ${fmt(d.cittaObj.prezzoMq)} €/mq (${d.cittaObj.fonte.nome}, ${d.cittaObj.fonte.periodo}). Per 80 mq significa circa ${fmt(d.prezzoTotale)} € totali.` },
+      { q: `Qual è l'affitto medio a ${d.cittaObj.nome}?`, a: `Il canone medio richiesto è di ${String(d.cittaObj.affittoMq).replace('.', ',')} €/mq al mese (${d.cittaObj.fonte.nome}, ${d.cittaObj.fonte.periodo}). Per 80 mq si arriva a circa ${fmt(d.affittoMensile)} €/mese.` }
     ];
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { stimaCasa } from '../data/stima-casa.js';
 import { TARI, FONTE_TARI } from '../data/tari-2025.js';
 import { ISTAT } from '../data/energia.js';
+import TavolaCasa from './TavolaCasa.jsx';
 import '../styles/casa-stima.css';
 
 // ─────────────────────────────────────────────────────────────
@@ -20,15 +21,15 @@ const RISC = [
   { v: 'pompa_calore', l: 'Pompa di calore' },
 ];
 const FOND = {
-  mutuo: { label: 'Mutuo', sub: 'le fondamenta', eur: ISTAT.rataMutuoMedia, nota: `Rata media delle famiglie con mutuo in Italia (${ISTAT.fonte.split(' – ')[0]}, ${ISTAT.anno}).`,
+  mutuo: { label: 'Mutuo', sub: 'rata mensile', eur: ISTAT.rataMutuoMedia, nota: `Rata media delle famiglie con mutuo in Italia (ISTAT, dati ${ISTAT.anno}).`,
     cosa: 'La voce più pesante e più lunga: decenni di rate, con interessi che si possono detrarre al 19% sulla prima casa.',
     noi: 'Ti mostro rate residue, quota interessi e capitale, e la detrazione che recuperi nel 730.',
     guida: '/guida/detrazione-interessi-mutuo', g: 'Detrazione degli interessi del mutuo' },
-  affitto: { label: 'Affitto', sub: 'in prestito', eur: ISTAT.affittoMedio, nota: `Affitto medio delle famiglie in affitto in Italia (${ISTAT.fonte.split(' – ')[0]}, ${ISTAT.anno}).`,
+  affitto: { label: 'Affitto', sub: 'canone mensile', eur: ISTAT.affittoMedio, nota: `Affitto medio delle famiglie in affitto in Italia (ISTAT, dati ${ISTAT.anno}).`,
     cosa: 'Canone fisso, con aggiornamento ISTAT se previsto dal contratto. Le scadenze del contratto contano quanto la rata.',
     noi: 'Ti avviso sei mesi prima della fine del contratto, quando c\'è ancora tempo per la disdetta o per trattare.',
     guida: '/guida/costi-casa', g: 'Quanto costa davvero una casa' },
-  proprieta: { label: 'Casa tua', sub: 'già pagata', eur: 0, nota: 'Niente rata né canone: restano IMU (se non è prima casa), manutenzione e assicurazione.',
+  proprieta: { label: 'Casa tua', sub: 'senza mutuo', eur: 0, nota: 'Niente rata né canone: restano IMU (se non è prima casa), manutenzione e assicurazione.',
     cosa: 'Senza mutuo le fondamenta non costano, ma la casa sì: manutenzione ordinaria e straordinaria, assicurazione, IMU sulle seconde case.',
     noi: 'Metto in calendario le scadenze di IMU, assicurazione e manutenzioni ricorrenti.',
     guida: '/guida/imu', g: 'IMU: chi la paga e quando' },
@@ -42,7 +43,6 @@ const TESTI = {
   tari: { label: 'TARI', c: 'var(--c-tari)', cosa: 'La tassa rifiuti del comune: una o più rate l\'anno, calcolata su metri quadri e occupanti.', noi: 'Metto le rate in calendario e la divido in quote mensili.', guida: '/guida/tari', g: 'TARI: chi la paga e come si calcola' },
 };
 const ORDINE = ['internet', 'luce', 'gas', 'acqua', 'condominio', 'tari']; // dall'alto verso il basso
-const SUOLO = 440, ALTEZZA = 292, MIN_NOTO = 46, H_IGNOTO = 38;
 
 export default function CasaStima() {
   const [q, setQ] = useState({ citta: '', persone: 3, riscaldamento: 'gas_autonomo', modo: 'mutuo' });
@@ -75,35 +75,9 @@ export default function CasaStima() {
     });
   }, [st, q.riscaldamento]);
 
-  // Geometria: i piani con importo si dividono lo spazio in proporzione.
-  const geo = useMemo(() => {
-    const noti = voci.filter((v) => v.noto);
-    const somma = noti.reduce((t, v) => t + v.mese, 0) || 1;
-    const spazio = ALTEZZA - voci.filter((v) => !v.noto).length * H_IGNOTO;
-    let h = voci.map((v) => (v.noto ? Math.max(MIN_NOTO, (v.mese / somma) * spazio) : H_IGNOTO));
-    const tot = h.reduce((t, x) => t + x, 0);
-    if (tot > ALTEZZA) h = h.map((x) => (x * ALTEZZA) / tot);
-    let y = SUOLO - ALTEZZA;
-    return voci.map((v, i) => { const g = { ...v, y, h: h[i] }; y += h[i]; return g; });
-  }, [voci]);
-
   const totale = st.mese + fond.eur;
-  const top = SUOLO - ALTEZZA;
-  const scelto = attivo === 'fondamenta' ? { ...fond, c: 'var(--brass)', mese: fond.eur, noto: true } : geo.find((v) => v.id === attivo);
+  const scelto = attivo === 'fondamenta' ? { ...fond, c: 'var(--brass)', mese: fond.eur, noto: true } : voci.find((v) => v.id === attivo);
   const scegli = (id) => setAttivo((a) => (a === id ? null : id));
-  const tasti = (id) => (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scegli(id); }
-    if (e.key === 'Escape') setAttivo(null);
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      const ord = [...ORDINE, 'fondamenta'];
-      const i = ord.indexOf(id);
-      const n = ord[(i + (e.key === 'ArrowDown' ? 1 : -1) + ord.length) % ord.length];
-      setAttivo(n);
-      e.currentTarget.ownerSVGElement?.querySelector(`[data-voce="${n}"]`)?.focus();
-    }
-  };
-
   return (
     <div className="cs">
       <div className="cs-l">
@@ -149,74 +123,8 @@ export default function CasaStima() {
           <p className="tav-hint" aria-hidden="true"><span className="tav-dot" /><span>Scegli un piano</span></p>
         </div>
 
-        <svg viewBox="0 0 520 640" role="group" aria-labelledby="cs-svg-t">
-          <title id="cs-svg-t">Sezione economica della casa: ogni piano è una voce di spesa. Seleziona un piano per la scheda.</title>
-          <defs>
-            <pattern id="cs-tratt" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--brass)" strokeWidth="1.2" />
-            </pattern>
-            <pattern id="cs-terreno" width="14" height="14" patternUnits="userSpaceOnUse">
-              <circle cx="3" cy="4" r="1" fill="var(--ink-3)" opacity=".5" /><circle cx="10" cy="10" r=".8" fill="var(--ink-3)" opacity=".45" />
-            </pattern>
-            <radialGradient id="cs-luce" cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#f3d38c" /><stop offset="1" stopColor="#d9a64a" /></radialGradient>
-          </defs>
-
-          <rect x="0" y={SUOLO} width="520" height="160" fill="url(#cs-terreno)" opacity=".55" />
-          <line x1="0" y1={SUOLO} x2="520" y2={SUOLO} stroke="var(--ink)" strokeWidth="1.4" />
-
-          {/* fondamenta */}
-          <g className={'tav-p tav-f' + (attivo === 'fondamenta' ? ' on' : '')} style={{ '--i': 0 }} data-voce="fondamenta" tabIndex={0} role="button"
-            aria-pressed={attivo === 'fondamenta'} aria-label={`${fond.label}: ${eur(fond.eur)} euro al mese`} onClick={() => scegli('fondamenta')} onKeyDown={tasti('fondamenta')}>
-            <rect className="tav-hit" x="0" y={SUOLO} width="520" height="122" />
-            <rect className="tav-f-hatch" x="30" y={SUOLO} width="236" height="120" fill={q.modo === 'proprieta' ? 'var(--paper-2)' : 'url(#cs-tratt)'} stroke="var(--ink)" strokeWidth="1.4" />
-            <rect className="tav-f-fill" x="30" y={SUOLO} width="236" height="120" fill="var(--brass)" opacity=".06" />
-            <line className="tav-lead" x1="266" y1="500" x2="296" y2="500" />
-            <text className="tav-l" x="304" y="494">{fond.label}</text>
-            <text className="tav-s" x="304" y="512">{fond.sub}</text>
-            <text className="tav-v tav-v-big" x="510" y="508" textAnchor="end"><tspan className="tav-e">€</tspan> {eur(fond.eur)}</text>
-          </g>
-
-          {/* tetto e camino: salgono e scendono con la casa */}
-          <g className="cs-tetto" style={{ transform: `translateY(${top - 150}px)` }}>
-            <path className="tav-line" d="M18 152 L148 52 L278 152" fill="none" />
-            <path className="tav-line" d="M30 150 L148 60 L266 150" fill="none" opacity=".35" />
-            <rect className="tav-line" x="196" y="76" width="22" height="40" fill="var(--paper)" />
-            <g className="tav-fumo" aria-hidden="true"><circle cx="207" cy="64" r="5" /><circle cx="214" cy="50" r="6.5" /><circle cx="208" cy="34" r="8" /></g>
-          </g>
-
-          {geo.map((p, i) => (
-            <g key={p.id} className={'tav-p' + (p.noto ? '' : ' ignoto') + (attivo === p.id ? ' on' : '')} style={{ '--i': i + 1 }} data-voce={p.id} tabIndex={0} role="button"
-              aria-pressed={attivo === p.id} aria-label={p.noto ? `${p.label}: ${eur(p.mese)} euro al mese` : `${p.label}: la cifra è tua`}
-              onClick={() => scegli(p.id)} onKeyDown={tasti(p.id)}>
-              <rect className="tav-hit" x="0" y={p.y} width="520" height={p.h} style={{ y: p.y, height: p.h }} />
-              <rect className="tav-room" x="30" y={p.y} width="236" height={p.h} style={{ y: p.y, height: p.h }} stroke="var(--ink)" strokeWidth="1.4" strokeDasharray={p.noto ? undefined : '5 4'} />
-              <rect className="tav-band" x="30" y={p.y} width="6" height={p.h} style={{ y: p.y, height: p.h }} fill={p.noto ? p.c : 'transparent'} />
-              <g className="cs-fin" style={{ transform: `translateY(${p.y}px)` }}>
-                {p.h > 52 ? <>
-                  <rect className="tav-win" x="70" y="14" width="30" height={p.h - 28} style={{ height: p.h - 28 }} />
-                  <rect className="tav-win" x="196" y="14" width="30" height={p.h - 28} style={{ height: p.h - 28 }} />
-                </> : p.id === 'tari'
-                  ? <><rect className="tav-win" x="70" y="11" width="30" height={Math.max(8, p.h - 22)} style={{ height: Math.max(8, p.h - 22) }} /><rect className="tav-door" x="133" y="10" width="30" height={p.h - 10} fill="none" stroke="var(--ink)" strokeWidth="1.2" /><rect className="tav-win" x="196" y="11" width="30" height={Math.max(8, p.h - 22)} style={{ height: Math.max(8, p.h - 22) }} /></>
-                  : <rect className="tav-win" x="132" y="11" width="32" height={Math.max(8, p.h - 22)} style={{ height: Math.max(8, p.h - 22) }} />}
-              </g>
-              <g className="cs-lab" style={{ transform: `translateY(${p.y + p.h / 2}px)` }}>
-                <line className="tav-lead" x1="266" y1="0" x2="296" y2="0" />
-                <text className="tav-l" x="304" y="5">{p.label}</text>
-                {p.noto
-                  ? <text className="tav-v" x="510" y="6" textAnchor="end"><tspan className="tav-e">€</tspan> {eur(p.mese)}</text>
-                  : <text className="tav-s cs-tua" x="510" y="5" textAnchor="end">{p.vuoto ? '—' : 'la tua cifra'}</text>}
-              </g>
-            </g>
-          ))}
-
-          <line x1="12" y1={top} x2="12" y2="560" stroke="var(--ink-3)" strokeWidth=".8" />
-          <line x1="8" y1={top} x2="16" y2={top} stroke="var(--ink-3)" strokeWidth=".8" />
-          <line x1="8" y1="560" x2="16" y2="560" stroke="var(--ink-3)" strokeWidth=".8" />
-
-          <line x1="296" y1="590" x2="510" y2="590" stroke="var(--ink)" strokeWidth="1.4" />
-          <text className="tav-l" x="304" y="620">Al mese</text>
-          <text className="tav-v tav-v-big" x="510" y="624" textAnchor="end"><tspan className="tav-e">€</tspan> {eur(totale)}</text>
-        </svg>
+        <TavolaCasa piani={voci} fond={{ label: fond.label, sub: fond.sub, mese: fond.eur, pieno: q.modo === 'proprieta' }} totale={totale}
+          attivo={attivo} onScegli={(id, tastiera) => (tastiera ? setAttivo(id) : scegli(id))} onEsci={() => setAttivo(null)} />
 
         <div className="tav-scheda" aria-live="polite">
           {!scelto ? (

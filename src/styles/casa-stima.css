@@ -125,3 +125,23 @@
 @media (prefers-reduced-motion: reduce) {
   .tav .tav-hit, .tav .tav-room, .tav .tav-band, .tav .tav-win, .cs-tetto, .cs-fin, .cs-lab { transition: none; }
 }
+
+/* fondamenta senza dato (app: mutuo o affitto non ancora inseriti) */
+.tav-f.ignoto .tav-f-hatch { fill: none; stroke-dasharray: 5 4; }
+.tav-f.ignoto .tav-f-fill { opacity: 0; }
+.tav-f.ignoto .tav-l { fill: var(--ink-2); }
+
+/* ── App: la casa nel cruscotto ─────────────────────────── */
+.ca-costo-g { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+.ca-tav .tav-scheda { min-height: 0; }
+.ca-tav .tav-piena { position: relative; padding-right: 40px; }
+.ca-tav-x { position: absolute; top: -4px; right: 0; }
+.ca-tav .tav-num .num { font-size: 34px; }
+.ca-tav .ca-chips { margin-top: 4px; }
+.ca-tav .ca-list { margin-top: 4px; }
+.tav-btn { border: 0; background: none; padding: 0; font: inherit; font-size: 14.5px; cursor: pointer; }
+@media (max-width: 860px) {
+  .ca-costo-g { grid-template-columns: 1fr; }
+  .ca-costo-g .ca-tav { max-width: 480px; }
+}
+.ca-stima-casa { margin-top: 18px; max-width: 480px; }

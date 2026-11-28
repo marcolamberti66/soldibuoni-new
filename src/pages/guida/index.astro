@@ -6,8 +6,8 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guida alle spese di casa', u
 <Layout title="Guida alle spese di casa: bollette, IMU, condominio, mutuo | SoldiBuoni" description="Guide indipendenti sulle spese di casa: bollette luce e gas, conguagli, condominio, IMU, TARI, mutuo. Senza offerte da venderti, con le fonti." schema={schema}>
   <section class="wrap gh">
     <p class="eyebrow">Guida</p>
-    <h1 class="display gh-t">Capire cosa paghi,<br /><em>una voce alla volta.</em></h1>
-    <p class="gh-s">Spiegazioni brevi e senza offerte da venderti. Ogni guida si chiude con le cose da controllare in bolletta.</p>
+    <h1 class="display gh-t">Le guide sulle<br /><em>spese di casa</em></h1>
+    <p class="gh-s">Spiegazioni brevi sulle spese della casa, senza offerte da venderti. Ogni guida cita le sue fonti: ARERA, ISTAT, Agenzia delle Entrate, leggi e delibere.</p>
     <ol class="gl">
       {guide.map((g, i) => (
         <li><a href={`/guida/${g.slug}`}>
