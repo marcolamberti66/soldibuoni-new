@@ -1,0 +1,46 @@
+# Registro degli agenti
+
+Memoria condivisa delle esecuzioni programmate. Ogni agente lo legge all'inizio (dal branch della PR
+aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nello stesso branch.
+
+## Calendario delle fonti
+
+| Voce | File | Valore attuale | Prossimo dato atteso | Dove |
+| --- | --- | --- | --- | --- |
+| Gas, prezzo vulnerabili | `src/data/energia.js` (GAS) | ottobre 2026, 1,768 €/Smc | novembre 2026, nei primi giorni lavorativi di dicembre | comunicati stampa ARERA |
+| Luce, prezzo vulnerabili | `src/data/energia.js` (LUCE) e `src/data/stima-casa.js` (LUCE_TRIMESTRI) | ottobre a dicembre 2026, 0,4343 €/kWh | gennaio a marzo 2027, fine dicembre 2026 | comunicati stampa ARERA |
+| Tassi medi mutui | `src/data/tassi.js` | Facile.it, 17 novembre 2026 | metà dicembre 2026 | news mutui Facile.it |
+| Euribor e Eurirs | `src/data/tassi.js` | fixing 10 e 11 novembre 2026 | con i tassi medi | pagine Euribor ed Eurirs |
+| Decisioni BCE | guida mutuo fisso o variabile | settembre 2026 | prossima riunione di politica monetaria (verificare la data sul calendario BCE) | ecb.europa.eu |
+| Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
+| TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026, attesa tra novembre e dicembre 2026: controllare | cittadinanzattiva.it |
+| Prezzi casa per città | `src/pages/affitto-vs-mutuo/_logic.js` | idealista settembre 2026; Immobiliare.it per Genova | aggiornamento trimestrale | report prezzi idealista |
+| Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
+
+## Contenuti: coda
+
+Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna l'elenco.
+1. Bonus sociale luce e gas: chi ne ha diritto e come arriva in bolletta
+2. Riscaldamento centralizzato: come si dividono le spese e cosa sono i contabilizzatori
+3. Spese di manutenzione tra inquilino e proprietario
+4. Assicurazione casa: quando è obbligatoria e cosa copre
+5. Voltura e subentro di luce e gas: costi e tempi
+6. Bolletta dell'acqua: come si legge e come si divide in condominio
+
+## Legale
+
+- Ultimo commit controllato: nessuno (primo controllo: tutto il sito, a rotazione)
+- Rotazione delle pagine esistenti (due a settimana, in quest'ordine): privacy, termini, chi-siamo,
+  tari (classifica e pagine città), affitto-vs-mutuo, mutuo, calcolo-stipendio, controlla-bolletta,
+  poi le guide in ordine alfabetico
+- Punti aperti:
+  - Titolare del trattamento non identificato nell'informativa (GDPR art. 13): decisione del proprietario.
+  - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: valutare il diritto sulle banche dati.
+
+## Da decidere (per il proprietario)
+
+- Collegare Google Search Console o fornire un export mensile, per lavorare la SEO sui dati reali.
+
+## Diario
+
+- 2026-11-29: impostata la gestione programmata (lunedì Dati e Qualità, giovedì Contenuti, Legale e rapporto).
