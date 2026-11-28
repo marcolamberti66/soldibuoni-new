@@ -1,6 +1,8 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Niente build se cambiano solo i file degli agenti in ops/ (registro, istruzioni)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)ops'"
 
 [build.environment]
   NODE_VERSION = "22"
