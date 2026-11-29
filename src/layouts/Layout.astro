@@ -223,7 +223,7 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   </dialog>
 
   <div id="cookie" class="cookie" role="dialog" aria-label="Preferenze cookie" hidden>
-    <p><strong>Cookie analitici.</strong> Usiamo Google Analytics, con IP anonimizzato, per capire quali pagine servono davvero. Niente profilazione pubblicitaria. <a href="/privacy">Dettagli</a></p>
+    <p><strong>Cookie analitici.</strong> Usiamo Google Analytics, con IP anonimizzato, per sapere quali pagine vengono lette. Niente profilazione pubblicitaria. <a href="/privacy">Dettagli</a></p>
     <div class="cookie-act">
       <button class="btn btn-line" data-consent="rejected">Rifiuta</button>
       <button class="btn btn-ink" data-consent="accepted">Accetta</button>
@@ -242,9 +242,19 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
       if (c !== 'accepted' && c !== 'rejected') ck.hidden = false;
       document.querySelectorAll('[data-consent]').forEach(function (el) {
         el.addEventListener('click', function () {
-          var v = el.getAttribute('data-consent');
-          try { localStorage.setItem('sb_cookie_consent', v); } catch (e) {}
-          ck.hidden = true; if (v === 'accepted') location.reload();
+          var v = el.getAttribute('data-consent'), prima = null;
+          try { prima = localStorage.getItem('sb_cookie_consent'); localStorage.setItem('sb_cookie_consent', v); } catch (e) {}
+          if (v === 'rejected') {
+            // Revoca: cancella i cookie di Google Analytics già salvati, su tutti i domini possibili.
+            var host = location.hostname, domini = ['', host, '.' + host, '.' + host.split('.').slice(-2).join('.')];
+            document.cookie.split(';').forEach(function (x) {
+              var n = x.split('=')[0].trim();
+              if (/^_ga/.test(n) || n === '_gid' || /^_gat/.test(n)) domini.forEach(function (d) {
+                document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+              });
+            });
+          }
+          ck.hidden = true; if (v === 'accepted' || prima === 'accepted') location.reload();
         });
       });
       // ── Scarica l'app: un solo punto di ingresso per tutto il sito e per l'app ──

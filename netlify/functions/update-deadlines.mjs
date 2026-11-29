@@ -94,7 +94,7 @@ export default async () => {
           body: JSON.stringify({ attributes: updates }),
         });
         updated++;
-        console.log(`Aggiornato ${contact.email}: ${JSON.stringify(updates)}`);
+        console.log(`Aggiornato un contatto: ${Object.keys(updates).join(", ")}`);
         await new Promise((r) => setTimeout(r, 300));
       }
     }
