@@ -147,7 +147,7 @@ export default async () => {
           continue;
         }
 
-        console.log(`Invio promemoria ${scadenza.label} a ${email} (scade il ${dateValue}, mancano ${diffDays} gg)`);
+        console.log(`Invio promemoria ${scadenza.label} (scade il ${dateValue}, mancano ${diffDays} gg)`);
 
         const formattedDate = scadenzaDate.toLocaleDateString("it-IT", {
           weekday: "long",
@@ -226,7 +226,7 @@ export default async () => {
           emailsSent++;
         } else {
           const errText = await emailRes.text();
-          console.error(`Errore invio ${scadenza.label} a ${email}:`, emailRes.status, errText);
+          console.error(`Errore invio ${scadenza.label}:`, emailRes.status, errText);
         }
 
         // Throttling per rispettare rate limit Brevo
