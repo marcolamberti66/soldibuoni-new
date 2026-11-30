@@ -5,6 +5,9 @@ condivisa è `ops/registro.md`. Va letto all'inizio dal branch della PR aperta d
 esiste (`git ls-remote --heads origin 'agenti/*'`), altrimenti da `main`; va aggiornato alla fine
 nello stesso branch della PR.
 
+Il contesto generale del progetto (prodotto, infrastruttura, decisioni, cose da fare) è in
+`ops/CONTESTO.md`: va letto all'inizio di ogni esecuzione.
+
 ## Regole che valgono per tutti
 
 1. **Mai su produzione.** Nessun push e nessun merge su `main`, nemmeno per `ops/`: solo pull
@@ -69,3 +72,7 @@ terzi) lo scrive e suggerisce di sentire un legale.
 - esito legale (ok / da sistemare / bloccanti);
 - problemi trovati da Qualità ancora aperti;
 - cosa serve dal proprietario (accessi, decisioni).
+
+Prima del rapporto, l'esecuzione del giovedì aggiorna in `ops/CONTESTO.md` la data in testa e le
+sezioni 4 (stato della PR aperta), 5 (dati e fonti) e 10 (da fare) se nella settimana sono cambiate.
+Le altre sezioni registrano decisioni del proprietario e non si toccano senza una sua indicazione.

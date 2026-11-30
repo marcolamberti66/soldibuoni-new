@@ -1,0 +1,222 @@
+# SoldiBuoni, contesto del progetto
+
+Aggiornato al 30 novembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+
+Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
+programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
+quando si chiude un lavoro importante; le modifiche solo in `ops/` non fanno ripartire la build
+Netlify (vale da quando `netlify.toml` della PR 15 è in `main`). Se qualcosa nel repository o online
+è cambiato rispetto a quanto scritto qui, vale quello che si trova, e va corretto qui.
+
+## 1. Cos'è
+
+SoldiBuoni.it è un sito di finanza personale rilanciato a novembre 2026 come gestore delle spese
+della casa. È gratuito, senza affiliazioni, senza pubblicità e senza compensi da fornitori. Il
+posizionamento: i comparatori di bollette guadagnano dai fornitori, SoldiBuoni no; dice quanto costa
+davvero la casa, con le fonti.
+
+Due parti, separate nella navigazione:
+
+- **Il sito**: home con la casa disegnata e la stima dei costi per comune, 15 guide, pagine dati
+  (bollette, TARI per città, tasse sulla casa, costi casa, famiglia), strumenti (controlla bolletta,
+  mutuo, affitto vs mutuo, calcolo stipendio, Dividi le spese).
+- **L'app "La tua casa"** (`/casa`, installabile come PWA): account con email, cruscotto per tipo di
+  spesa con andamento e calendario, lettura automatica di qualsiasi documento (bollette, rate e
+  riparti del condominio, TARI, F24, piano del mutuo), spese fisse, avvisi, email del lunedì,
+  notifiche push, casa condivisa, Dividi tra conviventi, esportazione e cancellazione dei dati.
+
+Sito e app si sviluppano in parallelo: una modifica che vale per entrambi va fatta in entrambi.
+
+Obiettivi del proprietario: prodotto usato una o due volte a settimana, pochissimo inserimento
+manuale, design elegante; primo risultato su Google per le ricerche sulle spese di casa e famiglia;
+anonimato della persona dietro il sito (comunicazioni esterne firmate "la redazione").
+
+## 2. Infrastruttura
+
+| Elemento | Valore |
+| --- | --- |
+| Repository | GitHub `marcolamberti66/soldibuoni-new`, branch principale `main` |
+| Framework | Astro 6, build statica con `build.format: 'file'`, isole React |
+| Hosting | Netlify, progetto ubiquitous-naiad-bc663b. Ogni deploy di produzione costa 15 crediti; le anteprime sono gratuite. Un piano Personal da 9 $ al mese risultava attivo da marzo 2026: il proprietario ha deciso di passare al piano Free e chiedere il rimborso (da fare) |
+| Database e accesso | Supabase, progetto wudxegrfbjxwzuzadykh, in UE. Accesso con codice via email. Regole di sicurezza per riga su tutte le tabelle |
+| Email | Brevo (UE): solo l'email del lunedì dell'app. Newsletter e promemoria auto del vecchio sito chiusi il 30 novembre 2026: 4 contatti esterni cancellati, funzioni rimosse (PR 17). Su Brevo manca l'autenticazione a due fattori (da attivare, proprietario) |
+| Lettura documenti | API Anthropic via `/api/casa/estrai`; PDF lunghi (oltre 4 pagine) letti con il modello più capace. Il file non viene salvato; esclusi dati personali dall'estrazione |
+| Analytics | Google Analytics solo dopo consenso; statistiche anonime d'uso dell'app in Supabase (tabella eventi) |
+| Search Console | Proprietà attiva; tag `google-site-verification` in `src/layouts/Layout.astro`, da non rimuovere |
+| Contatto pubblico | l'indirizzo già pubblicato in `Layout.astro` e `Articolo.astro` |
+
+Note operative:
+
+- Le richieste GitHub si fanno via REST (`gh api repos/...`); `gh pr` e GraphQL non funzionano negli
+  ambienti cloud.
+- Test locale: `npm run build`, poi `node dist/server/entry.mjs` sulla porta 4321, URL con `.html`;
+  Playwright per i controlli.
+- La migrazione Supabase 5 (colonna citta) è facoltativa: il codice tollera l'assenza.
+- La funzione mensile `pulizia-dati` (il 1° del mese, 3:17 UTC) e l'email del lunedì richiedono la
+  variabile `SUPABASE_SERVICE_ROLE_KEY` su Netlify, inserita dal proprietario.
+- Le chiavi segrete (service role Supabase, chiave Brevo, password del database) non passano mai da
+  Claude: le inserisce il proprietario su Supabase e Netlify. La chiave pubblicabile di Supabase si
+  può usare nel codice.
+- Browser: Claude in Chrome funziona dal 30 novembre (estensione reinstallata). Serve per pagine che
+  il fetch non legge (sito del Dipartimento delle Finanze) e per i pannelli di Brevo, Supabase, Google
+  Analytics e Search Console. Gli agenti programmati non hanno browser.
+
+## 3. Struttura del codice
+
+- `src/lib/stipendio.js`: motore unico del calcolo stipendio 2026 (IRPEF, INPS, detrazioni, cuneo,
+  addizionali regionali per scaglioni e comunali delle grandi città, con le fonti), usato dal
+  calcolatore e dalle 47 pagine per importo (`src/pages/calcolo-stipendio/[lordo].astro`: ogni
+  1.000 € da 15.000 a 50.000, poi 11 importi fino a 150.000).
+- `src/data/`: dati che cambiano (`energia.js` con prezzi ARERA e dati ISTAT, `tassi.js`,
+  `tari-2025.js`, `stima-casa.js`, `guide.js`).
+- `src/components/Articolo.astro`: modello delle guide, con prop `fonti` (sezione Fonti numerata e
+  citation nello schema Article). `Hub.astro` per le pagine hub.
+- `src/components/TavolaCasa.jsx`: il disegno della casa (piani alti quanto pesano, fondamenta mutuo o
+  affitto), condiviso da `CasaStima.jsx` (home, stima per comune) e `casa/CasaDisegno.jsx` (app, spese
+  vere). Stili in `src/styles/casa-stima.css`.
+- `src/casa/`: logica dell'app (`model.js` con categorie e riferimento ARERA, `cruscotto.js`,
+  `insights.js`, `store.js` con stato locale `sb_casa_v1`, `sync.js` con Supabase, `lettura.js`,
+  `email.js`).
+- `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Aggiungi, Documento, Voce, Dividi,
+  Accesso, Account...).
+- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`.
+- `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
+  agenti programmati.
+
+## 4. Storia delle versioni
+
+| PR | Contenuto |
+| --- | --- |
+| 8 a 10 | Inserimento bollette più snello, SEO (hub per voce, TARI in 110 città, sitemap), guida 730 |
+| 11 | Privacy: informativa corretta, cancellazione account, disiscrizione in un clic |
+| 12 | Nuova impostazione: home con stima, cruscotto, sito e app separati, lettura di ogni documento |
+| 13 | Casa disegnata in home legata alla stima per comune |
+| 14 | Verifica di tutte le cifre con fonti primarie, testi riscritti senza incisi con trattino, SEO, casa disegnata anche nell'app, cliente tipo ARERA aggiornato nell'app |
+| 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
+| 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
+| 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
+
+## 5. Dati e fonti (stato al 30 novembre 2026)
+
+Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
+
+| Dato | Valore | Fonte | Prossimo aggiornamento |
+| --- | --- | --- | --- |
+| Luce, clienti vulnerabili | 0,4343 €/kWh, ottobre a dicembre 2026 | ARERA | fine dicembre 2026 per il primo trimestre 2027 |
+| Gas, clienti vulnerabili | 1,768 €/Smc, ottobre 2026 | ARERA | primi giorni di dicembre (dato di novembre) |
+| Cliente tipo ARERA | 2.000 kWh e 3 kW; 1.100 Smc | ARERA | |
+| Tassi mutui | fisso 3,06%, variabile 2,75% | Facile.it, 17 novembre 2026, media di quattro offerte simulate (160.000 € in 30 anni) | metà dicembre |
+| Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
+| Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
+| TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025: nessun URL stabile | edizione 2026 attesa tra novembre e dicembre |
+| Affitto vs mutuo | 8 città | idealista settembre 2026, Immobiliare.it per Genova; le altre 12 città ritirate con redirect 301 | trimestrale |
+| Bonus casa | legge 199/2025; per il 2027 la proroga è nel DDL di Bilancio | Normattiva, Infobuild | gennaio 2027 |
+
+Calcolo stipendio riverificato il 30 novembre 2026 (PR 17), con le aliquote 2026 di regioni e grandi
+città dal sito del Dipartimento delle Finanze. Le pagine per importo mostrano un netto centrale con
+convenzione dichiarata (mediana delle 21 addizionali regionali più 0,8% comunale) e l'intervallo
+reale tra il caso più leggero e il più pesante. Non calcola ancora le detrazioni regionali legate ai
+figli: la pagina lo dice.
+
+Dati bloccati:
+
+- Report idealista di ottobre uscito, ma idealista e immobiliare.it rispondono 403 agli agenti: va
+  aggiornato a mano (proprietario o sessione con Chrome).
+- Facile.it non risponde agli agenti (503 e timeout): se a metà dicembre resta così, i tassi medi non
+  si aggiornano in automatico.
+- Dossier Rifiuti 2026 non ancora uscito; `FONTE_TARI` punta alla home di Cittadinanzattiva e non al
+  dossier.
+
+Documento di riepilogo delle guide con tesi e fonti: https://claude.ai/artifact/3WWv4tVTMQuAqyoLZS1bNh
+
+## 6. Agenti programmati
+
+| Quando | Attività | Agenti |
+| --- | --- | --- |
+| Lunedì 6:41 (ora italiana) | Dati e qualità | Dati, Qualità, revisore indipendente |
+| Giovedì 6:47 (ora italiana) | Contenuti, verifica legale e rapporto | Contenuti e SEO, revisore, Legale, rapporto con notifica sul telefono |
+
+Nomi delle attività nell'app: "SoldiBuoni: lunedì, dati e qualità" e "SoldiBuoni: giovedì, contenuti,
+verifica legale e rapporto". Regole: lavorano su branch `agenti/...` in una sola PR aperta alla volta,
+non pubblicano mai, non toccano piani o impostazioni degli account. Il proprietario scrive "pubblica la
+PR degli agenti" dopo il rapporto del giovedì; prima del merge si controlla che la PR non abbia
+l'etichetta `legale-bloccante` e che la build passi. File: `ops/AGENTI.md`, `ops/LEGALE.md`,
+`ops/registro.md`.
+
+Il primo giro (lunedì 30 novembre) è andato a buon fine: hanno lavorato sul repository da soli,
+controllato 400 pagine, l'app e 41 link alle fonti.
+
+## 7. Privacy e aspetti legali
+
+Fatto: Analytics solo con consenso e cookie cancellati alla revoca; dati in UE; avviso sui
+caricamenti; esportazione e cancellazione dei dati da parte dell'utente; disiscrizione in un clic;
+termini aggiornati con limitazione di responsabilità conforme (art. 1229 c.c., Codice del consumo);
+servizio riservato ai maggiorenni; vecchi contatti Brevo cancellati il 30 novembre.
+
+Accordi sul trattamento dei dati (art. 28 GDPR), verificati il 30 novembre: con Supabase, Netlify,
+Anthropic e Brevo sono inclusi nei termini di servizio, senza firma separata; con Google Analytics
+risultano accettati il 28 marzo 2026. Manca solo la copia PDF di ciascuno per il registro.
+
+Punti aperti, in ordine di importanza:
+
+1. **Titolare del trattamento non identificato** nell'informativa (art. 13 GDPR). Da conciliare con
+   l'anonimato, per esempio con una società titolare. Decisione del proprietario, da sentire con
+   commercialista o legale.
+2. **Classifica TARI** ripresa per intero da Cittadinanzattiva: possibile diritto sulle banche dati;
+   chiedere il permesso è la strada più semplice e apre un contatto per la promozione.
+3. **Procedura per le violazioni dei dati (art. 33)**: da scrivere.
+4. **Trasferimenti negli Stati Uniti**: oggi coperti dal Data Privacy Framework; appello pendente alla
+   Corte di giustizia (causa C-703/25 P).
+
+Bozza del registro dei trattamenti: https://claude.ai/artifact/XyNS5jPrxnqy4BSAPWZczS
+
+## 8. Search Console (30 novembre 2026, ultimi 28 giorni)
+
+12 clic, 5.170 impressioni, CTR 0,2%, posizione media 12,2. Le query che portano visite sono stipendio
+netto da RAL e mutuo per importo; nessuna query sulle spese di casa tra le prime dieci. 122 pagine
+indicizzate, 407 no (177 reindirizzamenti, 174 scansionate ma non indicizzate, 56 rilevate ma non
+indicizzate). Gli agenti programmati non accedono a Search Console: serve un export mensile del
+proprietario o una sessione con Chrome.
+
+Conseguenza: le pagine stipendio e mutuo per importo portano il traffico e vanno tenute corrette per
+prime; le pagine "scansionate ma non indicizzate" (probabilmente per importo e per città) vanno
+rafforzate o accorpate.
+
+## 9. Strategia per farlo conoscere (proposta, budget e tempo non ancora definiti)
+
+1. **Prodotto che si diffonde da solo**: inviti di Dividi (ogni casa condivisa porta un utente),
+   immagine da condividere con il risultato del controllo bolletta, widget TARI e bolletta da
+   incorporare in blog e giornali locali.
+2. **Dati per la stampa locale**: un comunicato al mese firmato "la redazione", con una classifica per
+   città.
+3. **SEO stagionale e per comune**: pagine "costo della casa a [comune]", calendario legato a
+   conguagli, 730, TARI e IMU.
+4. **Canali che moltiplicano**: amministratori di condominio (pilota con due o tre a Milano), creator
+   di finanza personale, community, social con Typefully.
+5. **Piano a 90 giorni**: mese 1 basi e misura dell'attivazione; mese 2 primo comunicato e community;
+   mese 3 amministratori e creator. Metrica principale: case attive ogni settimana.
+
+Rischi dichiarati: ritenzione ancora non misurata; l'anonimato rinuncia al canale del fondatore; la
+pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
+
+## 10. Da fare
+
+Spetta al proprietario:
+
+- Leggere il rapporto di giovedì 3 dicembre e, se va bene, scrivere "pubblica la PR degli agenti".
+- Decidere il titolare del trattamento (con commercialista o legale).
+- Attivare l'autenticazione a due fattori su Brevo.
+- Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
+- Scaricare le copie PDF dei cinque DPA per il registro dei trattamenti.
+- Prezzi idealista e Immobiliare.it di ottobre per affitto vs mutuo: copiarli o aprire una sessione
+  con Chrome.
+- Export mensile di Search Console (prestazioni e indicizzazione).
+- Decidere se `/casa` deve stare nei risultati di ricerca (oggi senza `h1` e non `noindex`).
+
+Può farlo Claude, su richiesta:
+
+- Lavorare le 174 pagine scansionate ma non indicizzate (rafforzarle o accorparle).
+- Scrivere la procedura per le violazioni dei dati e la richiesta di permesso a Cittadinanzattiva.
+- Trovare l'URL stabile del Dossier Rifiuti 2025 per `FONTE_TARI`.
+- Avviare il mese 1 della strategia: inviti di Dividi, immagine da condividere, widget TARI.
+- Aggiornare questo file quando si chiude un lavoro importante.
