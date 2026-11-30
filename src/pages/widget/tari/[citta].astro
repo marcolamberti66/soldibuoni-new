@@ -1,0 +1,65 @@
+---
+// Widget TARI da incorporare in blog e giornali locali (iframe).
+// Una città per widget: importo della famiglia tipo, posizione e fonte.
+// Pagina autonoma, senza layout del sito, senza cookie, noindex.
+import { TARI, FONTE_TARI } from '../../../data/tari-2025.js';
+
+export function getStaticPaths() {
+  return TARI.map((t) => ({ params: { citta: t.slug } }));
+}
+const { citta } = Astro.params;
+const t = TARI.find((x) => x.slug === citta);
+const pos = TARI.indexOf(t) + 1;
+const tot = TARI.length;
+const eur = (n) => n.toLocaleString('it-IT');
+const pct = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const url = `https://soldibuoni.it/tari/${t.slug}`;
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || 'https://wudxegrfbjxwzuzadykh.supabase.co';
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY || 'sb_publishable_Bli_DiK4Irtz_ryD7Bi8ig_Wne9-zwi';
+---
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{`TARI 2025 a ${t.citta} · SoldiBuoni`}</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href={url} />
+  <style is:inline>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{background:transparent}
+    body{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#17150f;-webkit-font-smoothing:antialiased}
+    .w{background:#fbfaf7;border:1px solid rgba(23,21,15,.28);border-radius:16px;padding:18px 20px 14px;max-width:420px}
+    .k{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#575246;font-weight:500}
+    .v{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
+    .v b{font-family:'Bodoni 72',Didot,Georgia,serif;font-weight:400;font-size:52px;line-height:1;letter-spacing:-.02em}
+    .v span{font-size:15px;color:#37332b}
+    .s{font-size:14px;line-height:1.45;color:#37332b}
+    .s strong{color:#17150f}
+    .f{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid rgba(23,21,15,.13);font-size:11.5px;line-height:1.4;color:#575246}
+    .f a{color:#17150f;font-weight:600;text-decoration:underline;text-decoration-color:#7a5a22;text-underline-offset:3px;white-space:nowrap}
+    .f a:focus-visible{outline:2px solid #7a5a22;outline-offset:2px}
+    @media (max-width:380px){.w{padding:14px 16px 12px}.v b{font-size:42px}.s{font-size:13px}.f{font-size:11px;flex-direction:column;align-items:flex-start;gap:4px}}
+  </style>
+</head>
+<body>
+  <div class="w">
+    <p class="k">TARI 2025 · {t.citta}</p>
+    <p class="v"><b>{eur(t.t25)} €</b><span>l'anno</span></p>
+    <p class="s">Famiglia di 3 persone in una casa di 100 m². <strong>{pos}° su {tot}</strong> capoluoghi (1° = la più cara), {pct(t.var)} sul 2024. Media italiana {eur(FONTE_TARI.media)} €.</p>
+    <p class="f"><span>Fonte: Cittadinanzattiva, Dossier Rifiuti 2025 ({FONTE_TARI.data})</span><a href={url} target="_blank" rel="noopener">Confronto su SoldiBuoni</a></p>
+  </div>
+  <script is:inline define:vars={{ slug: t.slug, supabaseUrl, supabaseKey }}>
+    // Conteggio anonimo delle visualizzazioni: città e sito che ospita il widget, nient'altro. Nessun cookie.
+    (function () {
+      try {
+        if (navigator.webdriver || /^(localhost|127\.)/.test(location.hostname)) return;
+        var host = ''; try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : 'diretto'; } catch (e) {}
+        fetch(supabaseUrl + '/rest/v1/eventi', { method: 'POST', keepalive: true,
+          headers: { apikey: supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ nome: 'widget_tari', dettaglio: (slug + '·' + host).slice(0, 40) }) }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

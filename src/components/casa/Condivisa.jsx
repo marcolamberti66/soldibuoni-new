@@ -89,19 +89,19 @@ export function SchedaCondivisa({ vai }) {
 }
 
 /** Schermata di chi apre un link d'invito senza aver ancora fatto l'accesso. */
-export function InvitoCasa({ codice, conCasa }) {
+export function InvitoCasa({ codice, conCasa, daDividi }) {
   const [valido, setValido] = useState(null);
   useEffect(() => { invitoValido(codice).then(setValido).catch(() => setValido(false)); }, [codice]);
 
   return (
     <section className="ca-invcasa" aria-labelledby="ca-invcasa-t">
       <p className="ca-pp-k">Invito</p>
-      <h1 id="ca-invcasa-t" className="display ca-onb-t">Ti hanno invitato<br /><em>in una casa.</em></h1>
+      <h1 id="ca-invcasa-t" className="display ca-onb-t">{daDividi ? <>Ti hanno aggiunto<br /><em>ai conti di casa.</em></> : <>Ti hanno invitato<br /><em>in una casa.</em></>}</h1>
       {valido === false ? (
         <p className="ca-onb-s">Questo invito è scaduto o è già stato usato. Chiedi a chi te l'ha mandato di crearne uno nuovo dalla sezione Casa.</p>
       ) : (
         <>
-          <p className="ca-onb-s">Su SoldiBuoni chi vive insieme vede le stesse bollette, la rata del mutuo, il condominio e le scadenze, e ognuno riceve i propri avvisi.
+          <p className="ca-onb-s">{daDividi ? 'Accedi con la tua email e vedi chi ha pagato cosa, quanto devi dare o ricevere e le spese da dividere. Su SoldiBuoni chi vive insieme vede anche le stesse bollette e scadenze.' : 'Su SoldiBuoni chi vive insieme vede le stesse bollette, la rata del mutuo, il condominio e le scadenze, e ognuno riceve i propri avvisi.'}
             {conCasa ? ' I dati che hai già inserito su questo telefono si aggiungono alla casa condivisa.' : ''}</p>
           <Account variante="invito" />
         </>
