@@ -109,7 +109,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025: nessun URL stabile | edizione 2026 attesa tra novembre e dicembre |
-| Affitto vs mutuo | 8 città | idealista settembre 2026, Immobiliare.it per Genova; le altre 12 città ritirate con redirect 301 | trimestrale |
+| Affitto vs mutuo | 20 città | Agenzia delle Entrate - OMI, primo semestre 2026 (16 ottobre 2026), licenza CC-BY 4.0; media comunale nostro calcolo con `scripts/omi/` | secondo semestre 2026, verso metà marzo 2027 |
 | Bonus casa | legge 199/2025; per il 2027 la proroga è nel DDL di Bilancio | Normattiva, Infobuild | gennaio 2027 |
 
 Calcolo stipendio riverificato il 30 novembre 2026 (PR 17), con le aliquote 2026 di regioni e grandi
@@ -120,8 +120,6 @@ figli: la pagina lo dice.
 
 Dati bloccati:
 
-- Report idealista di ottobre uscito, ma idealista e immobiliare.it rispondono 403 agli agenti: va
-  aggiornato a mano (proprietario o sessione con Chrome).
 - Facile.it non risponde agli agenti (503 e timeout): se a metà dicembre resta così, i tassi medi non
   si aggiornano in automatico.
 - Dossier Rifiuti 2026 non ancora uscito; `FONTE_TARI` punta alla home di Cittadinanzattiva e non al
@@ -208,8 +206,6 @@ Spetta al proprietario:
 - Attivare l'autenticazione a due fattori su Brevo.
 - Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
 - Scaricare le copie PDF dei cinque DPA per il registro dei trattamenti.
-- Prezzi idealista e Immobiliare.it di ottobre per affitto vs mutuo: copiarli o aprire una sessione
-  con Chrome.
 - Export mensile di Search Console (prestazioni e indicizzazione).
 - Decidere se `/casa` deve stare nei risultati di ricerca (oggi senza `h1` e non `noindex`).
 

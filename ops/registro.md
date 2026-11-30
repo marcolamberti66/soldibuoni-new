@@ -14,7 +14,7 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 | Decisioni BCE | guida mutuo fisso o variabile | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
 | Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
 | TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026, attesa tra novembre e dicembre 2026: al 30 novembre non trovata | cittadinanzattiva.it |
-| Prezzi casa per città | `src/pages/affitto-vs-mutuo/_logic.js` | idealista settembre 2026; Immobiliare.it per Genova | report di ottobre 2026 uscito ma non leggibile dagli agenti (idealista e immobiliare.it rispondono 403): da aggiornare a mano | report prezzi idealista |
+| Prezzi casa per città | `src/data/prezzi-casa.js` (generato da `scripts/omi/converti.mjs`) | quotazioni OMI, primo semestre 2026 (pubblicate il 16 ottobre 2026), 20 comuni | secondo semestre 2026, atteso verso metà marzo 2027 (i comunicati degli anni scorsi: 15 marzo 2023, 15 marzo 2024, 15 ottobre 2024, 16 ottobre 2026) | comunicati stampa Agenzia delle Entrate; procedura in `ops/AGENTI.md`, sezione OMI |
 | Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
 
 ## Contenuti: coda
@@ -51,7 +51,6 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 ## Da decidere (per il proprietario)
 
 - Export mensile di Search Console (prestazioni e indicizzazione) da caricare nella sessione, finché gli agenti non hanno accesso diretto.
-- Prezzi casa per città (`/affitto-vs-mutuo`): idealista e immobiliare.it bloccano la lettura automatica (403 anche dal browser). Il report di ottobre 2026 è uscito; per aggiornarlo serve che il proprietario copi i valori comunali o indichi una fonte leggibile.
 - Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
 - `FONTE_TARI` in `src/data/tari-2025.js` punta alla home di Cittadinanzattiva e non al dossier: trovare l'URL del Dossier Rifiuti 2025 o del PDF.
 - `/casa` non ha un `h1` e non è `noindex`: valutare se l'app deve stare nei risultati di ricerca.
@@ -64,3 +63,4 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 
 - 2026-11-29: impostata la gestione programmata (lunedì Dati e Qualità, giovedì Contenuti, Legale e rapporto).
 - 2026-11-30 (lunedì): Dati: BCE del 29 ottobre (tassi invariati) aggiunta alla guida mutuo fisso o variabile; Dossier Rifiuti 2026 non ancora uscito; prezzi idealista di ottobre non leggibili, valori lasciati a settembre. Gas, luce, tassi medi ed Euribor non ancora in scadenza. Qualità: sostituita una fonte sparita nella guida bolletta luce media; nessun altro errore. Revisione indipendente: entrambe le modifiche confermate sulle fonti.
+- 2026-11-30: prezzi casa passati da idealista alle quotazioni OMI dell'Agenzia delle Entrate (licenza CC-BY 4.0, scaricabili senza credenziali dal servizio pubblico GEOPOI). Rimesse online le 12 città ritirate, ora 20. Script in `scripts/omi/`, dati grezzi in `ops/omi/`.
