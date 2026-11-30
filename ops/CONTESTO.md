@@ -17,7 +17,9 @@ davvero la casa, con le fonti.
 
 Due parti, separate nella navigazione:
 
-- **Il sito**: home con la casa disegnata e la stima dei costi per comune, 15 guide, pagine dati
+- **Il sito**: home con la casa disegnata e la stima dei costi per comune, 20 guide (formazione,
+  `/guida`), notizie (attualità datata, `/notizie`, dal 30 novembre 2026, alimentate ogni giovedì dagli
+  agenti), pagine dati
   (bollette, TARI per città, tasse sulla casa, costi casa, famiglia), strumenti (controlla bolletta,
   mutuo, affitto vs mutuo, calcolo stipendio, Dividi le spese).
 - **L'app "La tua casa"** (`/casa`, installabile come PWA): account con email, cruscotto per tipo di
@@ -68,7 +70,9 @@ Note operative:
   calcolatore e dalle 47 pagine per importo (`src/pages/calcolo-stipendio/[lordo].astro`: ogni
   1.000 € da 15.000 a 50.000, poi 11 importi fino a 150.000).
 - `src/data/`: dati che cambiano (`energia.js` con prezzi ARERA e dati ISTAT, `tassi.js`,
-  `tari-2025.js`, `stima-casa.js`, `guide.js`).
+  `tari-2025.js`, `stima-casa.js`, `guide.js`, `notizie.js`).
+- Guide in `src/pages/guida/`, notizie in `src/pages/notizie/`: stesso modello `Articolo.astro`, prop
+  `sezione="notizie"` per le notizie. Cosa va dove è scritto in `ops/AGENTI.md`.
 - `src/components/Articolo.astro`: modello delle guide, con prop `fonti` (sezione Fonti numerata e
   citation nello schema Article). `Hub.astro` per le pagine hub.
 - `src/components/TavolaCasa.jsx`: il disegno della casa (piani alti quanto pesano, fondamenta mutuo o
@@ -97,6 +101,7 @@ Note operative:
 | 15 | Pubblicata il 30 novembre. Gestione programmata (istruzioni degli agenti, checklist legale, registro), questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì ci ha aggiunto la decisione BCE del 29 ottobre e il comunicato ARERA al posto di un link morto |
 | 18 | Pubblicata il 30 novembre. SEO delle pagine per importo: 25 pagine mutuo per importo, pagine importo e durata con piano anno per anno, 55 combinazioni senza ricerche accorpate con 301 (da 180 a 150 pagine mutuo), stipendio per importo con paragrafo per fascia e CCNL corretto, link dalle pagine principali. |
 | 19 | Pubblicata il 30 novembre. Strategia, mese 1: inviti dai conti di Dividi, link del conto (`#c=`), immagine del controllo bolletta, widget TARI (`/widget/tari/[città]`, noindex), sezione Diffusione in /statistiche. Richiede la migrazione Supabase 6 per registrare i nuovi eventi |
+| 24 | Pubblicata il 30 novembre. Guide e notizie separate: le 15 guide restano agli stessi URL, nuova sezione `/notizie` (4 notizie, NewsArticle, sitemap propria `sitemap-notizie-0.xml`, link in testata, piè di pagina, home e app), 5 guide nuove con fonti primarie (bonus sociale, bolletta acqua, reclamo, accensione riscaldamento, canone RAI), agente Notizie del giovedì |
 | 20 | Pubblicata il 30 novembre. Prezzi casa di `/affitto-vs-mutuo` dalle quotazioni OMI dell'Agenzia delle Entrate (CC-BY 4.0, servizio pubblico GEOPOI, script in `scripts/omi/`): 20 città, le 12 ritirate di nuovo online. |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
@@ -134,7 +139,7 @@ Documento di riepilogo delle guide con tesi e fonti: https://claude.ai/artifact/
 | Quando | Attività | Agenti |
 | --- | --- | --- |
 | Lunedì 6:41 (ora italiana) | Dati e qualità | Dati, Qualità, revisore indipendente |
-| Giovedì 6:47 (ora italiana) | Contenuti, verifica legale e rapporto | Contenuti e SEO, revisore, Legale, rapporto con notifica sul telefono |
+| Giovedì 6:47 (ora italiana) | Notizie, contenuti, verifica legale e rapporto | Notizie, Contenuti e SEO, revisore, Legale, rapporto con notifica sul telefono |
 
 Nomi delle attività nell'app: "SoldiBuoni: lunedì, dati e qualità" e "SoldiBuoni: giovedì, contenuti,
 verifica legale e rapporto". Regole: lavorano su branch `agenti/...` in una sola PR aperta alla volta,

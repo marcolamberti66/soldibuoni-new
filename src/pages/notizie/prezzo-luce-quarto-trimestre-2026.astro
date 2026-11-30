@@ -1,0 +1,43 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const COM = 'https://www.arera.it/comunicati-stampa/dettaglio/elettricità-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili';
+// Notizia datata: i valori sono quelli del comunicato del 29 settembre 2026 e non seguono src/data.
+---
+<Articolo
+  sezione="notizie"
+  slug="prezzo-luce-quarto-trimestre-2026"
+  title="Prezzo luce da ottobre a dicembre 2026: 43,43 c€/kWh, più 37,3% | SoldiBuoni"
+  description="Da ottobre a dicembre 2026 il prezzo di riferimento ARERA della luce per i clienti vulnerabili è 43,43 centesimi al kWh tasse incluse, il 37,3% in più del trimestre prima. Le voci, la spesa annua e il prossimo aggiornamento."
+  eyebrow="Luce"
+  titolo="Luce, 43,43 centesimi<br /><em>da ottobre a dicembre</em>"
+  lead="Da ottobre a dicembre 2026 il prezzo di riferimento della luce per i clienti vulnerabili serviti in maggior tutela è di 43,43 centesimi di euro al kWh, tasse incluse. Per il cliente tipo la bolletta sale del 37,3% rispetto al trimestre da luglio a settembre. Lo ha comunicato ARERA il 29 settembre 2026."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'ARERA, comunicato del 29 settembre 2026 sul quarto trimestre 2026', url: COM, nota: 'Prezzo, composizione, variazioni e spesa annua del cliente tipo vulnerabile' },
+  ]}
+>
+  <h2>Da cosa dipende l'aumento</h2>
+  <p>Quasi tutto l'aumento viene dal costo dell'energia, che da solo vale il 63,7% della bolletta del cliente tipo. ARERA lo attribuisce alle attese di crescita del prezzo all'ingrosso e ai prezzi all'ingrosso del terzo trimestre, più alti di quelli stimati a giugno.</p>
+  <table>
+    <thead><tr><th>Voce</th><th>c€/kWh</th><th>Rispetto al trimestre prima</th></tr></thead>
+    <tbody>
+      <tr><td>Approvvigionamento dell'energia</td><td class="num">27,64</td><td>più 63,4%</td></tr>
+      <tr><td>Commercializzazione</td><td class="num">2,11</td><td>invariata</td></tr>
+      <tr><td>Trasporto e gestione del contatore</td><td class="num">6,18</td><td>invariata</td></tr>
+      <tr><td>Oneri di sistema</td><td class="num">3,32</td><td>invariati</td></tr>
+      <tr><td>Imposte (IVA e accise)</td><td class="num">4,18</td><td>più 34,6%</td></tr>
+      <tr><td><strong>Totale</strong></td><td class="num"><strong>43,43</strong></td><td>più 37,3% per il cliente tipo</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Quanto pesa in bolletta</h2>
+  <p>Per una famiglia che consuma 2.000 kWh l'anno, il cliente tipo di ARERA, il prezzo in vigore da ottobre a dicembre vale circa 72 euro al mese, contro circa 53 euro con quello in vigore da luglio a settembre (31,63 c€/kWh). Sono circa 20 euro al mese in più (nostro calcolo, consumo distribuito in modo uniforme).</p>
+  <p>Su tutto il 2026 ARERA stima per il cliente tipo vulnerabile una spesa di 665,38 euro, il 9,3% in più dei 608,72 euro del 2025.</p>
+
+  <h2>A chi si applica</h2>
+  <p>Questo prezzo vale per i circa 3 milioni di clienti vulnerabili ancora serviti in maggior tutela. Chi è sul mercato libero paga il prezzo del proprio contratto: con un'offerta a prezzo variabile l'aumento dei prezzi all'ingrosso arriva in bolletta, con un prezzo fisso no fino alla scadenza. Il prezzo ARERA resta il termine di confronto pubblico per capire se paghi più o meno della famiglia tipo.</p>
+
+  <h2>Cosa fare</h2>
+  <p>Dividi il totale della tua ultima bolletta per i kWh fatturati e confronta il risultato con 43,43 centesimi: il metodo e la tabella per consumo sono nella guida su <a href="/guida/bolletta-luce-media">quanto costa la luce al mese</a>. Se il tuo ISEE è basso, verifica di ricevere il <a href="/guida/bonus-sociale-bollette">bonus sociale</a>, che si applica in automatico. Il prossimo prezzo di riferimento, da gennaio a marzo 2027, è atteso a fine dicembre.</p>
+</Articolo>

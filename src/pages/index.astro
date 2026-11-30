@@ -6,6 +6,8 @@ import { FONTE_TARI } from '../data/tari-2025.js';
 import { TASSI, fmtPerc } from '../data/tassi.js';
 import { LUCE } from '../data/energia.js';
 import { GUIDE } from '../data/guide.js';
+import { NOTIZIE, dataNotizia } from '../data/notizie.js';
+const ultimeNotizie = [...NOTIZIE].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 3);
 const inEvidenza = ['costi-casa', 'spese-condominiali', 'bolletta-luce', 'detrazione-interessi-mutuo'].map((s) => GUIDE.find((g) => g.slug === s));
 const [q3, q4] = LUCE_TRIMESTRI.slice(-2);
 const varLuce = (q4.p / q3.p - 1) * 100;
@@ -92,6 +94,17 @@ const schemaHome = [{
         {inEvidenza.map((g, i) => (
           <a href={`/guida/${g.slug}`} class="g-item"><span class="g-n">{String(i + 1).padStart(2, '0')}</span><h3>{g.t}</h3><p>{g.d}</p></a>
         ))}
+      </div>
+      <div class="news">
+        <div class="news-hd">
+          <p class="news-k">Le notizie</p>
+          <a href="/notizie" class="hero-link">Tutte le notizie</a>
+        </div>
+        <ul class="news-l">
+          {ultimeNotizie.map((n) => (
+            <li><a href={`/notizie/${n.slug}`}><time datetime={n.data}>{dataNotizia(n.data)}</time><span>{n.t}</span></a></li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
@@ -249,6 +262,15 @@ const schemaHome = [{
     .g-item, .g-item + .g-item { padding: 22px 0; border-left: 0; }
     .hero-facts b { font-size: 32px; }
   }
+  .news { margin-top: 40px; }
+  .news-hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .news-k { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  .news-l { list-style: none; border-top: 1px solid var(--line-strong); }
+  .news-l a { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .news-l time { font-size: 13.5px; color: var(--brass); font-variant-numeric: tabular-nums; padding-top: 3px; }
+  .news-l span { font-family: var(--f-display); font-size: 21px; line-height: 1.2; }
+  .news-l a:hover span { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  @media (max-width: 560px) { .news-l a { grid-template-columns: 1fr; gap: 4px; } }
   .hubs { padding: clamp(56px, 8vw, 96px) 0 0; }
   .hubs-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
   .hub-c { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 28px 0; color: var(--ink); }

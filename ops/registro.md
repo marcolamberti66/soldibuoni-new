@@ -11,21 +11,37 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 | Luce, prezzo vulnerabili | `src/data/energia.js` (LUCE) e `src/data/stima-casa.js` (LUCE_TRIMESTRI) | ottobre a dicembre 2026, 0,4343 €/kWh | gennaio a marzo 2027, fine dicembre 2026 | comunicati stampa ARERA |
 | Tassi medi mutui | `src/data/tassi.js` | Facile.it, 17 novembre 2026 | metà dicembre 2026 | news mutui Facile.it |
 | Euribor e Eurirs | `src/data/tassi.js` | fixing 10 e 11 novembre 2026 | con i tassi medi | pagine Euribor ed Eurirs |
-| Decisioni BCE | guida mutuo fisso o variabile | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
+| Decisioni BCE | guida mutuo fisso o variabile e una notizia per decisione | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
 | Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
 | TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026, attesa tra novembre e dicembre 2026: al 30 novembre non trovata | cittadinanzattiva.it |
 | Prezzi casa per città | `src/data/prezzi-casa.js` (generato da `scripts/omi/converti.mjs`) | quotazioni OMI, primo semestre 2026 (pubblicate il 16 ottobre 2026), 20 comuni | secondo semestre 2026, atteso verso metà marzo 2027 (i comunicati degli anni scorsi: 15 marzo 2023, 15 marzo 2024, 15 ottobre 2024, 16 ottobre 2026) | comunicati stampa Agenzia delle Entrate; procedura in `ops/AGENTI.md`, sezione OMI |
 | Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
 
+## Notizie: da scrivere
+
+Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e toglie.
+- Gas, prezzo vulnerabili di novembre 2026 (ARERA, primi giorni lavorativi di dicembre).
+- BCE, decisione del 17 dicembre 2026 (seguito di `bce-tassi-fermi-ottobre-2026`).
+- Luce, prezzo vulnerabili da gennaio a marzo 2027 (ARERA, fine dicembre 2026).
+- Legge di bilancio 2027: cosa cambia per bonus casa, detrazioni e casa (Gazzetta Ufficiale, entro il 31 dicembre 2026).
+- Canone TV: scadenza del 31 gennaio 2027 per la dichiarazione di non detenzione (pubblicare a metà gennaio).
+- TARI: Dossier Rifiuti 2026 di Cittadinanzattiva, quando esce.
+
+## Notizie: pubblicate
+
+- 2026-11-30: cambio fornitore luce in un giorno; saldo IMU 16 dicembre; BCE tassi fermi il 29 ottobre; prezzo luce da ottobre a dicembre 2026.
+
 ## Contenuti: coda
 
 Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna l'elenco.
-1. Bonus sociale luce e gas: chi ne ha diritto e come arriva in bolletta
-2. Riscaldamento centralizzato: come si dividono le spese e cosa sono i contabilizzatori
-3. Spese di manutenzione tra inquilino e proprietario
-4. Assicurazione casa: quando è obbligatoria e cosa copre
-5. Voltura e subentro di luce e gas: costi e tempi
-6. Bolletta dell'acqua: come si legge e come si divide in condominio
+Scritte il 30 novembre 2026: bonus sociale, bolletta dell'acqua, reclamo bolletta, accensione del
+riscaldamento, canone RAI.
+1. Riscaldamento centralizzato: come si dividono le spese e cosa sono i contabilizzatori
+2. Spese di manutenzione tra inquilino e proprietario
+3. Assicurazione casa: quando è obbligatoria e cosa copre
+4. Voltura e subentro di luce e gas: costi e tempi
+5. Potenza del contatore della luce: quando aumentarla e quanto costa
+6. Riscaldamento: zone climatiche dei capoluoghi (serve la tabella del DPR 412/1993 da fonte primaria)
 
 ## Legale
 
@@ -72,3 +88,4 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 - 2026-11-30 (lunedì): Dati: BCE del 29 ottobre (tassi invariati) aggiunta alla guida mutuo fisso o variabile; Dossier Rifiuti 2026 non ancora uscito; prezzi idealista di ottobre non leggibili, valori lasciati a settembre. Gas, luce, tassi medi ed Euribor non ancora in scadenza. Qualità: sostituita una fonte sparita nella guida bolletta luce media; nessun altro errore. Revisione indipendente: entrambe le modifiche confermate sulle fonti.
 - 2026-11-30 (sessione con il proprietario): `ops/CONTESTO.md` e `ops/VIOLAZIONI.md` aggiunti; fonte TARI collegata al comunicato Cittadinanzattiva del 24 novembre 2025 (dati verificati: media 340 €, 2024 329 €, Nord 290 €, Sud 385 €, Catania 602 €, Cremona 196 €); copie dei DPA salvate tra i file privati del progetto; branch aggiornato con `main`.
 - 2026-11-30: prezzi casa passati da idealista alle quotazioni OMI dell'Agenzia delle Entrate (licenza CC-BY 4.0, scaricabili senza credenziali dal servizio pubblico GEOPOI). Rimesse online le 12 città ritirate, ora 20. Script in `scripts/omi/`, dati grezzi in `ops/omi/`.
+- 2026-11-30 (sessione con il proprietario): guide e notizie separate. Le 15 guide esistenti erano tutte formative e restano agli stessi URL (nessun redirect); nuova sezione `/notizie` con 4 notizie; 5 guide nuove (bonus sociale, bolletta acqua, reclamo bolletta, accensione riscaldamento, canone RAI); regole e agente Notizie in `ops/AGENTI.md`.

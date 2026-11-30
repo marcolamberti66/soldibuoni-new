@@ -1,0 +1,59 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const AREA = 'https://www.agenziaentrate.gov.it/portale/aree-tematiche/canone-tv';
+const OVER75 = 'https://www.agenziaentrate.gov.it/portale/aree-tematiche/canone-tv/casi-di-esonero/ultrasettantacinquenni';
+const DICH = 'https://www.agenziaentrate.gov.it/portale/schede/agevolazioni/canone-tv/dichiarazione-sostitutiva-canone-tv';
+const FAQ = 'https://www.agenziaentrate.gov.it/portale/web/guest/schede/agevolazioni/canone-tv/faq-canone-tv-cittadini';
+---
+<Articolo
+  slug="canone-rai-bolletta"
+  title="Canone RAI in bolletta: 90 euro, chi non lo paga e la dichiarazione entro il 31 gennaio | SoldiBuoni"
+  description="Il canone TV costa 90 euro l'anno e arriva a rate nella bolletta della luce. Chi è esente, come presentare la dichiarazione di non detenzione entro il 31 gennaio, l'esenzione per chi ha 75 anni e come chiedere il rimborso."
+  eyebrow="Canone TV"
+  titolo="Il canone RAI<br /><em>in bolletta</em>"
+  lead="Il canone TV costa 90 euro l'anno e si paga a rate nella bolletta della luce di casa. Lo paga una volta sola ogni famiglia anagrafica che ha un televisore. Chi non ha la TV deve dichiararlo all'Agenzia delle Entrate, entro il 31 gennaio per non pagare l'intero anno."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'Agenzia delle Entrate, area tematica Canone TV', url: AREA, nota: 'Importo di 90 euro l\'anno, addebito nella bolletta elettrica, presunzione di detenzione dal 2016' },
+    { t: 'Agenzia delle Entrate, scheda sulla dichiarazione sostitutiva', url: DICH, nota: 'Termini: dal 1° luglio dell\'anno prima al 31 gennaio per tutto l\'anno, dal 1° febbraio al 30 giugno per il secondo semestre' },
+    { t: 'Agenzia delle Entrate, esonero per gli ultrasettantacinquenni', url: OVER75, nota: 'Reddito proprio e del coniuge fino a 8.000 euro, art. 1, comma 132, legge 244/2007' },
+    { t: 'Agenzia delle Entrate, risposte alle domande frequenti dei cittadini', url: FAQ },
+  ]}
+>
+  <h2>Chi lo paga e perché arriva in bolletta</h2>
+  <p>Dal 2016 la legge presume che chi ha un contratto della luce per uso domestico residente abbia anche un televisore. Per questo il canone viene addebitato nella bolletta elettrica e non si paga più con il bollettino. L'importo è di <strong>90 euro l'anno</strong>; solo per il 2024 era stato ridotto a 70 euro.</p>
+  <p>Il canone è dovuto <strong>una sola volta per famiglia anagrafica</strong>, cioè per le persone che risultano nello stesso stato di famiglia del Comune, anche se hanno più case e più televisori. Se in famiglia ci sono più contratti della luce, si può indicare su quale addebitarlo con il quadro B della dichiarazione sostitutiva.</p>
+
+  <h2>Se non hai la TV</h2>
+  <p>Per non pagare devi presentare la <strong>dichiarazione sostitutiva di non detenzione</strong> (quadro A). La dichiarazione vale per un anno e va ripresentata ogni anno, finché non hai un televisore.</p>
+  <table>
+    <thead><tr><th>Quando la presenti</th><th>Effetto</th></tr></thead>
+    <tbody>
+      <tr><td>Dal 1° luglio dell'anno prima al 31 gennaio</td><td>Non paghi il canone per tutto l'anno</td></tr>
+      <tr><td>Dal 1° febbraio al 30 giugno</td><td>Non paghi il canone del secondo semestre</td></tr>
+    </tbody>
+  </table>
+  <p>Si presenta online sul sito dell'Agenzia delle Entrate, tramite un intermediario abilitato, con posta elettronica certificata e firma digitale, oppure per raccomandata senza busta con copia di un documento, all'Ufficio Canone TV di Torino. La dichiarazione falsa ha conseguenze anche penali: vale solo se in nessuna casa della famiglia c'è un televisore.</p>
+
+  <h2>Chi ha 75 anni o più</h2>
+  <p>È esente chi ha compiuto 75 anni, ha un reddito proprio e del coniuge fino a <strong>8.000 euro l'anno</strong> in tutto e non convive con altre persone che hanno un reddito, salvo colf e badanti. Si presenta una dichiarazione sostitutiva apposita, che resta valida negli anni successivi finché i requisiti ci sono.</p>
+  <ul>
+    <li>Se i 75 anni si compiono entro il 31 gennaio, l'esenzione vale per tutto l'anno. Se si compiono dal 1° febbraio al 31 luglio, vale per il secondo semestre.</li>
+    <li>Con la dichiarazione inviata entro il 15 del mese, l'addebito si ferma di norma dalla rata del mese successivo; se inviata dopo il 15, da quella del secondo mese successivo.</li>
+  </ul>
+
+  <h2>Se hai pagato senza doverlo</h2>
+  <p>Puoi chiedere il rimborso all'Agenzia delle Entrate con il modello per il canone addebitato in bolletta, dopo aver presentato la dichiarazione sostitutiva. In alternativa, per le rate non ancora pagate, puoi pagare la bolletta della luce senza la quota del canone.</p>
+  <p class="note">Il canone compare nella bolletta della luce come voce a parte, fuori dal costo dell'energia: le altre voci sono spiegate nella guida su <a href="/guida/bolletta-luce">come leggere la bolletta della luce</a>. In <a href="/casa">La tua casa</a> le bollette caricate restano in archivio, con i totali dell'anno.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Quanto costa il canone RAI?</h3>
+    <p>90 euro l'anno, addebitati a rate nella bolletta della luce. Solo per il 2024 l'importo era di 70 euro.</p>
+    <h3>Ho due case: pago due volte?</h3>
+    <p>No. Il canone è dovuto una volta per famiglia anagrafica, qualunque sia il numero di case e di televisori.</p>
+    <h3>Entro quando va presentata la dichiarazione di non detenzione?</h3>
+    <p>Entro il 31 gennaio per non pagare tutto l'anno. Se la presenti tra il 1° febbraio e il 30 giugno, non paghi il secondo semestre.</p>
+  </div>
+</Articolo>

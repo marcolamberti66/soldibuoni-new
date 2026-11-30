@@ -7,7 +7,7 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guida alle spese di casa', u
   <section class="wrap gh">
     <p class="eyebrow">Guida</p>
     <h1 class="display gh-t">Le guide sulle<br /><em>spese di casa</em></h1>
-    <p class="gh-s">Spiegazioni brevi sulle spese della casa, senza offerte da venderti. Ogni guida cita le sue fonti: ARERA, ISTAT, Agenzia delle Entrate, leggi e delibere.</p>
+    <p class="gh-s">Spiegazioni brevi sulle spese della casa, senza offerte da venderti. Ogni guida cita le sue fonti: ARERA, ISTAT, Agenzia delle Entrate, leggi e delibere. Le novità del periodo, come prezzi, scadenze e decisioni, sono nelle <a href="/notizie">notizie</a>.</p>
     <ol class="gl">
       {guide.map((g, i) => (
         <li><a href={`/guida/${g.slug}`}>
@@ -23,7 +23,8 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guida alle spese di casa', u
   .gh { padding-top: clamp(48px, 8vw, 96px); }
   .gh-t { font-size: clamp(48px, 7.5vw, 96px); margin: 16px 0 22px; }
   .gh-t em { color: var(--brass); }
-  .gh-s { font-size: 18px; max-width: 560px; }
+  .gh-s { font-size: 18px; max-width: 600px; }
+  .gh-s a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brass); }
   .gl { list-style: none; margin-top: 56px; border-top: 1px solid var(--line-strong); }
   .gl a { display: grid; grid-template-columns: 80px 1fr 40px; gap: 16px; align-items: start; padding: 28px 0; border-bottom: 1px solid var(--line); }
   .gl-n { color: var(--brass); font-size: 14px; padding-top: 8px; }

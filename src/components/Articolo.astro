@@ -1,15 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { correlate, guida, HUB } from '../data/guide.js';
+import { correlate, guida, HUB, GUIDE } from '../data/guide.js';
+import { notizia } from '../data/notizie.js';
 interface Fonte { t: string; url: string; nota?: string }
-interface Props { title: string; description: string; eyebrow: string; titolo: string; lead: string; aggiornato: string; slug: string; pubblicato?: string; fonti?: Fonte[]; }
-const { title, description, eyebrow, titolo, lead, aggiornato, slug, pubblicato = '2026-11-25', fonti = [] } = Astro.props;
-const url = `https://soldibuoni.it/guida/${slug}`;
-const hub = HUB[guida(slug)?.hub] || { nome: 'Guida', url: '/guida' };
+interface Props { title: string; description: string; eyebrow: string; titolo: string; lead: string; aggiornato: string; slug: string; pubblicato?: string; fonti?: Fonte[]; sezione?: 'guida' | 'notizie'; }
+const { title, description, eyebrow, titolo, lead, aggiornato, slug, pubblicato = '2026-11-25', fonti = [], sezione = 'guida' } = Astro.props;
+// Due sezioni con lo stesso modello: le guide (formazione, durano nel tempo) e le notizie (attualità, datate).
+const isNotizia = sezione === 'notizie';
+const url = `https://soldibuoni.it/${sezione}/${slug}`;
+const hub = isNotizia ? { nome: 'Notizie', url: '/notizie' } : HUB[guida(slug)?.hub] || { nome: 'Guida', url: '/guida' };
+const dataLunga = (d: string, giorno = false) => new Date(d).toLocaleDateString('it-IT', giorno ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' });
 const titoloPiano = titolo.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const schema = [
   {
-    '@type': 'Article', '@id': url + '#article', headline: titoloPiano, description,
+    '@type': isNotizia ? 'NewsArticle' : 'Article', '@id': url + '#article', headline: titoloPiano, description,
     inLanguage: 'it-IT', datePublished: pubblicato, dateModified: aggiornato, mainEntityOfPage: url,
     image: 'https://soldibuoni.it/og.png',
     author: { '@id': 'https://soldibuoni.it/#org' }, publisher: { '@id': 'https://soldibuoni.it/#org' },
@@ -25,7 +29,8 @@ const schema = [
     ],
   },
 ];
-const altre = correlate(slug);
+// Per una notizia, "Leggi anche" porta alle guide che spiegano l'argomento.
+const altre = isNotizia ? (notizia(slug)?.guide || []).map((s) => GUIDE.find((g) => g.slug === s)).filter(Boolean).slice(0, 3) : correlate(slug);
 ---
 <Layout title={title} description={description} schema={schema} tipo="article">
   <article class="art wrap">
@@ -33,7 +38,11 @@ const altre = correlate(slug);
     <header class="art-hd">
       <h1 class="display art-t" set:html={titolo} />
       <p class="art-lead">{lead}</p>
-      <p class="art-meta">Aggiornato a <time datetime={aggiornato}>{new Date(aggiornato).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</time> · Redazione SoldiBuoni</p>
+      {isNotizia ? (
+        <p class="art-meta">Pubblicato il <time datetime={pubblicato}>{dataLunga(pubblicato, true)}</time>{aggiornato !== pubblicato && <> · aggiornato il <time datetime={aggiornato}>{dataLunga(aggiornato, true)}</time></>} · Redazione SoldiBuoni</p>
+      ) : (
+        <p class="art-meta">Aggiornato a <time datetime={aggiornato}>{dataLunga(aggiornato)}</time> · Redazione SoldiBuoni</p>
+      )}
     </header>
     <div class="art-body">
       <div class="prose">
@@ -58,7 +67,7 @@ const altre = correlate(slug);
       </aside>
     </div>
     <section class="art-more" aria-labelledby="leggi-anche">
-      <h2 id="leggi-anche" class="art-more-h">Leggi anche</h2>
+      <h2 id="leggi-anche" class="art-more-h">{isNotizia ? 'Le guide per capire' : 'Leggi anche'}</h2>
       <div class="art-more-g">
         {altre.map((g) => (
           <a href={`/guida/${g.slug}`} class="art-more-i">

@@ -1,0 +1,56 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const DPR74 = 'https://www.gazzettaufficiale.it/eli/id/2013/06/27/13G00114/sg';
+---
+<Articolo
+  slug="riscaldamento-accensione"
+  title="Quando si accendono i termosifoni: date e ore per zona climatica, temperatura massima | SoldiBuoni"
+  description="Date di accensione del riscaldamento e ore al giorno per le zone climatiche da A a F secondo il DPR 74/2013, la temperatura massima di 20 gradi più 2 di tolleranza e le deroghe dei sindaci."
+  eyebrow="Riscaldamento"
+  titolo="Quando si accendono<br /><em>i termosifoni</em>"
+  lead="Il periodo in cui si può accendere il riscaldamento e le ore al giorno dipendono dalla zona climatica del Comune, dalla A alla F. Nella zona E, per esempio, si accende dal 15 ottobre al 15 aprile per 14 ore al giorno. Lo stabilisce il DPR 74/2013, che fissa anche la temperatura massima in casa: 20 gradi, più 2 di tolleranza."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'DPR 16 aprile 2013, n. 74, artt. 3, 4 e 5 (Gazzetta Ufficiale n. 149 del 27 giugno 2013)', url: DPR74, nota: 'Temperatura massima, periodi e ore di accensione per zona, deroghe dei sindaci' },
+    { t: 'DPR 26 agosto 1993, n. 412 (zone climatiche e gradi giorno dei Comuni)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1993-08-26;412' },
+  ]}
+>
+  <h2>Periodi e ore per zona</h2>
+  <table>
+    <thead><tr><th>Zona</th><th>Periodo di accensione</th><th>Ore al giorno</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A</strong></td><td>dal 1° dicembre al 15 marzo</td><td class="num">6</td></tr>
+      <tr><td><strong>B</strong></td><td>dal 1° dicembre al 31 marzo</td><td class="num">8</td></tr>
+      <tr><td><strong>C</strong></td><td>dal 15 novembre al 31 marzo</td><td class="num">10</td></tr>
+      <tr><td><strong>D</strong></td><td>dal 1° novembre al 15 aprile</td><td class="num">12</td></tr>
+      <tr><td><strong>E</strong></td><td>dal 15 ottobre al 15 aprile</td><td class="num">14</td></tr>
+      <tr><td><strong>F</strong></td><td>nessun limite</td><td>nessun limite</td></tr>
+    </tbody>
+  </table>
+  <p>Fuori dalla zona F l'impianto può funzionare solo tra le 5 e le 23, e le ore si possono dividere in più periodi nella giornata. Fuori dal periodo di accensione il riscaldamento si può usare solo se il clima lo giustifica, per non più della metà delle ore normalmente consentite.</p>
+
+  <h2>Qual è la zona del tuo Comune</h2>
+  <p>La zona dipende dai <strong>gradi giorno</strong> del Comune, un indice che somma, giorno per giorno, quanto la temperatura esterna resta sotto i 20 gradi nel periodo di riscaldamento. Più gradi giorno significa un clima più freddo e una zona più vicina alla F. Zona e gradi giorno di ogni Comune sono nella tabella allegata al DPR 412/1993 e di solito sono indicati sul sito del Comune o nell'attestato di prestazione energetica della casa.</p>
+
+  <h2>La temperatura massima</h2>
+  <p>Con il riscaldamento acceso la media delle temperature delle stanze riscaldate non deve superare <strong>20 gradi, più 2 di tolleranza</strong>. Il limite vale per le abitazioni e per la maggior parte degli edifici; per quelli industriali e artigianali è di 18 gradi, più 2.</p>
+
+  <h2>Le deroghe dei Comuni</h2>
+  <p>Il sindaco può allungare o accorciare il periodo e le ore di accensione con un'ordinanza, se ci sono esigenze documentate, per esempio un autunno molto freddo. Può anche ridurre la temperatura massima. L'ordinanza va comunicata alla popolazione, di solito sul sito del Comune.</p>
+  <p>Le regole sugli orari non si applicano, tra gli altri, a ospedali e case di cura, scuole materne e asili nido, piscine e saune.</p>
+
+  <h2>Riscaldamento autonomo e centralizzato</h2>
+  <p>Le regole valgono per tutti gli impianti. Con il <strong>riscaldamento autonomo</strong> decidi tu quando accendere, nei limiti di periodo, ore e temperatura. Con il <strong>centralizzato</strong> gli orari li decide il condominio, sempre nei limiti di legge. Come si divide la spesa è spiegato nella guida sulle <a href="/guida/spese-condominiali">spese condominiali</a>.</p>
+
+  <h2>Cosa incide sulla spesa</h2>
+  <p>La spesa del riscaldamento a gas dipende dai metri cubi consumati e dal prezzo per Smc. Il consumo cresce con le ore di accensione, con la temperatura impostata e con le dispersioni della casa. Per sapere quanto paghi davvero, guarda il consumo annuo e il prezzo nella bolletta: la guida su <a href="/guida/bolletta-gas">come leggere la bolletta del gas</a> spiega dove trovarli, e il <a href="/controlla-bolletta">controllo bolletta</a> li legge per te.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Come faccio a sapere in che zona climatica è il mio Comune?</h3>
+    <p>La zona è nella tabella allegata al DPR 412/1993 e di solito è indicata sul sito del Comune e nell'attestato di prestazione energetica della casa. Con la zona, la tabella sopra dice periodo e ore; il sindaco può modificarli con un'ordinanza.</p>
+    <h3>Posso tenere il riscaldamento a 22 gradi?</h3>
+    <p>Il limite è una media di 20 gradi nelle stanze riscaldate, con 2 gradi di tolleranza. Quindi 22 gradi è il massimo consentito come media.</p>
+  </div>
+</Articolo>

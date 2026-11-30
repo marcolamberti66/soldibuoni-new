@@ -1,0 +1,66 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const COMPOSIZIONE = 'https://www.arera.it/en/atlante-per-il-consumatore/acqua/la-bolletta/tariffe-e-consumi/come-si-compone-il-corrispettivo-applicato-in-bolletta';
+const QUOTA_FISSA = 'https://www.arera.it/atlante-per-il-consumatore/acqua/la-bolletta/tariffe-e-consumi/che-cosa-e-la-quota-fissa';
+const TICSI = 'https://www.arera.it/fileadmin/allegati/docs/17/665-17all.pdf';
+---
+<Articolo
+  slug="bolletta-acqua"
+  title="Come leggere la bolletta dell'acqua: quota fissa, fasce di consumo e tariffa agevolata | SoldiBuoni"
+  description="La bolletta dell'acqua spiegata voce per voce: acquedotto, fognatura e depurazione, quota fissa e variabile, fascia agevolata da 50 litri al giorno a persona, bonus idrico e prescrizione di due anni."
+  eyebrow="Acqua"
+  titolo="Come leggere la bolletta<br /><em>dell'acqua</em>"
+  lead="La bolletta dell'acqua paga tre servizi: acquedotto, fognatura e depurazione. Ognuno ha una quota fissa all'anno e una quota legata ai metri cubi consumati. Per le famiglie residenti i primi 50 litri al giorno a persona costano meno, con una tariffa agevolata fissata dalle regole di ARERA."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'ARERA, Atlante per il consumatore: come si compone il corrispettivo applicato in bolletta', url: COMPOSIZIONE, nota: 'Tre servizi, quota fissa e variabile, fasce solo per l\'acquedotto, fascia agevolata di almeno 50 litri al giorno a persona, componenti UI, divieto del minimo impegnato' },
+    { t: 'ARERA, Atlante per il consumatore: che cosa è la quota fissa', url: QUOTA_FISSA },
+    { t: 'ARERA, Testo integrato corrispettivi servizi idrici (TICSI), allegato A alla delibera 665/2017/R/idr', url: TICSI, nota: 'Art. 3: fasce pro capite; con il criterio standard di tre persone la fascia agevolata è di almeno 55 metri cubi l\'anno' },
+    { t: 'ARERA, comunicato del 23 gennaio 2026 sui bonus sociali', url: 'https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti', nota: 'Bonus idrico: 50 litri al giorno a persona senza costo' },
+    { t: 'Legge 27 dicembre 2017, n. 205, art. 1, commi 4 e seguenti', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205', nota: 'Prescrizione di due anni anche per l\'acqua' },
+  ]}
+>
+  <h2>Le voci del totale</h2>
+  <table>
+    <thead><tr><th>Servizio</th><th>Cosa paga</th><th>Come si calcola</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Acquedotto</strong></td><td>Prelievo, potabilizzazione e distribuzione dell'acqua</td><td>Quota fissa più quota variabile per fasce di consumo</td></tr>
+      <tr><td><strong>Fognatura</strong></td><td>Raccolta delle acque usate</td><td>Quota fissa più quota variabile, senza fasce</td></tr>
+      <tr><td><strong>Depurazione</strong></td><td>Trattamento delle acque prima dello scarico</td><td>Quota fissa più quota variabile, senza fasce</td></tr>
+    </tbody>
+  </table>
+  <p>Al totale si aggiungono le <strong>componenti UI</strong>, che ARERA fissa per coprire oneri generali del settore, e l'IVA. Le tariffe le decide l'ente di governo dell'ambito del tuo territorio secondo le regole di ARERA, che sono uguali in tutta Italia. Per questo il prezzo al metro cubo cambia da una città all'altra.</p>
+
+  <h2>Quota fissa e quota variabile</h2>
+  <p>La <strong>quota fissa</strong> è espressa in euro all'anno e si paga anche se non consumi: copre i costi per tenere il servizio a disposizione. La <strong>quota variabile</strong> è in euro al metro cubo. Un metro cubo sono mille litri.</p>
+  <p class="note">È vietato il <strong>minimo impegnato</strong>, cioè far pagare una quantità fissa di consumo indipendentemente da quella reale. Se lo trovi in bolletta puoi contestarlo.</p>
+
+  <h2>Le fasce di consumo</h2>
+  <p>La quota variabile dell'acquedotto cresce per scaglioni. Per le famiglie residenti il primo scaglione è la <strong>fascia agevolata</strong>, che copre almeno 50 litri al giorno per ogni componente, cioè 18,25 metri cubi l'anno a testa. Poi vengono la fascia base e da una a tre fasce di eccedenza, ognuna più cara della precedente.</p>
+  <p>Le fasce dipendono dal numero di persone in famiglia. Dove il gestore non ha ancora il dato, applica un criterio standard di tre persone, con una fascia agevolata di almeno 55 metri cubi l'anno. In questo caso il gestore può chiederti una dichiarazione sul numero di persone in casa, per applicare fasce più vicine alla tua famiglia.</p>
+
+  <h2>Cosa controllare</h2>
+  <ol>
+    <li><strong>Consumi effettivi o stimati.</strong> Confronta l'ultima lettura con il numero sul contatore. Se i consumi sono stimati per molti mesi, comunica l'autolettura.</li>
+    <li><strong>Numero di componenti.</strong> Se la bolletta lo indica, deve corrispondere alla tua famiglia, perché cambia l'ampiezza della fascia agevolata.</li>
+    <li><strong>Depurazione.</strong> Se nella tua zona il depuratore non esiste o non funziona, la voce di depurazione non può essere addebitata.</li>
+    <li><strong>Periodi vecchi.</strong> I consumi fatturati con più di due anni di ritardo sono prescritti, salvo che il ritardo dipenda da te.</li>
+  </ol>
+  <p>Se trovi un errore, il percorso è lo stesso di luce e gas: reclamo scritto al gestore e, se serve, conciliazione. Lo spiega la guida su <a href="/guida/reclamo-bolletta">come contestare una bolletta</a>.</p>
+
+  <h2>Acqua in condominio</h2>
+  <p>In molti condomini c'è un solo contatore per l'edificio. La bolletta arriva all'amministratore e la spesa entra nel riparto condominiale, secondo i criteri del regolamento. Come si dividono le spese comuni è spiegato nella guida sulle <a href="/guida/spese-condominiali">spese condominiali</a>.</p>
+
+  <h2>Il bonus idrico</h2>
+  <p>Le famiglie con ISEE fino a 9.796 euro, o fino a 20.000 euro con almeno quattro figli a carico, non pagano 50 litri al giorno per ogni componente. Lo sconto è automatico con la DSU e vale anche per chi abita in condominio: i dettagli sono nella guida sul <a href="/guida/bonus-sociale-bollette">bonus sociale</a>.</p>
+  <p class="note">In <a href="/casa">La tua casa</a> puoi caricare la bolletta dell'acqua: leggiamo importo, periodo e consumi e li sommiamo alle altre spese della casa.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Perché pago l'acqua anche se non la uso?</h3>
+    <p>Per la quota fissa, che copre i costi per tenere il servizio attivo. La quota variabile invece dipende dai metri cubi consumati.</p>
+    <h3>Quanti litri d'acqua a persona sono a tariffa agevolata?</h3>
+    <p>Almeno 50 litri al giorno per ogni componente della famiglia residente, cioè 18,25 metri cubi l'anno. Il gestore può prevedere una fascia più ampia.</p>
+  </div>
+</Articolo>
