@@ -1,4 +1,6 @@
 ---
+import ElencoPagine from '../components/ElencoPagine.astro';
+import { RAL_PAGINE } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
 import { CalcolatoreStipendio } from '../components/CalcolatoreStipendio.jsx';
 import { calcolaStipendio, stipendioSenzaLuogo, addizionaleRegionale, addizionaleComunale } from '../lib/stipendio.js';
@@ -161,6 +163,7 @@ const color = '#2c5a43';
       </div>
     </div>
 
+    <ElencoPagine titolo="Il netto per importo" testo="Ogni pagina mostra il calcolo voce per voce per una RAL, con l'intervallo tra regioni e comuni." links={RAL_PAGINE.map((r) => ({ href: `/calcolo-stipendio/${r}-euro-lordi`, label: `${r.toLocaleString('it-IT')} € lordi` }))} />
   </div>
 </Layout>
 

@@ -1,556 +1,239 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { TASSI, fmtPerc } from '../../data/tassi.js';
+import { IMPORTI_MUTUO, DURATE_MUTUO, RAL_PAGINE, QUOTA_REDDITO, piano, rata, ralPerRata, piuVicino, eur } from '../../lib/mutuo.js';
 
-// Forza il pre-render statico al build (compatibile con SSR su Netlify).
 export const prerender = true;
 
-// =====================================================================
-// COMBINAZIONI TARGET — coda lunga delle ricerche Google su mutuo
-// "rata mutuo X euro Y anni" è una delle query più cercate del settore
-// =====================================================================
-const IMPORTI = [
-  50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000,
-  150000, 160000, 170000, 180000, 190000, 200000, 220000, 240000, 250000,
-  270000, 280000, 300000, 320000, 350000, 380000, 400000, 420000, 450000,
-  480000, 500000
-];
-const DURATE = [5, 10, 15, 20, 25, 30];
-
-// Tassi medi di mercato: unica fonte in src/data/tassi.js (aggiornata ogni mese).
-const TASSO_FISSO = TASSI.fisso;
-const TASSO_VARIABILE = TASSI.variabile;
-const PF = fmtPerc(TASSO_FISSO), PV = fmtPerc(TASSO_VARIABILE);
-
-export async function getStaticPaths() {
-  const importi = [
-    50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000,
-    150000, 160000, 170000, 180000, 190000, 200000, 220000, 240000, 250000,
-    270000, 280000, 300000, 320000, 350000, 380000, 400000, 420000, 450000,
-    480000, 500000
-  ];
-  const durate = [5, 10, 15, 20, 25, 30];
-
+// Due tipi di pagina: per importo (/mutuo/80000-euro, tutte le durate) e per importo e durata
+// (/mutuo/80000-euro-20-anni, con il piano anno per anno).
+export function getStaticPaths() {
   const paths = [];
-  for (const imp of importi) {
-    for (const dur of durate) {
-      paths.push({
-        params: { slug: `${imp}-euro-${dur}-anni` },
-        props: { importo: imp, durata: dur, importi, durate }
-      });
-    }
+  for (const importo of IMPORTI_MUTUO) {
+    paths.push({ params: { slug: `${importo}-euro` }, props: { tipo: 'importo', importo } });
+    for (const durata of DURATE_MUTUO) paths.push({ params: { slug: `${importo}-euro-${durata}-anni` }, props: { tipo: 'durata', importo, durata } });
   }
   return paths;
 }
 
-// =====================================================================
-// CALCOLO DELLA RATA — formula standard di ammortamento alla francese
-// R = C × (i × (1+i)^n) / ((1+i)^n - 1)
-// =====================================================================
-function calcolaRata(importo, anni, tassoPerc) {
-  const i = tassoPerc / 100 / 12;
-  const n = anni * 12;
-  const rata = importo * (i * Math.pow(1+i, n)) / (Math.pow(1+i, n) - 1);
-  const totaleRimborsato = rata * n;
-  const interessiTotali = totaleRimborsato - importo;
-  return {
-    rata: Math.round(rata),
-    totaleRimborsato: Math.round(totaleRimborsato),
-    interessiTotali: Math.round(interessiTotali),
-    ratioInteressi: ((interessiTotali / importo) * 100).toFixed(1)
-  };
-}
+const { tipo, importo, durata } = Astro.props;
+const PF = fmtPerc(TASSI.fisso), PV = fmtPerc(TASSI.variabile);
+const pct = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const imp = eur(importo);
+const base = 'https://soldibuoni.it';
 
-// =====================================================================
-// STIMA RAL NECESSARIA — partendo dalla rata, stima lo stipendio
-// lordo annuo per sostenerla con il limite del 30% rata/reddito netto.
-// Tabella derivata dai calcoli del modulo /calcolo-stipendio.
-// =====================================================================
-function stimaRalNecessaria(rataMensile) {
-  // Per una rata X, serve un netto mensile (con 13ª) di X / 0.30
-  const nettoMensileNecessario = rataMensile / 0.30;
-  // Tabella netto-mensile-13ª → RAL (interpolazione lineare)
-  const tabella = [
-    [1100, 16500], [1330, 20000], [1526, 25000], [1723, 30000],
-    [1919, 35000], [2115, 40000], [2310, 45000], [2506, 50000],
-    [2700, 55000], [2891, 60000], [3270, 70000], [3647, 80000],
-    [4025, 90000], [4403, 100000]
+// Una riga per durata: serve a entrambi i tipi di pagina.
+const righe = DURATE_MUTUO.map((d) => {
+  const f = piano(importo, d, TASSI.fisso);
+  const v = rata(importo, d, TASSI.variabile);
+  return { d, rataF: f.rata, rataV: v, interessi: f.interessi, ral: ralPerRata(f.rata) };
+});
+const idx = IMPORTI_MUTUO.indexOf(importo);
+const vicini = [IMPORTI_MUTUO[idx - 1], IMPORTI_MUTUO[idx + 1]].filter(Boolean);
+
+let title, description, h1, lead, faqs, crumbs;
+
+// ---------------------------------------------------------------- pagina per importo e durata
+let p, rv, primo, sorpasso, meta, residuoMeta, interessiEvitati, ral, ralLink, rv1, rv2, altreDurate;
+if (tipo === 'durata') {
+  p = piano(importo, durata, TASSI.fisso);
+  rv = rata(importo, durata, TASSI.variabile);
+  rv1 = rata(importo, durata, TASSI.variabile + 1);
+  rv2 = rata(importo, durata, TASSI.variabile + 2);
+  primo = p.anni[0];
+  sorpasso = p.anni.find((a) => a.capitale > a.interessi)?.anno;
+  meta = Math.floor(durata / 2);
+  residuoMeta = p.anni[meta - 1].residuo;
+  interessiEvitati = p.anni.slice(meta).reduce((s, a) => s + a.interessi, 0);
+  ral = ralPerRata(p.rata);
+  ralLink = piuVicino(RAL_PAGINE, ral);
+  altreDurate = righe.filter((r) => r.d !== durata);
+
+  title = `Mutuo ${imp} euro in ${durata} anni: rata di ${eur(p.rata)} € al mese`;
+  description = `Un mutuo di ${imp} € in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso (${PF}) o ${eur(rv)} € a variabile (${PV}). Interessi anno per anno e stipendio necessario.`;
+  h1 = `Mutuo di ${imp} € in ${durata} anni`;
+  lead = `Un mutuo di ${imp} € in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso e ${eur(rv)} € al mese a tasso variabile, con i tassi medi di ${TASSI.aggiornatoTesto} (fisso ${PF}, variabile ${PV}). In ${durata * 12} rate restituisci ${eur(p.totale)} €, di cui ${eur(p.interessi)} € di interessi.`;
+  faqs = [
+    { q: `Quanto costa un mutuo di ${imp} euro in ${durata} anni?`, a: `${eur(p.rata)} € al mese a tasso fisso (${PF}) e ${eur(rv)} € a tasso variabile (${PV}), con i tassi medi di ${TASSI.aggiornatoTesto}. A tasso fisso gli interessi totali sono ${eur(p.interessi)} €, il ${pct((p.interessi / importo) * 100)} del capitale.` },
+    { q: `Che stipendio serve per un mutuo di ${imp} euro in ${durata} anni?`, a: `Perché la rata di ${eur(p.rata)} € non superi il 30% del netto servono circa ${eur((p.rata / QUOTA_REDDITO))} € netti al mese, cioè una RAL di circa ${eur(ral)} € per un lavoratore dipendente. Il 30% è una nostra convenzione prudente: ogni banca applica i propri criteri.` },
+    { q: `Quanto risparmio se estinguo il mutuo a metà?`, a: `Se dopo ${meta} anni restituisci il debito residuo di ${eur(residuoMeta)} €, non paghi più ${eur(interessiEvitati)} € di interessi (nostro calcolo sul piano a tasso fisso). Per i mutui sulla casa la penale di estinzione anticipata non è dovuta.` },
   ];
-  if (nettoMensileNecessario <= tabella[0][0]) return Math.round(tabella[0][1]);
-  if (nettoMensileNecessario >= tabella[tabella.length-1][0]) return Math.round(nettoMensileNecessario * 22.7);
-  for (let i = 0; i < tabella.length - 1; i++) {
-    if (nettoMensileNecessario >= tabella[i][0] && nettoMensileNecessario <= tabella[i+1][0]) {
-      const ratio = (nettoMensileNecessario - tabella[i][0]) / (tabella[i+1][0] - tabella[i][0]);
-      return Math.round(tabella[i][1] + ratio * (tabella[i+1][1] - tabella[i][1]));
-    }
-  }
-  return 0;
+  crumbs = [['Mutuo', '/mutuo'], [`${imp} €`, `/mutuo/${importo}-euro`], [`${durata} anni`, `/mutuo/${importo}-euro-${durata}-anni`]];
+} else {
+// ---------------------------------------------------------------- pagina per importo
+  const min = righe[righe.length - 1], max = righe[0];
+  const r20 = righe.find((r) => r.d === 20), r30 = righe.find((r) => r.d === 30);
+  title = `Mutuo ${imp} euro: rata da ${eur(min.rataF)} a ${eur(max.rataF)} € al mese`;
+  description = `Quanto costa un mutuo di ${imp} €: la rata a 10, 15, 20, 25 e 30 anni a tasso fisso (${PF}) e variabile (${PV}), gli interessi totali e lo stipendio necessario.`;
+  h1 = `Mutuo di ${imp} €: la rata per ogni durata`;
+  lead = `Un mutuo di ${imp} € costa da ${eur(min.rataF)} € al mese in 30 anni a ${eur(max.rataF)} € al mese in 10 anni, a tasso fisso con il tasso medio di ${TASSI.aggiornatoTesto} (${PF}). Passare da 20 a 30 anni abbassa la rata di ${eur(r20.rataF - r30.rataF)} € al mese e aggiunge ${eur(r30.interessi - r20.interessi)} € di interessi.`;
+  faqs = [
+    { q: `Quanto costa al mese un mutuo di ${imp} euro?`, a: `A tasso fisso (${PF}) ${righe.map((r) => `${eur(r.rataF)} € in ${r.d} anni`).join(', ')}. A tasso variabile (${PV}) la rata iniziale è più bassa: ${eur(min.rataV)} € in 30 anni.` },
+    { q: `Che stipendio serve per un mutuo di ${imp} euro?`, a: `Dipende dalla durata. Con la rata a 30 anni (${eur(min.rataF)} €) serve una RAL di circa ${eur(min.ral)} €, con quella a 20 anni circa ${eur(r20.ral)} €, se la rata non deve superare il 30% del netto (nostra convenzione prudente).` },
+  ];
+  crumbs = [['Mutuo', '/mutuo'], [`${imp} €`, `/mutuo/${importo}-euro`]];
 }
 
-// Lista RAL disponibili per cross-link interno con /calcolo-stipendio
-const RAL_DISPONIBILI = [15000, 18000, 20000, 22000, 24000, 25000, 26000, 27000, 28000, 30000, 32000, 33000, 35000, 38000, 40000, 42000, 45000, 48000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 100000, 120000, 150000];
-
-function ralLinkPiuVicino(ralStimata) {
-  let migliore = RAL_DISPONIBILI[0];
-  let diff = Math.abs(ralStimata - migliore);
-  for (const r of RAL_DISPONIBILI) {
-    const d = Math.abs(ralStimata - r);
-    if (d < diff) { diff = d; migliore = r; }
-  }
-  return migliore;
-}
-
-function fmt(n) {
-  return new Intl.NumberFormat('it-IT').format(n);
-}
-
-// =====================================================================
-// DATI DELLA PAGINA
-// =====================================================================
-const { importo, durata, importi, durate } = Astro.props;
-
-const fisso = calcolaRata(importo, durata, TASSO_FISSO);
-const variabile = calcolaRata(importo, durata, TASSO_VARIABILE);
-
-// Stima RAL necessaria per sostenere la rata fissa
-const ralStimataFissa = stimaRalNecessaria(fisso.rata);
-const ralLink = ralLinkPiuVicino(ralStimataFissa);
-
-// Confronti con altre durate (stesso importo)
-const altreDurate = durate.filter(d => d !== durata).map(d => ({
-  durata: d,
-  rata: calcolaRata(importo, d, TASSO_FISSO).rata
-}));
-
-// Confronti con importi vicini (stessa durata)
-const idxImporto = importi.indexOf(importo);
-const importiVicini = [];
-if (idxImporto > 0) importiVicini.push(importi[idxImporto - 1]);
-if (idxImporto < importi.length - 1) importiVicini.push(importi[idxImporto + 1]);
-const confrontiImporti = importiVicini.map(imp => ({
-  importo: imp,
-  rata: calcolaRata(imp, durata, TASSO_FISSO).rata
-}));
-
-const importoFmt = fmt(importo);
-const diffRata = Math.abs(variabile.rata - fisso.rata);
-const varPiuBasso = variabile.rata < fisso.rata;
-const confronto = varPiuBasso
-  ? `Con i tassi medi di ${TASSI.aggiornatoTesto} il variabile parte più basso di circa ${fmt(diffRata)} € al mese. Il fisso costa qualcosa in più, ma la rata non può salire: con il variabile basta un rialzo medio di qualche decimo di punto per annullare il vantaggio iniziale.`
-  : `Con i tassi medi di ${TASSI.aggiornatoTesto} il fisso costa circa ${fmt(diffRata)} € in meno al mese del variabile, e in più la rata resta uguale per tutta la durata.`;
-const titleSeo = `Mutuo ${importoFmt} euro in ${durata} anni: rata di ${fmt(fisso.rata)} € al mese`;
-const descrSeo = `Un mutuo di ${importoFmt} € in ${durata} anni costa ${fmt(fisso.rata)} € al mese a tasso fisso (${PF}) o ${fmt(variabile.rata)} € a variabile (${PV}). Interessi totali e stipendio necessario.`;
-const color = '#2c5a43';
-
-// FAQ Schema.org
-const faqs = [
-  {
-    q: `Quanto è la rata di un mutuo da ${importoFmt} euro a ${durata} anni?`,
-    a: `Un mutuo da ${importoFmt} € rimborsato in ${durata} anni ha una rata mensile di circa ${fmt(fisso.rata)} € a tasso fisso (al ${PF} TAN), oppure ${fmt(variabile.rata)} € a tasso variabile (al ${PV} TAN). I tassi qui usati sono medi indicativi del mercato italiano: il TAN effettivo offerto dalla tua banca può essere migliore o peggiore in base allo spread, all'LTV e al tuo profilo creditizio.`
-  },
-  {
-    q: `Quanti interessi pago in totale su un mutuo di ${importoFmt} euro per ${durata} anni?`,
-    a: `Sull'intera durata del mutuo paghi circa ${fmt(fisso.interessiTotali)} € di interessi a tasso fisso (pari al ${fisso.ratioInteressi}% del capitale richiesto), oppure ${fmt(variabile.interessiTotali)} € a tasso variabile (pari al ${variabile.ratioInteressi}%). Sommando capitale e interessi, alla fine del piano avrai rimborsato ${fmt(fisso.totaleRimborsato)} € (fisso) o ${fmt(variabile.totaleRimborsato)} € (variabile).`
-  },
-  {
-    q: `Quale stipendio serve per sostenere un mutuo di ${importoFmt} euro a ${durata} anni?`,
-    a: `Le banche italiane raramente concedono mutui con rata superiore al 30-35% del reddito netto mensile. Per una rata di ${fmt(fisso.rata)} € serve quindi un netto mensile di almeno ${fmt(Math.round(fisso.rata / 0.30))} €, equivalenti a circa ${fmt(ralStimataFissa)} € lordi all'anno. Considera che questa è la soglia teorica: la banca valuterà anche altri impegni finanziari, anzianità lavorativa, garanzie e LTV (loan-to-value).`
-  },
-  {
-    q: `Conviene di più il tasso fisso o variabile per ${importoFmt} euro a ${durata} anni?`,
-    a: `${confronto} La scelta dipende da quanto la rata pesa sul reddito: se un aumento di 100 € al mese ti metterebbe in difficoltà, il fisso è un'assicurazione che vale il suo prezzo.`
-  },
-  {
-    q: `Posso estinguere prima un mutuo di ${importoFmt} euro?`,
-    a: `Sì. La legge italiana (Legge Bersani 2007) ha abolito la penale di estinzione anticipata per i mutui prima casa stipulati dopo il 2007. Puoi estinguere parzialmente o totalmente in qualsiasi momento, riducendo gli interessi residui. Su un mutuo di ${importoFmt} € a ${durata} anni, estinguere a metà strada ti farebbe risparmiare circa ${fmt(Math.round(fisso.interessiTotali * 0.25))}-${fmt(Math.round(fisso.interessiTotali * 0.40))} € di interessi.`
-  }
+const schema = [
+  { '@type': 'BreadcrumbList', itemListElement: [['SoldiBuoni', '/'], ...crumbs].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + u })) },
+  { '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
-
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqs.map(f => ({
-    "@type": "Question",
-    "name": f.q,
-    "acceptedAnswer": { "@type": "Answer", "text": f.a }
-  }))
-};
 ---
 
-<Layout title={titleSeo} description={descrSeo}>
-  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
-
-  <div style="max-width: 880px; margin: 0 auto; padding: 36px 20px 80px;">
-
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" style="font-size: 13px; color: #6f6a5e; margin-bottom: 18px;">
-      <a href="/" style="color: #6f6a5e;">Home</a>
-      <span style="margin: 0 6px; color: #d6cfc1;">›</span>
-      <a href="/mutuo" style="color: #6f6a5e;">Mutuo</a>
-      <span style="margin: 0 6px; color: #d6cfc1;">›</span>
-      <span style="color: #17150f; font-weight: 600;">{importoFmt} € · {durata} anni</span>
+<Layout title={title} description={description} schema={schema}>
+  <div class="mt-wrap">
+    <nav aria-label="Percorso" class="mt-bc">
+      <a href="/">Home</a>
+      {crumbs.map(([n, u], i) => (i < crumbs.length - 1 ? <><span aria-hidden="true">›</span> <a href={u}>{n}</a> </> : <><span aria-hidden="true">›</span> <span class="mt-bc-on">{n}</span></>))}
     </nav>
 
-    <!-- Header -->
     <header class="tool-head">
-      <p class="eyebrow">Strumento</p>
-      <h1 class="display tool-title">Rata mutuo da <span style={`color: ${color};`}>{importoFmt} €</span> per {durata} anni</h1>
+      <p class="eyebrow">Mutuo</p>
+      <h1 class="display tool-title">{h1}</h1>
     </header>
-    <p style="color: #57534a; font-size: 13px; margin: 0 0 28px 0;">Tassi di riferimento: fisso {PF}, variabile {PV}. Fonte: <a href={TASSI.fonteUrl} rel="noopener" style="color: inherit;">{TASSI.fonte}</a>, {TASSI.fonteNota}.</p>
+    <p class="mt-lead">{lead}</p>
+    <p class="mt-src">Tassi: <a href={TASSI.fonteUrl} rel="noopener">{TASSI.fonte}</a>, {TASSI.fonteNota}. I calcoli su rate, interessi e stipendio sono nostri.</p>
 
-    <!-- BIG NUMBER CARD -->
-    <div style={`background: linear-gradient(135deg, ${color} 0%, #2c5a43 100%); border-radius: 24px; padding: 32px; color: #fbfaf7; margin-bottom: 28px; box-shadow: 0 12px 32px rgba(44,90,67,0.25);`}>
-      <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.9; margin-bottom: 8px;">La tua rata mensile (stima)</div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px;">
-        <div>
-          <div style="font-size: 12px; opacity: 0.85; margin-bottom: 4px; font-weight: 600;">Tasso fisso ({PF})</div>
-          <div style="font-family: var(--f-display); font-size: 36px; font-weight: 800; line-height: 1.1;">€ {fmt(fisso.rata)}</div>
-          <div style="font-size: 11px; opacity: 0.85; margin-top: 4px;">/mese per {durata*12} mesi</div>
+    {tipo === 'durata' ? (
+      <>
+        <div class="mt-hero">
+          <div><span class="mt-k">Tasso fisso {PF}</span><span class="mt-v">{eur(p.rata)} €</span><span class="mt-s">al mese per {durata * 12} mesi</span></div>
+          <div><span class="mt-k">Tasso variabile {PV}</span><span class="mt-v">{eur(rv)} €</span><span class="mt-s">rata iniziale, segue l'Euribor</span></div>
+          <div><span class="mt-k">Interessi totali (fisso)</span><span class="mt-v mt-v-s">{eur(p.interessi)} €</span><span class="mt-s">{pct((p.interessi / importo) * 100)} del capitale</span></div>
         </div>
-        <div>
-          <div style="font-size: 12px; opacity: 0.85; margin-bottom: 4px; font-weight: 600;">Tasso variabile ({PV})</div>
-          <div style="font-family: var(--f-display); font-size: 36px; font-weight: 800; line-height: 1.1;">€ {fmt(variabile.rata)}</div>
-          <div style="font-size: 11px; opacity: 0.85; margin-top: 4px;">/mese (rata iniziale)</div>
-        </div>
-      </div>
-      <div style="margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-        <div>
-          <div style="font-size: 11px; opacity: 0.85;">Interessi totali (fisso)</div>
-          <div style="font-size: 16px; font-weight: 700;">€ {fmt(fisso.interessiTotali)}</div>
-        </div>
-        <div>
-          <div style="font-size: 11px; opacity: 0.85;">Totale rimborsato</div>
-          <div style="font-size: 16px; font-weight: 700;">€ {fmt(fisso.totaleRimborsato)}</div>
-        </div>
-        <div>
-          <div style="font-size: 11px; opacity: 0.85;">Costo del denaro</div>
-          <div style="font-size: 16px; font-weight: 700;">+{fisso.ratioInteressi}%</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Intro -->
-    <p style="color: #47433a; font-size: 16px; line-height: 1.7; margin-bottom: 28px;">
-      Un mutuo casa di <strong>{importoFmt} euro</strong> rimborsato in <strong>{durata} anni</strong> comporta una rata mensile di circa <strong>{fmt(fisso.rata)} €</strong> a tasso fisso ai prezzi medi attuali del mercato italiano. Sull'intera durata del finanziamento pagherai <strong>{fmt(fisso.interessiTotali)} €</strong> di interessi al fisso, ovvero il {fisso.ratioInteressi}% del capitale richiesto. Con un tasso variabile la rata iniziale sarebbe di {fmt(variabile.rata)} €/mese, ma può variare nel tempo seguendo l'Euribor. Sotto trovi il dettaglio completo, lo stipendio necessario per sostenere questa rata e i confronti con durate e importi vicini.
-    </p>
-
-    <!-- Confronto Fisso vs Variabile -->
-    <div class="info-card" style="margin-bottom: 16px;">
-      <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 18px 0;`}>Fisso vs Variabile per {importoFmt} € a {durata} anni</h2>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-        <div class="rate-box">
-          <div class="rate-label">Tasso fisso al {PF}</div>
-          <div class="rate-row"><span>Rata mensile</span><strong>€ {fmt(fisso.rata)}</strong></div>
-          <div class="rate-row"><span>Capitale</span><span>€ {fmt(importo)}</span></div>
-          <div class="rate-row"><span>Interessi totali</span><span>€ {fmt(fisso.interessiTotali)}</span></div>
-          <div class="rate-row rate-row-total"><span>Totale dovuto</span><strong>€ {fmt(fisso.totaleRimborsato)}</strong></div>
-        </div>
-        <div class="rate-box">
-          <div class="rate-label">Tasso variabile al {PV}</div>
-          <div class="rate-row"><span>Rata mensile</span><strong>€ {fmt(variabile.rata)}</strong></div>
-          <div class="rate-row"><span>Capitale</span><span>€ {fmt(importo)}</span></div>
-          <div class="rate-row"><span>Interessi totali</span><span>€ {fmt(variabile.interessiTotali)}</span></div>
-          <div class="rate-row rate-row-total"><span>Totale dovuto</span><strong>€ {fmt(variabile.totaleRimborsato)}</strong></div>
-        </div>
-      </div>
-      <p style="margin: 18px 0 0 0; font-size: 14px; color: #47433a; line-height: 1.6;">
-        {confronto} <a href="/guida/mutuo-fisso-o-variabile" style="color: #6b5124; text-decoration: underline;">Come scegliere tra fisso e variabile</a>.
-      </p>
-    </div>
-
-    <!-- Stipendio necessario -->
-    <div class="info-card" style="margin-bottom: 16px;">
-      <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 12px 0;`}>Quale stipendio serve per sostenere questa rata?</h2>
-      <p style="color: #47433a; font-size: 15px; line-height: 1.7; margin: 0 0 18px 0;">
-        La regola del 30% rata-reddito è il riferimento standard usato dalle banche italiane per valutare la sostenibilità del mutuo. Per una rata di <strong>{fmt(fisso.rata)} €/mese</strong> serve quindi:
-      </p>
-      <div style="background: #eef3ef; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
-          <div>
-            <div style="font-size: 11px; color: #6f6a5e; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px;">Netto mensile minimo</div>
-            <div style="font-size: 22px; font-weight: 800; color: #17150f;">€ {fmt(Math.round(fisso.rata / 0.30))}</div>
+        <section class="info-card">
+          <h2>Interessi e capitale, anno per anno</h2>
+          <p>Nel primo anno paghi {eur(primo.interessi)} € di interessi e restituisci {eur(primo.capitale)} € di capitale. {sorpasso === 1 ? 'Già dal primo anno la quota di capitale supera quella di interessi.' : `Dall'anno ${sorpasso} la quota di capitale supera quella di interessi.`} Il piano è a tasso fisso ({PF}).</p>
+          <div class="mt-tab">
+            <table>
+              <thead><tr><th>Anno</th><th>Capitale</th><th>Interessi</th><th>Debito residuo</th></tr></thead>
+              <tbody>
+                {p.anni.map((a) => (<tr><td>{a.anno}</td><td class="num">{eur(a.capitale)} €</td><td class="num">{eur(a.interessi)} €</td><td class="num">{eur(a.residuo)} €</td></tr>))}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <div style="font-size: 11px; color: #6f6a5e; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px;">RAL stimata</div>
-            <div style="font-size: 22px; font-weight: 800; color: #17150f;">€ {fmt(ralStimataFissa)}</div>
+        </section>
+
+        <section class="info-card">
+          <h2>Se il tasso variabile sale</h2>
+          <p>Con il variabile la rata parte da {eur(rv)} € e cambia con l'Euribor. Se il tasso salisse di un punto, al {fmtPerc(TASSI.variabile + 1)}, la rata sarebbe {eur(rv1)} € al mese; con due punti in più, {eur(rv2)} €. Sono nostri calcoli sulla rata di partenza, non previsioni. Il fisso resta {eur(p.rata)} € per tutta la durata. <a href="/guida/mutuo-fisso-o-variabile">Come scegliere tra fisso e variabile</a>.</p>
+        </section>
+
+        <section class="info-card">
+          <h2>Lo stipendio che serve</h2>
+          <p>Perché la rata fissa di {eur(p.rata)} € non superi il 30% del netto servono circa <strong>{eur(p.rata / QUOTA_REDDITO)} € netti al mese</strong>, cioè una RAL di circa <strong>{eur(ral)} €</strong> per un lavoratore dipendente con un solo reddito (calcolo con le regole fiscali 2026). Il 30% è una nostra convenzione prudente, non un limite di legge: ogni banca valuta anche altri debiti, contratto e anticipo. Se la rata la pagate in due, conta la somma dei redditi.</p>
+          <p><a href={`/calcolo-stipendio/${ralLink}-euro-lordi`}>Quanto resta netto con {eur(ralLink)} € lordi</a></p>
+        </section>
+
+        <section class="info-card">
+          <h2>Se estingui prima</h2>
+          <p>Se dopo {meta} anni restituisci tutto il debito residuo, {eur(residuoMeta)} €, non paghi più {eur(interessiEvitati)} € di interessi (nostro calcolo sul piano a tasso fisso). Per i mutui stipulati da persone fisiche per comprare o ristrutturare un'abitazione la banca non può chiedere penali di estinzione anticipata (art. 120-ter del Testo unico bancario).</p>
+        </section>
+
+        <section class="info-card">
+          <h2>Stesso importo, altre durate</h2>
+          <div class="mt-tab">
+            <table>
+              <thead><tr><th>Durata</th><th>Rata fissa</th><th>Differenza</th><th>Interessi totali</th></tr></thead>
+              <tbody>
+                {altreDurate.map((r) => (<tr><td><a href={`/mutuo/${importo}-euro-${r.d}-anni`}>{r.d} anni</a></td><td class="num">{eur(r.rataF)} €</td><td class="num">{r.rataF < p.rata ? '−' : '+'}{eur(Math.abs(r.rataF - p.rata))} € al mese</td><td class="num">{eur(r.interessi)} €</td></tr>))}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <div style="font-size: 11px; color: #6f6a5e; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px;">Vedi calcolo netto</div>
-            <a href={`/calcolo-stipendio/${ralLink}-euro-lordi`} style={`font-size: 15px; font-weight: 700; color: ${color}; text-decoration: underline;`}>RAL {fmt(ralLink)} →</a>
+          <p class="mt-more"><a href={`/mutuo/${importo}-euro`}>Tutte le durate per {imp} €</a></p>
+        </section>
+
+        {vicini.length > 0 && (
+          <section class="info-card">
+            <h2>Importi vicini in {durata} anni</h2>
+            <ul class="mt-pills">
+              {vicini.map((v) => (<li><a href={`/mutuo/${v}-euro-${durata}-anni`}>{eur(v)} €: {eur(rata(v, durata, TASSI.fisso))} € al mese</a></li>))}
+            </ul>
+          </section>
+        )}
+      </>
+    ) : (
+      <>
+        <section class="info-card">
+          <h2>La rata per durata</h2>
+          <div class="mt-tab">
+            <table>
+              <thead><tr><th>Durata</th><th>Fisso {PF}</th><th>Variabile {PV}</th><th>Interessi totali (fisso)</th><th>RAL necessaria</th></tr></thead>
+              <tbody>
+                {righe.map((r) => (<tr><td><a href={`/mutuo/${importo}-euro-${r.d}-anni`}>{r.d} anni</a></td><td class="num">{eur(r.rataF)} €</td><td class="num">{eur(r.rataV)} €</td><td class="num">{eur(r.interessi)} €</td><td class="num">{eur(r.ral)} €</td></tr>))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </div>
-      <p style="color: #6f6a5e; font-size: 13px; line-height: 1.6; margin: 0;">
-        Considera che questa è una stima teorica: la banca valuterà anche eventuali altri finanziamenti in corso, anzianità lavorativa (preferibilmente tempo indeterminato da almeno 6-12 mesi), eventuali garanti, e l'LTV (rapporto mutuo/valore immobile, ideale ≤80%). Se due percettori di reddito firmano insieme, la soglia di sostenibilità raddoppia.
-      </p>
-    </div>
+          <p class="mt-note">La RAL necessaria è quella di un lavoratore dipendente con un solo reddito per cui la rata fissa vale il 30% del netto (nostra convenzione prudente, regole fiscali 2026). Ogni durata ha una pagina con il piano anno per anno.</p>
+        </section>
 
-    <!-- CTA al simulatore principale -->
-    <div style={`background: #f5f2ec; border: 2px dashed ${color}40; border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 32px;`}>
-      <div style="font-size: 14px; color: #47433a; margin-bottom: 12px;">Vuoi simulare con il <strong>tuo TAN/TAEG reale</strong>, vedere il piano di ammortamento completo e provare scenari diversi?</div>
-      <a href="/mutuo" style={`display: inline-block; background: ${color}; color: #fbfaf7; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none;`}>
-        Apri il simulatore mutuo →
-      </a>
-    </div>
-
-    <!-- Confronto con altre durate -->
-    <div class="info-card" style="margin-bottom: 16px;">
-      <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 8px 0;`}>Stesso importo, durata diversa</h2>
-      <p style="color: #6f6a5e; font-size: 14px; margin: 0 0 18px 0;">Allungare la durata abbassa la rata ma aumenta gli interessi totali. Confronta le opzioni:</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
-        {altreDurate.map(d => (
-          <a href={`/mutuo/${importo}-euro-${d.durata}-anni`} class="cmp-mini">
-            <div class="cmp-mini-tag">{d.durata} anni</div>
-            <div class="cmp-mini-rata">€ {fmt(d.rata)}/m</div>
-            <div class="cmp-mini-diff" style={d.rata < fisso.rata ? 'color: #2c5a43;' : 'color: #9b4220;'}>
-              {d.rata < fisso.rata ? '−' : '+'} € {fmt(Math.abs(d.rata - fisso.rata))}/m
-            </div>
-          </a>
-        ))}
-        <div class="cmp-mini cmp-mini-current" style={`border-color: ${color}; background: ${color}08;`}>
-          <div class="cmp-mini-tag" style={`color: ${color};`}>{durata} anni · qui</div>
-          <div class="cmp-mini-rata">€ {fmt(fisso.rata)}/m</div>
-          <div class="cmp-mini-diff">stai guardando</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Confronto con importi vicini -->
-    {confrontiImporti.length > 0 && (
-      <div class="info-card" style="margin-bottom: 16px;">
-        <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 8px 0;`}>Stessa durata, importo diverso</h2>
-        <p style="color: #6f6a5e; font-size: 14px; margin: 0 0 18px 0;">Quanto cambia la rata se modifichi il capitale richiesto?</p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-          {confrontiImporti.map(c => (
-            <a href={`/mutuo/${c.importo}-euro-${durata}-anni`} class="cmp-card">
-              <div class="cmp-tag">{c.importo < importo ? 'Meno capitale' : 'Più capitale'}</div>
-              <div class="cmp-ral">€ {fmt(c.importo)}</div>
-              <div class="cmp-net">Rata: € {fmt(c.rata)}/mese (fisso)</div>
-              <div class="cmp-diff" style={c.rata < fisso.rata ? 'color: #2c5a43;' : 'color: #9b4220;'}>
-                {c.rata < fisso.rata ? '−' : '+'} € {fmt(Math.abs(c.rata - fisso.rata))}/mese
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
+        <section class="info-card">
+          <h2>Importi vicini</h2>
+          <ul class="mt-pills">
+            {vicini.map((v) => (<li><a href={`/mutuo/${v}-euro`}>Mutuo {eur(v)} €</a></li>))}
+          </ul>
+        </section>
+      </>
     )}
 
-    <!-- FAQ -->
-    <div class="info-card" style="margin-bottom: 16px;">
-      <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 18px 0;`}>Domande frequenti</h2>
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        {faqs.map(f => (
-          <details class="faq-item">
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
+    <section class="info-card">
+      <h2>Domande frequenti</h2>
+      {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+    </section>
+
+    <div class="mt-cta">
+      <p>Per il tuo tasso reale e il piano completo c'è il <a href="/mutuo">simulatore mutuo</a>. Per vedere quanto pesa la rata insieme alle altre spese, <a href="/casa">La tua casa</a>, gratis.</p>
     </div>
 
-    <!-- Tutti gli importi per questa durata -->
-    <div class="info-card" style="margin-bottom: 16px;">
-      <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 18px; margin: 0 0 14px 0;`}>Altri importi a {durata} anni</h2>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
-        {importi.filter(i => i !== importo).map(i => (
-          <a href={`/mutuo/${i}-euro-${durata}-anni`} class="pill-link">€ {fmt(i)}</a>
-        ))}
-      </div>
+    <section class="info-card">
+      <h2>Altri importi</h2>
+      <ul class="mt-pills mt-pills-s">
+        {IMPORTI_MUTUO.filter((i) => i !== importo).map((i) => (<li><a href={tipo === 'durata' ? `/mutuo/${i}-euro-${durata}-anni` : `/mutuo/${i}-euro`}>{eur(i)} €</a></li>))}
+      </ul>
+    </section>
 
-      <h3 style={`color: ${color}; font-family: var(--f-display); font-size: 16px; margin: 0 0 14px 0;`}>Stesso importo, altre durate</h3>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-        {durate.filter(d => d !== durata).map(d => (
-          <a href={`/mutuo/${importo}-euro-${d}-anni`} class="pill-link">{d} anni</a>
-        ))}
-      </div>
-    </div>
-
-    <!-- Disclaimer trasparenza -->
-    <div style="margin-top: 24px; padding: 16px 20px; background: #efe5cf; border-radius: 12px; border-left: 3px solid #84652d;">
-      <div style="font-size: 12px; color: #6b5124; line-height: 1.6;">
-        <strong>Nota metodologica:</strong> i calcoli usano la formula di ammortamento alla francese (rata costante, capitale crescente). I TAN del {PF} (fisso) e del {PV} (variabile) vengono da {TASSI.fonte}, {TASSI.fonteNota}; il TAEG effettivo offerto dalla tua banca dipenderà da spread, profilo creditizio, durata e tipologia di immobile. Non sono inclusi i costi accessori (perizia, istruttoria, imposta sostitutiva 0,25% prima casa, notaio, assicurazione incendio obbligatoria). Per il calcolo personalizzato con il tuo TAEG reale, usa il <a href="/mutuo" style="color: #6b5124; text-decoration: underline;">simulatore mutuo principale</a>.
-      </div>
-    </div>
-
+    <p class="mt-meto"><strong>Come calcoliamo.</strong> Ammortamento alla francese (rata costante). Tassi: {TASSI.fonte}, {TASSI.fonteNota}; la tua banca applicherà uno spread e un TAEG propri. Non sono inclusi i costi accessori: istruttoria, perizia, notaio, assicurazione sull'immobile e imposta sostitutiva (0,25% del mutuo per la prima casa). Lo stipendio è calcolato con il motore del <a href="/calcolo-stipendio">calcolo stipendio</a> 2026, con la mediana delle addizionali regionali e lo 0,8% comunale.</p>
   </div>
 </Layout>
 
 <style>
-  .info-card {
-    background: #fbfaf7;
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid rgba(0,0,0,0.04);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-  }
-
-  .rate-box {
-    background: #f5f2ec;
-    border-radius: 14px;
-    padding: 18px;
-    border: 1px solid rgba(0,0,0,0.04);
-  }
-  .rate-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: #17150f;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e6e0d4;
-  }
-  .rate-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 6px 0;
-    font-size: 13px;
-    color: #47433a;
-  }
-  .rate-row strong {
-    color: #17150f;
-    font-size: 15px;
-  }
-  .rate-row-total {
-    margin-top: 6px;
-    padding-top: 10px;
-    border-top: 1px dashed #e6e0d4;
-    font-weight: 700;
-  }
-
-  .cmp-mini {
-    background: #f5f2ec;
-    border: 1px solid #e6e0d4;
-    border-radius: 12px;
-    padding: 12px 14px;
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.2s;
-    display: block;
-  }
-  .cmp-mini:hover:not(.cmp-mini-current) {
-    background: #fbfaf7;
-    border-color: #2c5a43;
-    transform: translateY(-2px);
-  }
-  .cmp-mini-current { border-width: 2px; }
-  .cmp-mini-tag {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #8f897c;
-    margin-bottom: 4px;
-  }
-  .cmp-mini-rata {
-    font-size: 16px;
-    font-weight: 800;
-    color: #17150f;
-    margin-bottom: 2px;
-  }
-  .cmp-mini-diff {
-    font-size: 11px;
-    font-weight: 600;
-    color: #6f6a5e;
-  }
-
-  .cmp-card {
-    background: #f5f2ec;
-    border: 1px solid #e6e0d4;
-    border-radius: 14px;
-    padding: 16px;
-    text-decoration: none;
-    color: inherit;
-    transition: all 0.2s;
-    display: block;
-  }
-  .cmp-card:hover {
-    background: #fbfaf7;
-    border-color: #2c5a43;
-    transform: translateY(-2px);
-  }
-  .cmp-tag {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: #8f897c;
-    margin-bottom: 6px;
-  }
-  .cmp-ral {
-    font-size: 18px;
-    font-weight: 800;
-    color: #17150f;
-    margin-bottom: 4px;
-  }
-  .cmp-net {
-    font-size: 13px;
-    color: #47433a;
-    margin-bottom: 6px;
-  }
-  .cmp-diff {
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .faq-item {
-    background: #f5f2ec;
-    border-radius: 12px;
-    padding: 14px 18px;
-    transition: background 0.2s;
-  }
-  .faq-item[open] { background: #eef3ef; }
-  .faq-item summary {
-    font-weight: 700;
-    color: #17150f;
-    cursor: pointer;
-    list-style: none;
-    font-size: 14px;
-    padding-right: 20px;
-    position: relative;
-  }
-  .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary::after {
-    content: '+';
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 20px;
-    color: #8f897c;
-    transition: transform 0.2s;
-  }
-  .faq-item[open] summary::after {
-    content: '−';
-    color: #2c5a43;
-  }
-  .faq-item p {
-    margin: 12px 0 0 0;
-    color: #47433a;
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  .pill-link {
-    display: inline-block;
-    padding: 8px 14px;
-    background: #f5f2ec;
-    border: 1px solid #e6e0d4;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #47433a;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-  .pill-link:hover {
-    background: #2c5a43;
-    border-color: #2c5a43;
-    color: #fbfaf7;
-  }
-
-  @media (max-width: 600px) {
-    .rate-box { padding: 14px; }
-    .rate-row { font-size: 12px; }
-    .rate-row strong { font-size: 14px; }
+  .mt-wrap { max-width: 880px; margin: 0 auto; padding: 36px 20px 80px; }
+  .mt-bc { font-size: 13px; color: #6f6a5e; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .mt-bc a { color: #6f6a5e; }
+  .mt-bc span[aria-hidden] { color: #b5ad9c; }
+  .mt-bc-on { color: #17150f; font-weight: 600; }
+  .mt-lead { color: #2f2c25; font-size: 18px; line-height: 1.6; margin: 0 0 10px; max-width: 760px; }
+  .mt-src { color: #57534a; font-size: 13px; margin: 0 0 28px; }
+  .mt-src a { color: inherit; }
+  .mt-hero { background: #2c5a43; color: #fbfaf7; border-radius: 24px; padding: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 20px; }
+  .mt-hero > div { display: flex; flex-direction: column; gap: 4px; }
+  .mt-k { font-size: 12px; font-weight: 600; opacity: .9; }
+  .mt-v { font-family: var(--f-display); font-size: 36px; font-weight: 800; line-height: 1.1; }
+  .mt-v-s { font-size: 26px; }
+  .mt-s { font-size: 12px; opacity: .85; }
+  .info-card { background: #fbfaf7; border-radius: 20px; padding: 24px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .info-card h2 { color: #2c5a43; font-family: var(--f-display); font-size: 22px; margin: 0 0 12px; }
+  .info-card h3 { font-size: 15px; color: #17150f; margin: 18px 0 6px; }
+  .info-card p { color: #47433a; font-size: 15px; line-height: 1.7; margin: 0 0 10px; }
+  .info-card a, .mt-cta a, .mt-meto a { color: #2c5a43; text-decoration: underline; text-underline-offset: 3px; }
+  .mt-tab { overflow-x: auto; margin: 8px 0; }
+  .mt-tab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .mt-tab th { text-align: left; font-size: 12px; color: #6f6a5e; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #d6cfc1; }
+  .mt-tab td { padding: 8px 10px; border-bottom: 1px solid #ece7dd; color: #17150f; }
+  .mt-tab td:first-child { white-space: nowrap; }
+  .mt-tab td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mt-note { font-size: 13px !important; color: #6f6a5e !important; }
+  .mt-more { margin-top: 10px !important; }
+  .mt-pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .mt-pills a { display: inline-block; padding: 8px 14px; background: #f5f2ec; border: 1px solid #e6e0d4; border-radius: 999px; font-size: 13px; font-weight: 600; color: #47433a; text-decoration: none; }
+  .mt-pills a:hover { background: #2c5a43; border-color: #2c5a43; color: #fbfaf7; }
+  .mt-cta { background: #f5f2ec; border: 1px dashed #2c5a4366; border-radius: 16px; padding: 20px 22px; margin: 24px 0 16px; font-size: 15px; color: #47433a; }
+  .mt-cta p { margin: 0; }
+  .mt-meto { margin-top: 24px; padding: 16px 20px; background: #efe5cf; border-radius: 12px; border-left: 3px solid #84652d; font-size: 12.5px; color: #5b4520; line-height: 1.6; }
+  @media (max-width: 640px) {
+    .mt-hero { grid-template-columns: 1fr; padding: 22px; }
+    .mt-v { font-size: 30px; }
+    .mt-tab table { font-size: 13px; }
   }
 </style>
