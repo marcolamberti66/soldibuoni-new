@@ -13,7 +13,7 @@ export default function Accesso() {
         <li><Icona nome="calendario" size={20} /><span><b>Ogni lunedì, cosa esce</b>Un'email breve e un avviso prima di ogni pagamento.</span></li>
       </ul>
       <Account variante="accesso" />
-      <p className="ca-acc-in-n">Gratis, senza password: ti mandiamo un codice. Nessuna pubblicità, nessuna affiliazione. <a href="/privacy">Privacy</a></p>
+      <p className="ca-acc-in-n">Gratis, senza password: ti mandiamo un codice. Nessuna pubblicità, nessuna affiliazione. Accedendo accetti i <a href="/termini">termini</a> e hai letto la <a href="/privacy">privacy</a>.</p>
       <p className="ca-acc-in-n">Prima vuoi un'idea? <a href="/#stima">Stima quanto costa una casa come la tua</a>.</p>
     </section>
   );

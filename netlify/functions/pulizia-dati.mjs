@@ -1,0 +1,28 @@
+// ─────────────────────────────────────────────────────────────
+// Una volta al mese applica i tempi di conservazione dichiarati
+// nell'informativa privacy (punto 5):
+// · eventi anonimi d'uso: cancellati dopo 24 mesi.
+// Richiede su Netlify SUPABASE_SERVICE_ROLE_KEY; se manca, non fa nulla.
+// ─────────────────────────────────────────────────────────────
+import { createClient } from '@supabase/supabase-js';
+
+export default async () => {
+  const URL_SB = process.env.PUBLIC_SUPABASE_URL || 'https://wudxegrfbjxwzuzadykh.supabase.co';
+  const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!SERVICE) {
+    console.log('pulizia-dati: manca SUPABASE_SERVICE_ROLE_KEY, salto.');
+    return new Response('non configurato', { status: 200 });
+  }
+  const db = createClient(URL_SB, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+  const limite = new Date();
+  limite.setMonth(limite.getMonth() - 24);
+  const giorno = limite.toISOString().slice(0, 10);
+  const { error, count } = await db.from('eventi').delete({ count: 'exact' }).lt('giorno', giorno);
+  if (error) { console.error('pulizia-dati eventi', error.message); return new Response('errore', { status: 500 }); }
+  console.log(`pulizia-dati: eventi anteriori al ${giorno} cancellati: ${count ?? 0}`);
+  return new Response('ok', { status: 200 });
+};
+
+export const config = {
+  schedule: '17 3 1 * *', // il 1° di ogni mese alle 3:17 UTC
+};

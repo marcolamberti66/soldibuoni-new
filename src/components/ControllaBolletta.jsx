@@ -164,7 +164,7 @@ export default function ControllaBolletta() {
           <input ref={inFile} type="file" accept="application/pdf,image/*" hidden onChange={(e) => controlla(e.target.files[0])} />
           <input ref={inFoto} type="file" accept="image/*" capture="environment" hidden onChange={(e) => controlla(e.target.files[0])} />
           {fase === 'errore' && <p className="cb-err" role="alert">{errore}</p>}
-          <p className="cb-priv"><Icona nome="scudo" size={15} /> Il file viene letto e scartato subito: non lo salviamo. Niente registrazione.</p>
+          <p className="cb-priv"><Icona nome="scudo" size={15} /> Non salviamo il file e non serve registrarsi. Lo legge un servizio di AI (Anthropic), che lo cancella entro 30 giorni. Se vuoi, copri prima nome, indirizzo e codici POD o PDR: bastano importi, consumi e date.</p>
         </div>
       )}
 
