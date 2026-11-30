@@ -1,0 +1,22 @@
+[
+  { "slug": "milano",   "nome": "Milano",   "regione": "Lombardia",             "codcat": "F205" },
+  { "slug": "roma",     "nome": "Roma",     "regione": "Lazio",                 "codcat": "H501" },
+  { "slug": "firenze",  "nome": "Firenze",  "regione": "Toscana",               "codcat": "D612" },
+  { "slug": "bologna",  "nome": "Bologna",  "regione": "Emilia-Romagna",        "codcat": "A944" },
+  { "slug": "venezia",  "nome": "Venezia",  "regione": "Veneto",                "codcat": "L736" },
+  { "slug": "modena",   "nome": "Modena",   "regione": "Emilia-Romagna",        "codcat": "F257" },
+  { "slug": "parma",    "nome": "Parma",    "regione": "Emilia-Romagna",        "codcat": "G337" },
+  { "slug": "genova",   "nome": "Genova",   "regione": "Liguria",               "codcat": "D969" },
+  { "slug": "torino",   "nome": "Torino",   "regione": "Piemonte",              "codcat": "L219" },
+  { "slug": "napoli",   "nome": "Napoli",   "regione": "Campania",              "codcat": "F839" },
+  { "slug": "bari",     "nome": "Bari",     "regione": "Puglia",                "codcat": "A662" },
+  { "slug": "verona",   "nome": "Verona",   "regione": "Veneto",                "codcat": "L781" },
+  { "slug": "padova",   "nome": "Padova",   "regione": "Veneto",                "codcat": "G224" },
+  { "slug": "brescia",  "nome": "Brescia",  "regione": "Lombardia",             "codcat": "B157" },
+  { "slug": "bergamo",  "nome": "Bergamo",  "regione": "Lombardia",             "codcat": "A794" },
+  { "slug": "trieste",  "nome": "Trieste",  "regione": "Friuli-Venezia Giulia", "codcat": "L424" },
+  { "slug": "catania",  "nome": "Catania",  "regione": "Sicilia",               "codcat": "C351" },
+  { "slug": "palermo",  "nome": "Palermo",  "regione": "Sicilia",               "codcat": "G273" },
+  { "slug": "cagliari", "nome": "Cagliari", "regione": "Sardegna",              "codcat": "B354" },
+  { "slug": "pisa",     "nome": "Pisa",     "regione": "Toscana",               "codcat": "G702" }
+]

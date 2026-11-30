@@ -67,6 +67,10 @@ un avvocato.
   parte sostanziale di una banca dati altrui può esserlo. Tenere sotto osservazione le tabelle prese per
   intero da un'unica fonte privata (es. la classifica TARI di Cittadinanzattiva su tutti i capoluoghi) e
   segnalare se serve un permesso o una riduzione.
+- **Dati con licenza aperta.** Le quotazioni OMI dell'Agenzia delle Entrate sono in licenza CC-BY 4.0
+  (pagina "Forniture dati OMI"): uso anche commerciale consentito con attribuzione «Agenzia delle Entrate
+  - OMI», link alla licenza e indicazione delle modifiche (la media comunale è un nostro calcolo).
+  Verificare che le pagine `/affitto-vs-mutuo` le riportino tutte e tre.
 - **Immagini, icone, font.** Solo con licenza compatibile, indicata se la licenza lo richiede. Niente
   foto di persone reali.
 - **Marchi (art. 21 Codice della proprietà industriale).** Nomi di aziende solo in modo descrittivo,

@@ -211,68 +211,6 @@
   status = 302
   force = true
 
-# Città ritirate da /affitto-vs-mutuo (dati non verificabili da una fonte unica e datata, nov 2026)
-[[redirects]]
-  from = "/affitto-vs-mutuo/torino"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/napoli"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/bari"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/verona"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/padova"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/brescia"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/bergamo"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/trieste"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/catania"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/palermo"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/cagliari"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-[[redirects]]
-  from = "/affitto-vs-mutuo/pisa"
-  to = "/affitto-vs-mutuo"
-  status = 301
-
-
 # Pagine mutuo accorpate (dicembre 2026): durata 5 anni e importi 270, 320, 380, 420 e 480 mila euro,
 # senza ricerche in Search Console (29 agosto a 28 novembre 2026). Vanno alla pagina più vicina.
 [[redirects]]

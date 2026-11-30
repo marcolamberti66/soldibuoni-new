@@ -39,6 +39,25 @@ controlla se il dato nuovo è uscito. Se sì, aggiorna il file in `src/data` (va
 fonte, url) e le date `aggiornato` delle guide che lo usano. Nel corpo della PR: tabella
 "voce | prima | ora | fonte (link) | data". Se il dato è in ritardo rispetto al calendario, lo segnala.
 
+**Prezzi casa per città (quotazioni OMI, due volte l'anno).** Quando nel calendario del registro la
+data attesa del nuovo semestre OMI è passata, l'agente Dati controlla nei comunicati stampa
+dell'Agenzia delle Entrate se le quotazioni sono uscite, oppure interroga il servizio
+(`https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/zoneomi.php?richiesta=5` elenca i semestri
+disponibili, il primo è il più recente). Se il semestre nuovo c'è:
+1. `node scripts/omi/scarica.mjs AAAAS` (es. `20262`): scarica dal servizio pubblico GEOPOI le
+   quotazioni residenziali dei comuni in `scripts/omi/comuni.json` e scrive `ops/omi/omi-AAAAS.csv`.
+   Circa 900 richieste, una ogni 700 ms: lasciarlo finire, non accelerarlo. Le zone scartate
+   (semestre o comune diverso) vanno nel registro.
+2. `node scripts/omi/converti.mjs ops/omi/omi-AAAAS.csv "<data del comunicato>"`: rigenera
+   `src/data/prezzi-casa.js`. Non si modifica a mano.
+3. Confronta i valori nuovi con i precedenti: una variazione oltre il 15% in un semestre per una
+   città va ricontrollata aprendo due zone di quella città su GEOPOI prima di pubblicare.
+4. Nel corpo della PR la tabella "città | prima | ora" per acquisto e affitto, e la data del comunicato.
+Se il servizio GEOPOI non risponde, si usa il file VALORI delle "Forniture dati OMI" (area
+riservata, lo scarica il proprietario con SPID): `converti.mjs` legge lo stesso tracciato.
+Attribuzione obbligatoria (licenza CC-BY 4.0): «Agenzia delle Entrate - OMI» accanto al dato, con
+il periodo e l'indicazione che la media comunale è un nostro calcolo.
+
 **Agente Qualità.** Sul sito online (https://soldibuoni.it) e sulla build locale:
 - link interni rotti e link nelle sezioni Fonti ancora raggiungibili (una fonte sparita è il rischio
   più grave per la credibilità: va sostituita con una equivalente verificata o segnalata);

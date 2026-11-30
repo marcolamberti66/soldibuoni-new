@@ -94,8 +94,10 @@ Note operative:
 | 14 | Verifica di tutte le cifre con fonti primarie, testi riscritti senza incisi con trattino, SEO, casa disegnata anche nell'app, cliente tipo ARERA aggiornato nell'app |
 | 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
 | 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
-| 18 (aperta) | SEO delle pagine per importo: 25 pagine mutuo per importo, pagine importo e durata con piano anno per anno, 55 combinazioni senza ricerche accorpate con 301 (da 180 a 150 pagine mutuo), stipendio per importo con paragrafo per fascia e CCNL corretto, link dalle pagine principali. Da pubblicare insieme alla 15 |
-| 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
+| 15 | Pubblicata il 30 novembre. Gestione programmata (istruzioni degli agenti, checklist legale, registro), questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì ci ha aggiunto la decisione BCE del 29 ottobre e il comunicato ARERA al posto di un link morto |
+| 18 | Pubblicata il 30 novembre. SEO delle pagine per importo: 25 pagine mutuo per importo, pagine importo e durata con piano anno per anno, 55 combinazioni senza ricerche accorpate con 301 (da 180 a 150 pagine mutuo), stipendio per importo con paragrafo per fascia e CCNL corretto, link dalle pagine principali. |
+| 19 | Pubblicata il 30 novembre. Strategia, mese 1: inviti dai conti di Dividi, link del conto (`#c=`), immagine del controllo bolletta, widget TARI (`/widget/tari/[città]`, noindex), sezione Diffusione in /statistiche. Richiede la migrazione Supabase 6 per registrare i nuovi eventi |
+| 20 | Pubblicata il 30 novembre. Prezzi casa di `/affitto-vs-mutuo` dalle quotazioni OMI dell'Agenzia delle Entrate (CC-BY 4.0, servizio pubblico GEOPOI, script in `scripts/omi/`): 20 città, le 12 ritirate di nuovo online. |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -110,7 +112,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025, comunicato del 24 novembre 2025 (il PDF non ha un URL stabile sul loro sito) | edizione 2026 attesa tra novembre e dicembre |
-| Affitto vs mutuo | 8 città | idealista settembre 2026, Immobiliare.it per Genova; le altre 12 città ritirate con redirect 301 | trimestrale |
+| Affitto vs mutuo | 20 città | Agenzia delle Entrate - OMI, primo semestre 2026 (16 ottobre 2026), licenza CC-BY 4.0; media comunale nostro calcolo con `scripts/omi/` | secondo semestre 2026, verso metà marzo 2027 |
 | Bonus casa | legge 199/2025; per il 2027 la proroga è nel DDL di Bilancio | Normattiva, Infobuild | gennaio 2027 |
 
 Calcolo stipendio riverificato il 30 novembre 2026 (PR 17), con le aliquote 2026 di regioni e grandi
@@ -121,8 +123,6 @@ figli: la pagina lo dice.
 
 Dati bloccati:
 
-- Report idealista di ottobre uscito, ma idealista e immobiliare.it rispondono 403 agli agenti: va
-  aggiornato a mano (proprietario o sessione con Chrome).
 - Facile.it non risponde agli agenti (503 e timeout): se a metà dicembre resta così, i tassi medi non
   si aggiornano in automatico.
 - Dossier Rifiuti 2026 non ancora uscito.
@@ -219,10 +219,9 @@ Spetta al proprietario:
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).
+- Eseguire `supabase/migrazione-6-diffusione.sql` nell'editor SQL di Supabase (eventi della PR 19).
 - Attivare l'autenticazione a due fattori su Brevo.
 - Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
-- Prezzi idealista e Immobiliare.it di ottobre per affitto vs mutuo: copiarli o aprire una sessione
-  con Chrome.
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
   correzione" sulle pagine scansionate ma non indicizzate e rimozione della sitemap vecchia /sitemap-0.xml.
 - Decidere se `/casa` deve stare nei risultati di ricerca (oggi senza `h1` e non `noindex`).
