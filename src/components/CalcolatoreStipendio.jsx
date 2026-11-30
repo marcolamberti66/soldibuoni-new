@@ -1,147 +1,9 @@
 import React, { useState, useMemo } from 'react';
+import { calcolaStipendio, ADD_REGIONALI, ADD_COMUNALI, INPS } from '../lib/stipendio.js';
 
-// ============================================================================
-// CALCOLATORE STIPENDIO LORDO-NETTO 2026
-// Aliquote Legge di Bilancio 2026 (L. 199/2025)
-// INPS: circolare 8 del 03/02/2026 - massimale 122.295€ - soglia 1% aggiuntiva 56.224€
-// ============================================================================
-
-// --- COSTANTI FISCALI 2026 ---
-
-// IRPEF 2026: secondo scaglione ridotto al 33% (era 35%)
-const SCAGLIONI_IRPEF_2026 = [
-  { fino: 28000, aliquota: 0.23 },
-  { fino: 50000, aliquota: 0.33 },
-  { fino: Infinity, aliquota: 0.43 }
-];
-
-// INPS dipendente 2026
-const INPS_ALIQUOTA_BASE = 0.0919;          // 9,19% trattenuta standard dipendente
-const INPS_ALIQUOTA_AGGIUNTIVA = 0.01;      // +1% sopra 56.224€/anno
-const INPS_SOGLIA_AGGIUNTIVA = 56224;
-const INPS_MASSIMALE_2026 = 122295;          // Oltre non si versano più contributi IVS
-
-// Bonus integrativo (ex-Renzi) per redditi bassi
-const BONUS_INTEGRATIVO_MAX = 1200;          // 100€/mese × 12 mesi
-const BONUS_INTEGRATIVO_SOGLIA = 15000;      // Pieno fino a 15k
-const BONUS_INTEGRATIVO_CUTOFF = 28000;      // Oltre 28k non spetta
-
-// No tax area 2026: 8.500€
-const NO_TAX_AREA = 8500;
-
-// Addizionali regionali 2026 (aliquota media per prima fascia)
-// Fonte: Dipartimento Finanze MEF aggiornamento 2026 — verificare singolo comune
-const ADDIZIONALI_REGIONALI = {
-  'Abruzzo': 0.0173,
-  'Basilicata': 0.0123,
-  'Calabria': 0.0203,
-  'Campania': 0.0203,
-  'Emilia-Romagna': 0.0193,
-  'Friuli-V.G.': 0.0123,
-  'Lazio': 0.0333,
-  'Liguria': 0.0213,
-  'Lombardia': 0.0173,
-  'Marche': 0.0173,
-  'Molise': 0.0213,
-  'Piemonte': 0.0258,
-  'Puglia': 0.0213,
-  'Sardegna': 0.0123,
-  'Sicilia': 0.0123,
-  'Toscana': 0.0173,
-  'Trentino-A.A.': 0.0123,
-  'Umbria': 0.0193,
-  "Valle d'Aosta": 0.0123,
-  'Veneto': 0.0123
-};
-
-// Addizionali comunali principali città 2026
-const ADDIZIONALI_COMUNALI = {
-  'Milano': 0.008,
-  'Roma': 0.009,
-  'Napoli': 0.008,
-  'Torino': 0.008,
-  'Bologna': 0.008,
-  'Firenze': 0.002,
-  'Genova': 0.008,
-  'Altro': 0.006
-};
+// Calcolatore lordo/netto 2026. Il calcolo è in src/lib/stipendio.js, con le fonti di ogni parametro.
 
 const THEME = { primary: '#17150f', soft: '#ece7dd', bg: '#f5f2ec' };
-
-// --- UTILS ---
-
-function calcolaIrpefLorda(imponibile) {
-  if (imponibile <= NO_TAX_AREA) return 0;
-  let tassa = 0;
-  let residuo = imponibile;
-  let precedente = 0;
-  for (const s of SCAGLIONI_IRPEF_2026) {
-    const quota = Math.min(residuo, s.fino - precedente);
-    if (quota <= 0) break;
-    tassa += quota * s.aliquota;
-    residuo -= quota;
-    precedente = s.fino;
-    if (residuo <= 0) break;
-  }
-  return tassa;
-}
-
-// Detrazione lavoro dipendente (art. 13 TUIR, D.Lgs. 216/2023), con i 65 € in più tra 25.000 e 35.000 €.
-function calcolaDetrazioneLavoro(reddito) {
-  let d = 0;
-  if (reddito <= 15000) d = 1955;
-  else if (reddito <= 28000) d = 1910 + 1190 * ((28000 - reddito) / 13000);
-  else if (reddito <= 50000) d = 1910 * ((50000 - reddito) / 22000);
-  if (reddito > 25000 && reddito <= 35000) d += 65;
-  return d;
-}
-
-// Taglio del cuneo fiscale, strutturale dal 2025 (L. 207/2024, art. 1 c. 4-9), confermato per il 2026.
-// Fino a 20.000 €: somma che non concorre al reddito, in % del reddito di lavoro dipendente.
-function calcolaSommaCuneo(reddito) {
-  if (reddito <= 8500) return reddito * 0.071;
-  if (reddito <= 15000) return reddito * 0.053;
-  if (reddito <= 20000) return reddito * 0.048;
-  return 0;
-}
-// Tra 20.000 e 40.000 €: ulteriore detrazione di 1.000 €, che scende a zero tra 32.000 e 40.000 €.
-function calcolaUlterioreDetrazione(reddito) {
-  if (reddito <= 20000 || reddito > 40000) return 0;
-  if (reddito <= 32000) return 1000;
-  return 1000 * ((40000 - reddito) / 8000);
-}
-
-// Trattamento integrativo (ex bonus Renzi, D.L. 3/2020).
-// Fino a 15.000 €: 1.200 € se l'IRPEF lorda supera la detrazione da lavoro (ridotta di 75 €).
-// Tra 15.000 e 28.000 €: solo se le detrazioni superano l'IRPEF lorda, per la differenza (max 1.200 €).
-function calcolaBonusIntegrativo(reddito, irpefLorda, detrazioneLavoro, detrazioniBase) {
-  if (reddito <= BONUS_INTEGRATIVO_SOGLIA) return irpefLorda > detrazioneLavoro - 75 ? BONUS_INTEGRATIVO_MAX : 0;
-  if (reddito <= BONUS_INTEGRATIVO_CUTOFF) return Math.min(BONUS_INTEGRATIVO_MAX, Math.max(0, detrazioniBase - irpefLorda));
-  return 0;
-}
-
-// Detrazione figli a carico con 21 anni o più (art. 12 TUIR): 950 € ciascuno, che scende con il reddito.
-// I figli più piccoli sono coperti dall'Assegno Unico, non da detrazioni.
-function calcolaDetrazioneFigli(n, reddito) {
-  if (n <= 0) return 0;
-  const base = 95000 + 15000 * (n - 1);
-  if (reddito >= base) return 0;
-  return n * 950 * ((base - reddito) / base);
-}
-
-// Calcolo INPS con +1% oltre soglia e massimale
-function calcolaInps(ral) {
-  if (ral <= 0) return 0;
-  if (ral <= INPS_SOGLIA_AGGIUNTIVA) {
-    return ral * INPS_ALIQUOTA_BASE;
-  }
-  // Fino al massimale
-  const ralTassabile = Math.min(ral, INPS_MASSIMALE_2026);
-  const quotaBase = ralTassabile * INPS_ALIQUOTA_BASE;
-  const eccedenza = Math.max(0, Math.min(ral, INPS_MASSIMALE_2026) - INPS_SOGLIA_AGGIUNTIVA);
-  const quotaAggiuntiva = eccedenza * INPS_ALIQUOTA_AGGIUNTIVA;
-  return quotaBase + quotaAggiuntiva;
-}
 
 // ============================================================================
 // COMPONENTE
@@ -158,64 +20,21 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
   const themeColor = color || t.primary;
 
   const risultati = useMemo(() => {
-    const inpsAnnuo = calcolaInps(ral);
-    const imponibileFiscale = Math.max(0, ral - inpsAnnuo);
-
-    const irpefLorda = calcolaIrpefLorda(imponibileFiscale);
-    const detrazioneLavoro = calcolaDetrazioneLavoro(imponibileFiscale);
-    const detrazioneFigli = calcolaDetrazioneFigli(nFigliOver21, imponibileFiscale);
-    const detrazioneCuneo = calcolaUlterioreDetrazione(imponibileFiscale);
-    const detrazioniBase = detrazioneLavoro + detrazioneFigli;
-    const detrazioniTotali = detrazioniBase + detrazioneCuneo;
-
-    const irpefNetta = Math.max(0, irpefLorda - detrazioniTotali);
-
-    const bonusIntegrativo = calcolaBonusIntegrativo(imponibileFiscale, irpefLorda, detrazioneLavoro, detrazioniBase);
-    const sommaCuneo = calcolaSommaCuneo(imponibileFiscale);
-
-    const aliqReg = ADDIZIONALI_REGIONALI[regione] || 0.017;
-    const aliqCom = ADDIZIONALI_COMUNALI[comune] || 0.006;
-
-    // Addizionali si applicano se imponibile > no tax area regionale (semplificato)
-    const addRegionale = imponibileFiscale > NO_TAX_AREA ? imponibileFiscale * aliqReg : 0;
-    const addComunale = imponibileFiscale > NO_TAX_AREA ? imponibileFiscale * aliqCom : 0;
-
-    const totaleTrattenute = inpsAnnuo + irpefNetta + addRegionale + addComunale;
-    const nettoAnnuo = ral - totaleTrattenute + bonusIntegrativo + sommaCuneo;
-    const nettoMensile = nettoAnnuo / mensilita;
-
-    // Aliquota marginale (prossimo euro di RAL)
-    let aliqMarginale = 0;
-    if (imponibileFiscale <= NO_TAX_AREA) aliqMarginale = 0;
-    else if (imponibileFiscale <= 28000) aliqMarginale = 0.23;
-    else if (imponibileFiscale <= 50000) aliqMarginale = 0.33;
-    else aliqMarginale = 0.43;
-    aliqMarginale += aliqReg + aliqCom;
-    // + 1% INPS per redditi sopra soglia
-    if (ral > INPS_SOGLIA_AGGIUNTIVA && ral <= INPS_MASSIMALE_2026) aliqMarginale += INPS_ALIQUOTA_BASE + INPS_ALIQUOTA_AGGIUNTIVA;
-    else if (ral <= INPS_MASSIMALE_2026) aliqMarginale += INPS_ALIQUOTA_BASE;
-
-    const aliqMedia = ral > 0 ? (ral - nettoAnnuo) / ral : 0;
-
+    const c = calcolaStipendio({ ral, regione, comune, figli21: nFigliOver21 });
+    const aliqMarginale = c.marginaleIrpef
+      + (c.addReg > 0 ? (ADD_REGIONALI[regione].scaglioni.find(([f]) => c.imponibile <= f) || [0, 0])[1] / 100 : 0)
+      + (c.addCom > 0 ? (ADD_COMUNALI[comune].scaglioni.find(([f]) => c.imponibile <= f) || [0, 0])[1] / 100 : 0)
+      + (ral <= INPS.massimale ? INPS.aliquota + (ral > INPS.soglia ? INPS.aggiuntiva : 0) : 0);
+    const r = Math.round;
     return {
-      inpsAnnuo: Math.round(inpsAnnuo),
-      imponibileFiscale: Math.round(imponibileFiscale),
-      irpefLorda: Math.round(irpefLorda),
-      detrazioneLavoro: Math.round(detrazioneLavoro),
-      detrazioneFigli: Math.round(detrazioneFigli),
-      irpefNetta: Math.round(irpefNetta),
-      bonusIntegrativo: Math.round(bonusIntegrativo),
-      sommaCuneo: Math.round(sommaCuneo),
-      detrazioneCuneo: Math.round(Math.min(detrazioneCuneo, Math.max(0, irpefLorda - detrazioniBase))),
-      extra: Math.round(bonusIntegrativo + sommaCuneo),
-      addRegionale: Math.round(addRegionale),
-      addComunale: Math.round(addComunale),
-      totaleTrattenute: Math.round(totaleTrattenute),
-      nettoAnnuo: Math.round(nettoAnnuo),
-      nettoMensile: Math.round(nettoMensile),
-      aliqMarginale,
-      aliqMedia,
-      ral0: ral
+      inpsAnnuo: r(c.inps), imponibileFiscale: r(c.imponibile), irpefLorda: r(c.irpefLorda),
+      detrazioneLavoro: r(c.detrLav), detrazioneFigli: r(c.detrFigli), detrazioneCuneo: r(c.detrCuneo),
+      irpefNetta: r(c.irpef), bonusIntegrativo: r(c.integrativo), sommaCuneo: r(c.cuneo),
+      extra: r(c.integrativo + c.cuneo), addRegionale: r(c.addReg), addComunale: r(c.addCom),
+      totaleTrattenute: r(c.inps + c.irpef + c.addReg + c.addCom),
+      nettoAnnuo: r(c.netto), nettoMensile: r(c.netto / mensilita),
+      aliqMarginale, aliqMedia: c.mediaEffettiva, ral0: ral,
+      quotaCasa: Math.round((c.netto / 12) * 0.3 / 10) * 10,
     };
   }, [ral, mensilita, regione, comune, nFigliOver21]);
 
@@ -251,7 +70,7 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
           Dal lordo al netto 2026
         </h2>
         <p style={{ fontSize: 13, color: '#6f6a5e', margin: '0 0 24px' }}>
-          Aliquote Legge di Bilancio 2026 con IRPEF 33% sul secondo scaglione, addizionali regionali e comunali reali, bonus in busta per redditi bassi.
+          Regole 2026: IRPEF al 33% sul secondo scaglione, addizionali regionali per scaglioni e comunali delle grandi città, taglio del cuneo e trattamento integrativo.
         </p>
 
         {/* RAL slider */}
@@ -302,7 +121,7 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
           <div>
             <label style={labelStyle}>Regione di residenza</label>
             <select value={regione} onChange={(e) => setRegione(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              {Object.keys(ADDIZIONALI_REGIONALI).map(r => (
+              {Object.keys(ADD_REGIONALI).map(r => (
                 <option key={r} value={r}>{r}</option>
               ))}
             </select>
@@ -312,8 +131,8 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
           <div>
             <label style={labelStyle}>Comune</label>
             <select value={comune} onChange={(e) => setComune(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              {Object.keys(ADDIZIONALI_COMUNALI).map(c => (
-                <option key={c} value={c}>{c === 'Altro' ? 'Altro (media nazionale)' : c}</option>
+              {Object.keys(ADD_COMUNALI).map(c => (
+                <option key={c} value={c}>{c === 'Altro comune' ? 'Altro comune (0,8%)' : c}</option>
               ))}
             </select>
           </div>
@@ -507,10 +326,13 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
       }}>
         <div style={{ flex: '1 1 280px' }}>
           <h4 style={{ fontSize: 16, fontWeight: 800, color: '#17150f', margin: '0 0 4px' }}>
-            Ora guarda dove va, ogni mese
+            Quanto di questo stipendio può andare alla casa
           </h4>
           <p style={{ fontSize: 13, color: '#6f6a5e', margin: 0, lineHeight: 1.5 }}>
-            Carica le bollette e le spese fisse in La tua casa: vedi quanto del netto se ne va in casa, ti avvisiamo prima delle scadenze e controlliamo che le bollette siano giuste. Gratis, senza pubblicità.
+            Con una regola prudente del 30% del netto mensile, per affitto o rata restano circa <strong>{formatEuro(risultati.quotaCasa)} al mese</strong>. Poi ci sono bollette, condominio e TARI: in La tua casa vedi quanto ti costa davvero la casa, voce per voce. Gratis, senza pubblicità.
+          </p>
+          <p style={{ fontSize: 13, margin: '8px 0 0' }}>
+            <a href="/mutuo" style={{ color: themeColor, fontWeight: 700 }}>Calcola la rata del mutuo</a> · <a href="/#stima" style={{ color: themeColor, fontWeight: 700 }}>Stima i costi della casa nel tuo comune</a>
           </p>
         </div>
         <a href="/casa" style={{
@@ -536,10 +358,9 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
           Nota metodologica e disclaimer
         </div>
         <p style={{ margin: '0 0 8px' }}>
-          <strong>Parametri aggiornati al 2026</strong> (Legge di Bilancio 2026 n. 199/2025): IRPEF 23% fino a 28.000€, 33% da 28k a 50k (ridotto dal 35%), 43% oltre. Contributi INPS dipendente 9,19% con aggiunta dell'1% sulle retribuzioni oltre 56.224€ e massimale contributivo 122.295€ (circolare INPS 8/2026). No Tax Area 8.500€. Detrazione lavoro dipendente 1.955€ fino a 15k, poi decrescente fino a 50k (+65€ tra 25k e 35k). Taglio del cuneo (L. 207/2024): somma esente del 7,1% / 5,3% / 4,8% del reddito fino a 20k; ulteriore detrazione di 1.000€ tra 20k e 32k, decrescente fino a 40k. Trattamento integrativo 1.200€ fino a 15k; tra 15k e 28k solo se le detrazioni superano l'IRPEF lorda. Addizionali regionali applicate con l'aliquota indicata sull'intero imponibile: per le regioni a scaglioni il calcolo è approssimato per eccesso.
-        </p>
+          <strong>Parametri 2026, verificati il 30 novembre 2026.</strong> IRPEF 23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre (legge 199/2025). Contributi INPS del dipendente 9,19%, più l'1% sulla parte oltre 56.224 €, fino al massimale di 122.295 € (circolare INPS 6/2026). Detrazione per lavoro dipendente secondo l'art. 13 del TUIR. Taglio del cuneo (legge 207/2024): somma esente del 7,1%, 5,3% o 4,8% del reddito fino a 20.000 €; detrazione di 1.000 € tra 20.000 e 32.000 €, che scende a zero a 40.000 €. Trattamento integrativo di 1.200 € fino a 15.000 €; tra 15.000 e 28.000 € solo se le detrazioni superano l'imposta. Addizionali regionali calcolate per scaglioni con le aliquote 2026 pubblicate dal Dipartimento delle Finanze, comprese le regole speciali che valgono per tutti (per esempio Lazio, Umbria, Friuli Venezia Giulia, Trento, Bolzano, Valle d'Aosta). Addizionali comunali delle grandi città con aliquote ed esenzioni del Dipartimento delle Finanze; per gli altri comuni usiamo lo 0,8%, il massimo ordinario.</p>
         <p style={{ margin: '0 0 8px' }}>
-          <strong>Elementi NON calcolati</strong>: premi di produttività tassati al 1% (nuova aliquota 2026), welfare aziendale e fringe benefit (auto, buoni pasto, smart working), detrazioni per coniuge a carico, detrazioni 730 (spese mediche, mutuo, ristrutturazioni, fondo pensione), contratti CCNL dirigenti/quadri con trattamenti specifici, apprendistato (aliquota INPS ridotta 5,84%), aliquote dei comuni diversi da quelli elencati (applichiamo media nazionale 0,6%).
+          <strong>Elementi NON calcolati</strong>: premi di produttività tassati all'1% nel 2026 e 2027 fino a 5.000 €, welfare aziendale e fringe benefit (auto, buoni pasto, smart working), detrazioni per coniuge a carico, detrazioni 730 (spese mediche, mutuo, ristrutturazioni, fondo pensione), contratti CCNL dirigenti/quadri con trattamenti specifici, apprendistato (aliquota INPS ridotta 5,84%), detrazioni regionali per figli o disabilità, aliquote dei comuni diversi da quelli elencati.
         </p>
         <p style={{ margin: '0 0 8px' }}>
           <strong>Stima educativa, non busta paga reale.</strong> Il calcolo segue le regole generali del sostituto d'imposta, ma la tua busta paga reale può differire per conguagli, ratei, straordinari, mesi di assenza, bonus, premi, ticket restaurant e altre voci specifiche del tuo contratto. Per verifiche ufficiali consulta la busta paga reale fornita dal tuo datore di lavoro o un consulente del lavoro iscritto all'Albo.
