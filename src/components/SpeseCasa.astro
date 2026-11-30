@@ -1,0 +1,42 @@
+---
+// Blocco "le altre spese della casa" per le pagine che Google già conosce (stipendio, mutuo, affitto vs mutuo):
+// porta chi arriva per un calcolo alle pagine sulla casa. Tutti i numeri vengono da src/data.
+import { LUCE, GAS, ISTAT } from '../data/energia.js';
+import { eur } from '../lib/mutuo.js';
+import { FONTE_TARI, TARI } from '../data/tari-2025.js';
+
+interface Props { titolo?: string; intro?: string }
+const { titolo = 'Le altre spese della casa', intro = 'Rata o affitto sono solo una parte del conto. Le altre voci, con i dati ufficiali più recenti:' } = Astro.props;
+const gasAnno = GAS.prezzoSmc * GAS.consumoTipo;
+const piuCara = TARI[0], menoCara = TARI[TARI.length - 1];
+const voci = [
+  { href: '/bollette', t: 'Luce', v: `${eur(LUCE.spesaAnno2026)} € l'anno`, d: `famiglia tipo ARERA, ${eur(LUCE.consumoTipo)} kWh, spesa stimata per il 2026` },
+  { href: '/bollette', t: 'Gas', v: `${eur(gasAnno)} € l'anno`, d: `${eur(GAS.consumoTipo)} m³ al prezzo ARERA di ${GAS.periodo} (nostro calcolo)` },
+  { href: '/tari', t: 'TARI', v: `${eur(FONTE_TARI.media)} € l'anno`, d: `media dei capoluoghi, da ${eur(menoCara.t25)} € a ${menoCara.citta} a ${eur(piuCara.t25)} € a ${piuCara.citta}` },
+  { href: '/guida/imu', t: 'IMU', v: 'prima casa esclusa', d: 'salvo le case di lusso; sulle altre il saldo è entro il 16 dicembre' },
+  { href: '/famiglia', t: 'Spesa di una famiglia', v: `${eur(ISTAT.spesaMese)} € al mese`, d: `ISTAT ${ISTAT.anno}, il ${eur(ISTAT.quotaAbitazione)}% va alla casa` },
+];
+---
+<section class="sc">
+  <h2 class="sc-t">{titolo}</h2>
+  <p class="sc-p">{intro}</p>
+  <ul class="sc-l">
+    {voci.map((x) => (
+      <li><a href={x.href}><span class="sc-k">{x.t}</span><span class="sc-v">{x.v}</span><span class="sc-d">{x.d}</span></a></li>
+    ))}
+  </ul>
+  <p class="sc-p sc-f">Per sapere se la tua bolletta è cara c'è <a href="/controlla-bolletta">controlla la bolletta</a>. Per vedere tutte le tue spese in un posto, con gli avvisi prima delle scadenze, c'è <a href="/casa">La tua casa</a>, gratis. Il quadro completo è in <a href="/costi-casa">quanto costa mantenere una casa</a>.</p>
+</section>
+<style>
+  .sc { background: #fbfaf7; border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 24px; margin: 16px 0; }
+  .sc-t { color: #2c5a43; font-family: var(--f-display); font-size: 22px; margin: 0 0 8px; }
+  .sc-p { color: #47433a; font-size: 15px; line-height: 1.6; margin: 0 0 14px; }
+  .sc-f { margin: 14px 0 0; }
+  .sc-p a { color: #2c5a43; text-decoration: underline; text-underline-offset: 3px; }
+  .sc-l { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .sc-l a { display: flex; flex-direction: column; gap: 3px; height: 100%; box-sizing: border-box; padding: 14px; background: #f5f2ec; border: 1px solid #e6e0d4; border-radius: 14px; text-decoration: none; color: inherit; }
+  .sc-l a:hover { border-color: #2c5a43; background: #fff; }
+  .sc-k { font-size: 12px; font-weight: 700; color: #6f6a5e; text-transform: uppercase; letter-spacing: .06em; }
+  .sc-v { font-size: 17px; font-weight: 800; color: #17150f; }
+  .sc-d { font-size: 12.5px; color: #57534a; line-height: 1.4; }
+</style>
