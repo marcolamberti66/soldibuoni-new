@@ -110,7 +110,7 @@ export function calcolaAvvisi(stato) {
         testo: tlc
           ? 'A fine promozione il canone passa di solito al prezzo di listino. È il momento di verificare il nuovo importo e, se serve, cambiare operatore.'
           : 'Dopo questa data il fornitore può applicare un nuovo prezzo: deve comunicartelo per iscritto in anticipo. Controlla posta ed email e confronta prima di accettare il rinnovo.',
-        azione: { tipo: 'vai', href: '#/voce/' + s.categoria, label: 'Vedi dettagli' },
+        azione: { tipo: 'vai', href: '#/prezzi', label: 'Confronta il prezzo' },
       });
     }
   }

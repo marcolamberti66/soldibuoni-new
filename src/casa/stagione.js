@@ -66,6 +66,12 @@ const TUTTI = [
     categoria: 'imu', link: { href: '#/730', t: 'Apri il tuo 730' },
   },
   {
+    id: 'anno-casa', mesi: [12, 1], quando: () => true,
+    titolo: 'Com\'è andato l\'anno della casa',
+    testo: 'Il totale delle spese, voce per voce, il mese più pesante e il confronto con l\'anno prima, dalle bollette e dalle spese fisse che hai registrato.',
+    categoria: 'altro', link: { href: '#/anno', t: 'Vedi il riepilogo' },
+  },
+  {
     id: 'canone-tv', mesi: [12, 1], quando: () => true,
     titolo: 'Canone TV: la dichiarazione entro il 31 gennaio',
     testo: 'Il canone di 90 euro arriva nella bolletta della luce. Se in casa non c\'è un televisore, la dichiarazione di non detenzione presentata entro il 31 gennaio vale per tutto l\'anno.',

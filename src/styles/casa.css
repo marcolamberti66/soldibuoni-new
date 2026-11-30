@@ -9,7 +9,7 @@
 @keyframes caIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* tab bar */
-.ca-tabs {
+.ca-tabs { view-transition-name: ca-tabs;
   position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
   height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding: 8px 6px env(safe-area-inset-bottom);
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
@@ -704,3 +704,25 @@
   .ca-730 .ca-card { break-inside: avoid; border-color: #999; }
 }
 .ca-tip-l { display: inline-block; margin-top: 6px; font-size: 14px; }
+
+/* Pacchetti: scadenze di prezzo, trasloco, anno */
+.ca-pac-h { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.ca-pac-h h2 { font-size: 17px; font-weight: 600; color: var(--ink); }
+.ca-pac-fine { font-size: 15.5px; }
+.ca-pac-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 10px; }
+.ca-pac-dl div { background: var(--paper-2); border-radius: var(--r-md, 10px); padding: 12px; }
+.ca-pac-dl dt { font-size: 12.5px; color: var(--ink-3); }
+.ca-pac-dl dd { font-size: 20px; color: var(--ink); margin-top: 4px; }
+.ca-pac-ol { margin-left: 18px; font-size: 15px; }
+.ca-pac-ol li { margin: 6px 0; }
+.ca-pac .ca-card p + p { margin-top: 8px; }
+.ca-pac-ck label { cursor: pointer; }
+.ca-pac-ck p { margin-top: 4px; color: var(--ink-2); }
+.ca-pac-data { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.ca-pac-data input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); max-width: 220px; }
+.ca-anno-hero { padding: 8px 0 4px; }
+.ca-anno-n { font-size: clamp(48px, 12vw, 72px); line-height: 1; margin: 8px 0 10px; }
+.ca-anno-r + .ca-anno-r { margin-top: 14px; }
+.ca-anno-l { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink); }
+.ca-anno-b { height: 8px; background: var(--paper-2); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.ca-anno-b span { display: block; height: 100%; background: var(--brass); border-radius: 4px; }
