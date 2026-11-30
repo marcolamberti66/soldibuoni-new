@@ -25,7 +25,9 @@ function useRotta() {
     const f = () => {
       const lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!document.startViewTransition || lento) return cambia();
-      document.startViewTransition(() => flushSync(cambia));
+      // Una transizione interrotta da un'altra rifiuta le sue promesse: non è un errore.
+      const t = document.startViewTransition(() => flushSync(cambia));
+      t.ready.catch(() => {}); t.finished.catch(() => {});
     };
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
