@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { readFileSync, readdirSync } from 'node:fs';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
-const DATE = { '/': '2026-11-30', '/casa': '2026-11-26', '/controlla-bolletta': '2026-11-27', '/strumenti': '2026-11-26',
+const DATE = { '/': '2026-11-30', '/casa': '2026-11-26', '/controlla-bolletta': '2026-11-27', '/quanto-costa': '2026-11-30', '/strumenti': '2026-11-26',
   '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-11-27', '/famiglia': '2026-11-27',
   '/tari': '2026-11-27', '/calcolo-stipendio': '2026-11-30', '/mutuo': '2026-11-30', '/affitto-vs-mutuo': '2026-11-30', '/chi-siamo': '2026-11-27' };
 for (const f of readdirSync('./src/pages/guida')) {

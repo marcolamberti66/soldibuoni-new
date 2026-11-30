@@ -1,0 +1,57 @@
+/* Quanto costa davvero: calcolatore condiviso tra sito e app */
+.qc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (min-width: 900px) { .qc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; } .qc-casi { position: sticky; top: 92px; } }
+.qc-gr + .qc-gr { margin-top: 18px; }
+.qc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.qc-chip { min-height: 40px; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); font-size: 15px; cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
+.qc-chip:hover { border-color: var(--ink); color: var(--ink); }
+.qc-chip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.qc-pan { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(20px, 3.4vw, 36px); }
+.qc-ris { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 22px; }
+.qc-big { font-size: clamp(56px, 9vw, 104px); line-height: .95; margin-top: 10px; color: var(--ink); }
+.qc-big .num { font-family: var(--f-display); letter-spacing: -0.03em; }
+.qc-unit { color: var(--ink-3); margin-top: 4px; }
+.qc-tot { display: flex; gap: 32px; margin-top: 20px; }
+.qc-tot dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.qc-tot dd { font-size: 26px; color: var(--ink); font-weight: 500; }
+.qc-cosa { margin-top: 12px; font-size: 14px; color: var(--ink-3); min-height: 1.6em; }
+
+.qc-freq { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.qc-step { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; }
+.qc-step button { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink); border-radius: 999px; }
+.qc-step button:hover { background: var(--paper-2); }
+.qc-step output { min-width: 32px; text-align: center; font-weight: 600; color: var(--ink); }
+
+.qc-lab { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+.qc-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--paper-2); border-radius: 20px; margin-bottom: 18px; width: fit-content; max-width: 100%; }
+.qc-seg button { min-height: 36px; padding: 6px 14px; border: 0; border-radius: 16px; background: none; color: var(--ink-3); font-size: 14px; cursor: pointer; }
+.qc-seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(23, 21, 15, .12); }
+.qc-conf { list-style: none; margin: 0 0 24px; border-top: 1px solid var(--line); }
+.qc-conf li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-3); }
+.qc-conf li.on { color: var(--ink); font-weight: 500; }
+.qc-conf .qc-nota { grid-column: 1 / -1; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+
+.qc-campi { display: grid; gap: 18px; }
+.qc-campo-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qc-campo-r label { font-size: 15px; color: var(--ink); }
+.qc-n { width: 92px; height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); text-align: right; font-size: 15px; }
+.qc-campo input[type="range"] { width: 100%; margin-top: 8px; }
+.qc-aiuto { font-size: 13px; color: var(--ink-3); margin-top: 6px; line-height: 1.5; }
+.qc-aiuto a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+
+.qc-prezzi { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 16px; }
+.qc-prezzi summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
+.qc-pz { display: grid; gap: 12px; margin-top: 14px; }
+.qc-pz-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--ink); }
+.qc-pz-r small { color: var(--ink-3); font-size: 13px; }
+.qc-reset { justify-self: start; background: none; border: 0; padding: 0; font-size: 14px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; cursor: pointer; }
+/* Su telefono i casi stanno in una riga che scorre: il risultato resta subito sotto. */
+@media (max-width: 899px) {
+  .qc-casi { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; scroll-snap-type: x proximity; }
+  .qc-casi::-webkit-scrollbar { display: none; }
+  .qc-gr, .qc-chips { display: contents; }
+  .qc-gr > .eyebrow { display: none; }
+  .qc-chip { flex: none; white-space: nowrap; scroll-snap-align: start; }
+  .qc { gap: 20px; }
+}

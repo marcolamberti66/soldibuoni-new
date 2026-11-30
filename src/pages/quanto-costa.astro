@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuantoCosta, { costoUso } from '../components/QuantoCosta.jsx';
+import { CASI, PCS, ACQUA, PREZZI_BASE } from '../data/consumi.js';
+import { LUCE, GAS } from '../data/energia.js';
+
+// Le risposte delle FAQ si calcolano con gli stessi valori di esempio del calcolatore:
+// cambiano da sole quando si aggiornano i prezzi in src/data.
+const caso = (id) => CASI.find((c) => c.id === id);
+const base = (id, scalda = 'caldaia') => { const c = caso(id); const p = Object.fromEntries(c.campi.map((x) => [x.k, x.v])); return costoUso(c, p, PREZZI_BASE, scalda).totale; };
+const cent = (n) => (n < 1 ? `${Math.round(n * 100)} centesimi` : `${n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} euro`);
+const euroAnno = (n) => `${Math.round(n).toLocaleString('it-IT')} euro`;
+const docciaGas = base('doccia', 'caldaia'), docciaBoiler = base('doccia', 'boiler'), docciaPdc = base('doccia', 'pompa');
+const stufa = base('stufetta'), phon = base('phon'), forno = base('forno'), friggi = base('friggitrice'), standby = base('standby');
+
+const faq = [
+  ['Quanto costa una doccia?', `Con 8 minuti a 9 litri al minuto e acqua scaldata dalla caldaia a gas, circa ${cent(docciaGas)} tra gas e acqua. Con un boiler elettrico la stessa doccia costa circa ${cent(docciaBoiler)}, con una pompa di calore circa ${cent(docciaPdc)}. Sono valori di esempio con i prezzi di riferimento: nel calcolatore puoi mettere i tuoi minuti, il tuo flusso e i tuoi prezzi.`],
+  ['Quanto consuma una stufetta elettrica?', `Una stufetta da 2000 W consuma 2 kWh ogni ora in cui la resistenza resta accesa. Due ore costano circa ${cent(stufa)} al prezzo di riferimento della luce. Con il termostato si spegne e si riaccende, quindi il conto reale è più basso.`],
+  ['Quanto costa asciugarsi i capelli con il phon?', `Un phon da 2000 W usato 10 minuti consuma circa 0,33 kWh: circa ${cent(phon)}.`],
+  ['Costa di più il forno elettrico o la friggitrice ad aria?', `Con i nostri valori di esempio, 40 minuti di forno da 2200 W con 10 di preriscaldamento costano circa ${cent(forno)}, 20 minuti di friggitrice da 1500 W circa ${cent(friggi)}. La differenza dipende soprattutto da quanto resta accesa la resistenza, che varia da apparecchio ad apparecchio.`],
+  ['Quanto costa lo stand-by?', `Cinque apparecchi che assorbono 1 W ciascuno in stand-by, accesi tutto l'anno, consumano circa 44 kWh: circa ${euroAnno(standby * 365)} all'anno. Una presa con misuratore mostra quanto assorbono davvero i tuoi.`],
+  ['Da dove vengono i prezzi?', `Luce e gas sono i prezzi di riferimento ARERA per i clienti vulnerabili, tasse comprese: ${LUCE.prezzoKwh.toLocaleString('it-IT')} € al kWh e ${GAS.prezzoSmc.toLocaleString('it-IT')} € allo Smc. L'acqua è la spesa media nazionale ${ACQUA.anno} rilevata da Cittadinanzattiva divisa per i metri cubi. Il tuo prezzo è in bolletta e puoi inserirlo nel calcolatore.`],
+];
+const schema = [
+  { '@type': 'WebApplication', name: 'Quanto costa davvero', url: 'https://soldibuoni.it/quanto-costa', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', inLanguage: 'it-IT', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } },
+  { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Layout
+  title="Quanto costa una doccia, la stufetta, il phon, il forno: il calcolatore | SoldiBuoni"
+  description="Quanto costa davvero una doccia, un'ora di stufetta, il phon, il forno con o senza grill, la lavatrice e lo stand-by. Con i tuoi tempi e i tuoi prezzi di luce, gas e acqua."
+  schema={schema}
+>
+  <section class="wrap qcp">
+    <p class="eyebrow">Strumento gratuito</p>
+    <h1 class="display qcp-t">Quanto costa<br /><em>davvero.</em></h1>
+    <p class="qcp-s">Una doccia, un'ora di stufetta, il forno con il grill, il bucato. Scegli un gesto di tutti i giorni, metti i tuoi minuti e i dati del tuo apparecchio: vedi quanto costa ogni volta, al mese e all'anno.</p>
+    <div class="qcp-tool">
+      <QuantoCosta client:load />
+    </div>
+  </section>
+
+  <section class="wrap qcp-info">
+    <div class="prose">
+      <h2>Come facciamo il conto</h2>
+      <p>Per gli apparecchi elettrici il conto è potenza per tempo: 2000 W accesi per un'ora sono 2 kWh, che si moltiplicano per il prezzo della luce. Forno e friggitrice non tengono la resistenza sempre accesa, perché il termostato la spegne quando la temperatura è raggiunta: per questo il calcolatore chiede quanta parte del tempo resta accesa, con un valore di partenza che è una nostra ipotesi.</p>
+      <p>Per l'acqua calda il conto parte dalla fisica: scaldare un litro d'acqua di un grado richiede 1,163 Wh. Una doccia da 72 litri portati da 15 a 38 gradi richiede quindi circa 1,9 kWh di calore. Con la caldaia quel calore viene dal gas, che ARERA converte con un potere calorifico convenzionale di {PCS.gjSmc.toLocaleString('it-IT')} GJ per Smc, cioè circa 10,7 kWh. Con il boiler elettrico o la pompa di calore viene dalla luce. Rendimenti e resa della pompa di calore sono ipotesi che puoi cambiare.</p>
+      <p>Lavatrice, lavastoviglie, asciugatrice e frigorifero hanno il consumo scritto sull'etichetta energetica: è il dato più affidabile che hai, ed è quello che il calcolatore usa.</p>
+      <p class="note">Il prezzo che conta è il tuo. Prendi l'ultima bolletta e dividi il totale per i kWh o gli Smc consumati: è il costo pieno, con tasse e quote fisse. Il <a href="/controlla-bolletta">controllo bolletta</a> lo calcola da una foto. In <a href="/casa">La tua casa</a> il calcolatore usa già i prezzi delle tue bollette.</p>
+      <h2>Domande frequenti</h2>
+      {faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+      <h2>Fonti</h2>
+      <ul>
+        <li><a href={LUCE.url} target="_blank" rel="noopener">{LUCE.fonte}</a>: prezzo della luce di {LUCE.periodo}.</li>
+        <li><a href={GAS.url} target="_blank" rel="noopener">{GAS.fonte}</a>: prezzo del gas di {GAS.periodo}.</li>
+        <li><a href={PCS.url} target="_blank" rel="noopener">{PCS.fonte}</a>: {PCS.gjSmc.toLocaleString('it-IT')} GJ per Smc.</li>
+        <li><a href={ACQUA.url} target="_blank" rel="noopener">{ACQUA.fonte}</a>: {ACQUA.spesaAnno} € per {ACQUA.mc} m³ nel {ACQUA.anno}, famiglia di tre persone.</li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+<style>
+  .qcp { padding-top: clamp(48px, 8vw, 96px); }
+  .qcp-t { font-size: clamp(52px, 8vw, 104px); margin: 16px 0 8px; }
+  .qcp-t em { color: var(--brass); }
+  .qcp-s { font-size: 18px; max-width: 640px; margin-top: 20px; }
+  .qcp-tool { margin-top: clamp(36px, 5vw, 56px); }
+  .qcp-info { padding: clamp(56px, 8vw, 96px) clamp(20px, 4vw, 40px); }
+</style>
