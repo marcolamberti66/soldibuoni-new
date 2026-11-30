@@ -232,8 +232,11 @@ async function salva() {
 }
 
 const INVITO = 'sb_invito';
+const INVITO_DA = 'sb_invito_da'; // 'dividi' se l'invito arriva dai conti: dopo l'accesso si apre Dividi
 export function invitoInAttesa() { try { return localStorage.getItem(INVITO); } catch { return null; } }
 export function ricordaInvito(codice) { try { codice ? localStorage.setItem(INVITO, codice.toUpperCase()) : localStorage.removeItem(INVITO); } catch {} }
+export function origineInvito() { try { return localStorage.getItem(INVITO_DA); } catch { return null; } }
+export function ricordaOrigineInvito(da) { try { da ? localStorage.setItem(INVITO_DA, da) : localStorage.removeItem(INVITO_DA); } catch {} }
 
 async function applicaInvito() {
   const codice = invitoInAttesa();
@@ -246,7 +249,7 @@ async function applicaInvito() {
     return;
   }
   set({ invito: { ok: true } });
-  import('./dispositivo.js').then((m) => m.conta('invito_accettato')).catch(() => {});
+  import('./dispositivo.js').then((m) => m.conta('invito_accettato', origineInvito() || 'casa')).catch(() => {});
   // I dati locali confluiscono nella casa condivisa: la casa locale lascia il posto a quella del database.
   aggiorna(() => ({ _sync: vuotoSync(), casa: null }));
 }
@@ -356,7 +359,7 @@ export async function eliminaAccount() {
 const LETTERE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /** Crea un invito per la casa attuale e restituisce il link da mandare. */
-export async function creaInvito() {
+export async function creaInvito(origine = 'casa') {
   if (!info.utente) throw new Error('Accedi con la tua email per invitare qualcuno.');
   await salva();
   const casa = getStato().casa;
@@ -365,8 +368,8 @@ export async function creaInvito() {
   const codice = Array.from(byte, (b) => LETTERE[b % LETTERE.length]).join('');
   const { error } = await sb().from('inviti').insert({ codice, casa_id: casa.id });
   if (error) throw new Error('Non riesco a creare l\'invito: riprova tra poco.');
-  import('./dispositivo.js').then((m) => m.conta('invito_creato')).catch(() => {});
-  return { codice, link: `${window.location.origin}/casa?invito=${codice}` };
+  import('./dispositivo.js').then((m) => m.conta('invito_creato', origine)).catch(() => {});
+  return { codice, link: `${window.location.origin}/casa?invito=${codice}${origine === 'dividi' ? '&da=dividi' : ''}` };
 }
 
 export async function invitoValido(codice) {

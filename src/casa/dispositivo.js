@@ -143,7 +143,8 @@ export async function provaPush() {
 const EVENTI = new Set(['apertura', 'onboarding', 'bolletta_letta', 'bolletta_errore', 'voce_manuale', 'spesa_fissa',
   'account', 'push_attivate', 'app_installata', 'invito_install', 'condivisione',
   'controllo', 'controllo_errore', 'controllo_casa', 'sezione_condivisa', 'invito_creato', 'invito_accettato',
-  'dividi_attivato', 'spesa_divisa', 'rimborso', 'sollecito']);
+  'dividi_attivato', 'spesa_divisa', 'rimborso', 'sollecito',
+  'immagine_condivisa', 'dividi_link', 'dividi_link_aperto', 'widget_tari']);
 
 if (finestra) window.sbConta = (n, d) => conta(n, d);
 

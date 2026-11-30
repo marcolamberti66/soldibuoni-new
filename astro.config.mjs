@@ -29,7 +29,7 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (url) => !/\/(api|offline|statistiche)(\/|$)/.test(url),
+      filter: (url) => !/\/(api|offline|statistiche|widget)(\/|$)/.test(url),
       changefreq: 'weekly',
       // Una sitemap per tipo di pagina: in Search Console si vede quale gruppo viene indicizzato.
       chunks: {

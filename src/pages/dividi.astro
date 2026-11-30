@@ -5,6 +5,7 @@ import DividiSolo from '../components/DividiSolo.jsx';
 const faq = [
   ['Come si calcola chi deve a chi?', 'Per ogni persona sommiamo quanto ha pagato e sottraiamo la sua quota di ogni spesa. Chi ha un saldo positivo deve ricevere, chi ce l\'ha negativo deve dare. Poi calcoliamo il minimo numero di passaggi di denaro per mettere tutti in pari.'],
   ['Serve registrarsi?', 'No. Le spese restano solo nel tuo browser: nessun account, nessun dato inviato a noi. Se cancelli i dati del sito, le spese spariscono.'],
+  ['Come mando il conto agli altri?', 'Con "Manda il conto" prepari un messaggio con chi deve a chi e un link. Il link contiene tutte le spese e chi lo apre le vede, ma non passa dai nostri server: le spese sono scritte nella parte dell\'indirizzo dopo il simbolo #, che il browser non invia. Chi lo riceve può farne una copia e aggiungere altre spese.'],
   ['Posso dividere una spesa solo tra alcune persone?', 'Sì: per ogni spesa scegli tra chi va divisa. La quota è uguale per tutti quelli selezionati, al centesimo.'],
   ['E per chi vive insieme tutto l\'anno?', 'In La tua casa i conti si tengono insieme a bollette, affitto e scadenze, condivisi tra i telefoni di chi vive con te. Puoi dividere anche in proporzione al reddito o con importi diversi.'],
 ];
@@ -115,5 +116,11 @@ const schema = [
   :global(.dv-act) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
   :global(.dv-res .btn-ink) { background: var(--paper); color: var(--ink); }
   :global(.dv-res .btn-line) { border-color: color-mix(in srgb, var(--paper) 50%, transparent); color: var(--paper); }
+  :global(.dv-msg) { margin-top: 14px; font-size: 14.5px; white-space: pre-line; }
+  :global(.dv-nota) { margin-top: 14px; font-size: 13px; opacity: .75; }
+  :global(.dv-err) { padding: 12px 16px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 15px; }
+  :global(.dv-ric) { border-color: var(--ink); }
+  :global(.dv-ric-k) { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  :global(.dv-ric-t) { margin-bottom: 10px; }
   @media (max-width: 640px) { :global(.dv-row) { grid-template-columns: 1fr 1fr; } :global(.dv-f-w) { grid-column: 1 / -1; } }
 </style>

@@ -528,6 +528,12 @@
 .dv-chi { margin-bottom: 14px; border-color: var(--brass); }
 .dv-chi p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
 .dv-chi strong { color: var(--ink); }
+.dv-inv { margin-bottom: 14px; }
+.dv-inv-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.dv-inv-hd .dv-k { margin: 0; }
+.dv-inv-t { font-size: 16px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+.dv-inv-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.dv-inv-msg { margin-top: 10px; word-break: break-all; }
 .dv-pareggio { display: grid; gap: 0; padding-top: 6px; padding-bottom: 6px; }
 .dv-pass { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .dv-pass:last-of-type { border-bottom: 0; }
@@ -669,3 +675,12 @@
 .ca-rif-apri { display: block; margin: 14px 0 0; font-size: 14px; }
 .ca-spesa-k { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin: 0 0 14px; }
 .ca-spesa-salta { display: block; margin: 14px auto 0; font-size: 14px; }
+
+/* Immagine da condividere (controllo bolletta, sito e app) */
+.cr { display: grid; gap: 12px; padding-bottom: 6px; }
+.cr-img { display: block; width: 100%; max-width: 340px; height: auto; aspect-ratio: 4 / 5; margin: 0 auto; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-2); }
+.cr-wait { animation: cr-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes cr-pulse { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cr-wait { animation: none; } }
+.cr-piede { display: flex; justify-content: flex-end; }
+.cr-voce { margin-top: 14px; }
