@@ -8,12 +8,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
 const DATE = { '/': '2026-11-27', '/casa': '2026-11-26', '/controlla-bolletta': '2026-11-27', '/strumenti': '2026-11-26',
   '/guida': '2026-11-27', '/bollette': '2026-11-27', '/tasse-casa': '2026-11-27', '/costi-casa': '2026-11-27', '/famiglia': '2026-11-27',
-  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-11-26', '/mutuo': '2026-11-26', '/affitto-vs-mutuo': '2026-11-26', '/chi-siamo': '2026-11-27' };
+  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-11-30', '/mutuo': '2026-11-30', '/affitto-vs-mutuo': '2026-11-30', '/chi-siamo': '2026-11-27' };
 for (const f of readdirSync('./src/pages/guida')) {
   const m = readFileSync(`./src/pages/guida/${f}`, 'utf8').match(/aggiornato="(\d{4}-\d{2}-\d{2})"/);
   if (m) DATE['/guida/' + f.replace('.astro', '')] = m[1];
 }
-const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27' : /^\/(mutuo|affitto-vs-mutuo)\//.test(p) ? '2026-11-26' : p.startsWith('/calcolo-stipendio/') ? '2026-11-26' : undefined);
+const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27' : /^\/(mutuo|affitto-vs-mutuo|calcolo-stipendio)\//.test(p) ? '2026-11-30' : undefined);
 
 // Su Netlify usa l'adapter Netlify; in locale/StackBlitz l'adapter Node.
 const isNetlify = process.env.NETLIFY;

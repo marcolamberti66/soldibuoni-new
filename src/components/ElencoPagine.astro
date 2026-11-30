@@ -1,0 +1,21 @@
+---
+// Elenco di link alle pagine per importo o per città, in fondo agli strumenti: le rende raggiungibili
+// dalla pagina principale della sezione (prima erano collegate solo tra loro).
+interface Props { titolo: string; testo?: string; links: { href: string; label: string }[] }
+const { titolo, testo, links } = Astro.props;
+---
+<section class="ep">
+  <h2 class="ep-t">{titolo}</h2>
+  {testo && <p class="ep-p">{testo}</p>}
+  <ul class="ep-l">
+    {links.map((l) => (<li><a href={l.href}>{l.label}</a></li>))}
+  </ul>
+</section>
+<style>
+  .ep { margin-top: 40px; padding-top: 28px; border-top: 1px solid #d6cfc1; }
+  .ep-t { font-family: var(--f-display); font-size: 22px; color: #17150f; margin: 0 0 8px; }
+  .ep-p { color: #57534a; font-size: 14.5px; line-height: 1.6; margin: 0 0 16px; }
+  .ep-l { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ep-l a { display: inline-block; padding: 8px 14px; background: #fbfaf7; border: 1px solid #e6e0d4; border-radius: 999px; font-size: 13px; font-weight: 600; color: #47433a; text-decoration: none; }
+  .ep-l a:hover { background: #2c5a43; border-color: #2c5a43; color: #fbfaf7; }
+</style>

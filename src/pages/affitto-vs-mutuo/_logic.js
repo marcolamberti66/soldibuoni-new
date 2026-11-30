@@ -1,4 +1,5 @@
 import { TASSI } from '../../data/tassi.js';
+import { IMPORTI_MUTUO, RAL_PAGINE, ralPerRata, piuVicino } from '../../lib/mutuo.js';
 // =====================================================================
 // Logica condivisa per /affitto-vs-mutuo/[slug]
 // Calcolo break-even basato su confronto PATRIMONIO NETTO dei due scenari
@@ -144,28 +145,11 @@ export function elaboraDati(type, val) {
   d.patrimonioAffitta30 = calc.patrimonioAffitta30;
 
   if (type === 'importo') {
-    const nettoMensileNecessario = d.rata / 0.30;
-    const tabella = [[1100, 16500], [1330, 20000], [1526, 25000], [1723, 30000], [1919, 35000], [2115, 40000], [2310, 45000], [2506, 50000], [2700, 55000], [2891, 60000], [3270, 70000], [3647, 80000], [4025, 90000], [4403, 100000]];
-    let ralStimata = 0;
-    if (nettoMensileNecessario <= tabella[0][0]) ralStimata = tabella[0][1];
-    else if (nettoMensileNecessario >= tabella[tabella.length - 1][0]) ralStimata = Math.round(nettoMensileNecessario * 22.7);
-    else {
-      for (let i = 0; i < tabella.length - 1; i++) {
-        if (nettoMensileNecessario >= tabella[i][0] && nettoMensileNecessario <= tabella[i + 1][0]) {
-          const ratio = (nettoMensileNecessario - tabella[i][0]) / (tabella[i + 1][0] - tabella[i][0]);
-          ralStimata = Math.round(tabella[i][1] + ratio * (tabella[i + 1][1] - tabella[i][1]));
-        }
-      }
-    }
-
-    const RAL_DISP = [15000, 18000, 20000, 22000, 24000, 25000, 26000, 27000, 28000, 30000, 32000, 33000, 35000, 38000, 40000, 42000, 45000, 48000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 100000, 120000, 150000];
-    d.ralLink = RAL_DISP[0]; let diffRal = Math.abs(ralStimata - d.ralLink);
-    for (const r of RAL_DISP) { const diff = Math.abs(ralStimata - r); if (diff < diffRal) { diffRal = diff; d.ralLink = r; } }
+    // RAL con cui la rata vale il 30% del netto (motore stipendio 2026, nostra convenzione).
+    const ralStimata = ralPerRata(d.rata);
+    d.ralLink = piuVicino(RAL_PAGINE, ralStimata);
     d.ralStimata = ralStimata;
-
-    const IMP_MUTUO = [50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 190000, 200000, 220000, 240000, 250000, 270000, 280000, 300000, 320000, 350000, 380000, 400000, 420000, 450000, 480000, 500000];
-    d.mutuoLink = IMP_MUTUO[0]; let diffMutuo = Math.abs(d.importoMutuo - d.mutuoLink);
-    for (const m of IMP_MUTUO) { const diff = Math.abs(d.importoMutuo - m); if (diff < diffMutuo) { diffMutuo = diff; d.mutuoLink = m; } }
+    d.mutuoLink = piuVicino(IMPORTI_MUTUO, d.importoMutuo);
 
     if (d.breakEven === null) {
       d.verdetto = `Spendere ${val} €/mese di affitto equivale a non poter raggiungere il pareggio con un acquisto in 30 anni.`; d.verdettoColor = "#dc2626"; d.verdettoIcon = "⚖️";

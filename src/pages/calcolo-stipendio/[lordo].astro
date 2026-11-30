@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { TASSI } from '../../data/tassi.js';
 import { ISTAT } from '../../data/energia.js';
+import { stipendioSenzaLuogo, calcolaStipendio as calcolaConLuogo } from '../../lib/stipendio.js';
+import { IMPORTI_MUTUO, piuVicino } from '../../lib/mutuo.js';
 
 // Forza il pre-render statico al build (compatibile sia con modalità
 // static che hybrid/server). Necessario su Netlify in modalità SSR.
@@ -29,104 +31,20 @@ export async function getStaticPaths() {
   }));
 }
 
-// =====================================================================
-// LOGICA DI CALCOLO — basata su normativa fiscale italiana 2026
-// Riferimenti: L. 199/2025 (Legge di Bilancio 2026), art. 13 TUIR,
-// L. 335/1995 (massimale contributivo INPS).
-// =====================================================================
+// Calcolo: src/lib/stipendio.js (stesse regole del calcolatore). Senza regione e comune il valore
+// centrale usa la mediana delle addizionali regionali 2026 e lo 0,8% di addizionale comunale.
 function calcolaStipendio(ral) {
-  // ----- Contributi INPS dipendente -----
-  // 9,19% standard + 1% sopra €56.224 + nessun versamento sopra €122.295
-  const SOGLIA_1PCT = 56224;
-  const MASSIMALE_INPS = 122295;
-  let inps;
-  if (ral <= SOGLIA_1PCT) {
-    inps = ral * 0.0919;
-  } else if (ral <= MASSIMALE_INPS) {
-    inps = SOGLIA_1PCT * 0.0919 + (ral - SOGLIA_1PCT) * 0.1019;
-  } else {
-    inps = SOGLIA_1PCT * 0.0919 + (MASSIMALE_INPS - SOGLIA_1PCT) * 0.1019;
-  }
-
-  // ----- Imponibile fiscale -----
-  const imponibile = ral - inps;
-
-  // ----- IRPEF lorda — scaglioni 2026 (23% / 33% / 43%) -----
-  let irpefLorda = 0;
-  if (imponibile <= 8500) {
-    irpefLorda = 0; // No tax area
-  } else if (imponibile <= 28000) {
-    irpefLorda = imponibile * 0.23;
-  } else if (imponibile <= 50000) {
-    irpefLorda = 28000 * 0.23 + (imponibile - 28000) * 0.33;
-  } else {
-    irpefLorda = 28000 * 0.23 + 22000 * 0.33 + (imponibile - 50000) * 0.43;
-  }
-
-  // ----- Detrazione lavoro dipendente — art. 13 TUIR -----
-  let detrLavoro = 0;
-  if (imponibile <= 15000) {
-    detrLavoro = 1955;
-  } else if (imponibile <= 28000) {
-    detrLavoro = 1910 + 1190 * (28000 - imponibile) / 13000;
-  } else if (imponibile <= 50000) {
-    detrLavoro = 1910 * (50000 - imponibile) / 22000;
-  } else {
-    detrLavoro = 0;
-  }
-  if (imponibile > 25000 && imponibile <= 35000) detrLavoro += 65;
-
-  // ----- Taglio del cuneo fiscale (L. 207/2024, strutturale dal 2025) -----
-  // Fino a 20.000 €: somma esente in % del reddito; 20.000–40.000 €: ulteriore detrazione.
-  const sommaCuneo = imponibile <= 8500 ? imponibile * 0.071 : imponibile <= 15000 ? imponibile * 0.053 : imponibile <= 20000 ? imponibile * 0.048 : 0;
-  const detrCuneo = imponibile <= 20000 || imponibile > 40000 ? 0 : imponibile <= 32000 ? 1000 : 1000 * (40000 - imponibile) / 8000;
-
-  // ----- IRPEF netta -----
-  const irpefNetta = Math.max(0, irpefLorda - detrLavoro - detrCuneo);
-
-  // ----- Trattamento integrativo (ex bonus 100 €) -----
-  // Fino a 15.000 €: se l'IRPEF lorda supera la detrazione da lavoro (meno 75 €).
-  // 15.000–28.000 €: solo se le detrazioni superano l'IRPEF lorda (per un dipendente senza altre detrazioni, quasi mai).
-  let integrativo = 0;
-  if (imponibile <= 15000 && irpefLorda > detrLavoro - 75) {
-    integrativo = 1200;
-  } else if (imponibile > 15000 && imponibile <= 28000) {
-    integrativo = Math.min(1200, Math.max(0, detrLavoro - irpefLorda));
-  }
-  const bonus = integrativo + sommaCuneo;
-
-  // ----- Addizionali regionali + comunali -----
-  // Range nazionale: min regionale 1,23% (Veneto, Valle d'Aosta, Trentino) + comunale 0% (comuni senza addizionale) = 1,23%
-  //                  max regionale 3,33% (Lazio, scaglione più alto) + comunale 0,9% = 4,23%, applicato a tutto
-  //                  l'imponibile: è un tetto prudenziale, non una stima (le regionali sono a scaglioni).
-  const addMin = imponibile * 0.0123;
-  const addMax = imponibile * 0.0423;
-  const addMedia = imponibile * 0.023; // media nazionale circa 2,3%
-
-  // ----- Netto annuale (range basato su addizionali) -----
-  const nettoMassimo = ral - inps - irpefNetta - addMin + bonus;
-  const nettoMinimo = ral - inps - irpefNetta - addMax + bonus;
-  const nettoMedio = ral - inps - irpefNetta - addMedia + bonus;
-
+  const c = stipendioSenzaLuogo(ral);
+  const r = Math.round;
   return {
     ral,
-    inps: Math.round(inps),
-    imponibile: Math.round(imponibile),
-    irpefLorda: Math.round(irpefLorda),
-    detrLavoro: Math.round(detrLavoro + Math.min(detrCuneo, Math.max(0, irpefLorda - detrLavoro))),
-    irpefNetta: Math.round(irpefNetta),
-    bonus: Math.round(bonus),
-    addMin: Math.round(addMin),
-    addMax: Math.round(addMax),
-    addMedia: Math.round(addMedia),
-    nettoMin: Math.round(nettoMinimo),
-    nettoMax: Math.round(nettoMassimo),
-    nettoMedio: Math.round(nettoMedio),
-    nettoMensile12: Math.round(nettoMedio / 12),
-    nettoMensile13: Math.round(nettoMedio / 13),
-    nettoMensile14: Math.round(nettoMedio / 14),
-    aliquotaEffettiva: ((ral - nettoMedio) / ral * 100).toFixed(1),
-    aliquotaMarginale: imponibile <= 28000 ? 23 : (imponibile <= 50000 ? 33 : 43)
+    inps: r(c.inps), imponibile: r(c.imponibile), irpefLorda: r(c.irpefLorda),
+    detrLavoro: r(c.detrLav + c.detrCuneo), irpefNetta: r(c.irpef), bonus: r(c.integrativo + c.cuneo),
+    addMin: r(c.addMin), addMax: r(c.addMax), addMedia: r(c.addCentro),
+    nettoMin: r(c.nettoMin), nettoMax: r(c.nettoMax), nettoMedio: r(c.netto),
+    nettoMensile12: r(c.netto / 12), nettoMensile13: r(c.netto / 13), nettoMensile14: r(c.netto / 14),
+    aliquotaEffettiva: ((ral - c.netto) / ral * 100).toFixed(1),
+    aliquotaMarginale: c.imponibile <= 28000 ? 23 : (c.imponibile <= 50000 ? 33 : 43),
   };
 }
 
@@ -134,7 +52,7 @@ function calcolaStipendio(ral) {
 // FORMATTER
 // =====================================================================
 function fmt(n) {
-  return new Intl.NumberFormat('it-IT').format(n);
+  return new Intl.NumberFormat('it-IT', { useGrouping: 'always' }).format(n);
 }
 
 // =====================================================================
@@ -142,6 +60,8 @@ function fmt(n) {
 // =====================================================================
 const { ral, prev, next, tutti } = Astro.props;
 const calc = calcolaStipendio(ral);
+// Tre città per mostrare quanto pesano regione e comune (stesso motore del calcolatore).
+const citta = [['Milano', 'Lombardia'], ['Roma', 'Lazio'], ['Napoli', 'Campania']].map(([c, r]) => ({ c, r, n: Math.round(calcolaConLuogo({ ral, regione: r, comune: c }).netto / 13) }));
 
 // Calcolo stipendi vicini per la sezione "confronto"
 const calcPrev = prev ? calcolaStipendio(prev) : null;
@@ -154,13 +74,33 @@ const nettoMese12 = calc.nettoMedio / 12;
 const quotaCasa = Math.round(nettoMese12 * 0.30 / 10) * 10;
 const iMese = TASSI.fisso / 100 / 12, nRate = 25 * 12;
 const capitale = quotaCasa * (1 - Math.pow(1 + iMese, -nRate)) / iMese;
-const IMPORTI_MUTUO = [50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 190000, 200000, 220000, 240000, 250000, 270000, 280000, 300000, 320000, 350000, 380000, 400000, 420000, 450000, 480000, 500000];
-const mutuoVicino = IMPORTI_MUTUO.reduce((a, b) => (Math.abs(b - capitale) < Math.abs(a - capitale) ? b : a));
+const mutuoVicino = piuVicino(IMPORTI_MUTUO, capitale);
 const fmtK = (n) => Math.round(n / 1000).toLocaleString('it-IT') + '.000';
 // Il numero nel titolo: chi cerca "26000 lordi quanti sono netti" vede la risposta già nel risultato.
 const titleSeo = `${ralFmt} euro lordi quanti sono netti? ${fmt(calc.nettoMensile13)} € al mese (2026)`;
 const descrSeo = `${ralFmt} € lordi l'anno sono ${fmt(calc.nettoMedio)} € netti: ${fmt(calc.nettoMensile13)} € al mese con 13 mensilità, ${fmt(calc.nettoMensile14)} € con 14. Calcolo 2026 con taglio del cuneo.`;
 const color = '#2c5a43';
+
+// Cosa cambia a questo livello di reddito: le regole che si applicano e quanto netto rendono 1.000 € lordi in più.
+const det = stipendioSenzaLuogo(ral);
+const imp = det.imponibile;
+const regole = [];
+if (imp <= 15000) {
+  regole.push(det.integrativo > 0 ? `spetta il trattamento integrativo di 1.200 € l'anno (D.L. 3/2020)` : `il trattamento integrativo non spetta, perché l'IRPEF lorda è già coperta dalla detrazione per lavoro`);
+  regole.push(`il taglio del cuneo arriva come somma esente del ${imp <= 8500 ? '7,1' : '5,3'}% del reddito, ${fmt(Math.round(det.cuneo))} € l'anno`);
+} else if (imp <= 20000) {
+  regole.push(`il taglio del cuneo arriva come somma esente del 4,8% del reddito, ${fmt(Math.round(det.cuneo))} € l'anno senza IRPEF`);
+} else if (imp <= 32000) {
+  regole.push(`il taglio del cuneo è un'ulteriore detrazione IRPEF di 1.000 € l'anno`);
+} else if (imp <= 40000) {
+  regole.push(`l'ulteriore detrazione del taglio del cuneo scende con il reddito e qui vale ${fmt(Math.round(det.detrCuneo))} € l'anno`);
+} else {
+  regole.push(`il taglio del cuneo non spetta più, perché si ferma a 40.000 € di reddito`);
+}
+if (imp > 50000) regole.push(`la detrazione per lavoro dipendente è azzerata`);
+if (ral > 56224) regole.push(`sulla parte di stipendio oltre 56.224 € i contributi INPS salgono di un punto`);
+const nettoPiu = stipendioSenzaLuogo(ral + 1000).netto - det.netto;
+const fraseFascia = `Con ${ralFmt} € lordi l'imponibile IRPEF è di ${fmt(Math.round(imp))} € e l'aliquota marginale è del ${calc.aliquotaMarginale}%. A questo reddito ${regole.join('; ')}. Con 1.000 € lordi in più all'anno il netto salirebbe di ${fmt(Math.round(nettoPiu))} € (nostro calcolo).`;
 
 // Schema.org FAQ data
 const faqs = [
@@ -170,7 +110,7 @@ const faqs = [
   },
   {
     q: `Quanto pago di tasse con ${ralFmt} euro lordi?`,
-    a: `Su una RAL di ${ralFmt} € paghi circa ${fmt(calc.inps)} € di contributi INPS, ${fmt(calc.irpefNetta)} € di IRPEF al netto delle detrazioni e tra ${fmt(calc.addMin)} e ${fmt(calc.addMax)} € di addizionali regionale e comunale (variabili in base a Regione e Comune di residenza). L'aliquota fiscale effettiva totale è circa il ${calc.aliquotaEffettiva}%.`
+    a: `Su una RAL di ${ralFmt} € paghi circa ${fmt(calc.inps)} € di contributi INPS, ${fmt(calc.irpefNetta)} € di IRPEF al netto delle detrazioni e tra ${fmt(calc.addMin)} e ${fmt(calc.addMax)} € di addizionali regionale e comunale (variano con regione e comune di residenza). L'aliquota fiscale effettiva totale è circa il ${calc.aliquotaEffettiva.replace('.', ',')}%.`
   },
   {
     q: `Qual è la mia aliquota IRPEF marginale con ${ralFmt} euro lordi?`,
@@ -178,7 +118,7 @@ const faqs = [
   },
   {
     q: `Cambia il netto se vivo in Lombardia, Lazio o Veneto?`,
-    a: `Sì, le addizionali regionali variano dall'1,23% (Veneto, Valle d'Aosta, Trentino) al 3,33% (Lazio). Anche le addizionali comunali variano: Milano è allo 0,8%, Roma allo 0,9%, Firenze allo 0,2%. Su una RAL di ${ralFmt} € la differenza tra Regione meno tassata e Regione più tassata è di circa ${fmt(calc.addMax - calc.addMin)} € all'anno.`
+    a: `Sì, per le addizionali regionale e comunale. Con ${ralFmt} € lordi e 13 mensilità il netto mensile è di circa ${citta.map((x) => `${fmt(x.n)} € a ${x.c}`).join(', ')}. Tra il caso più leggero e il più pesante tra regioni e grandi città la differenza arriva a ${fmt(calc.addMax - calc.addMin)} € l'anno. Il calcolatore fa il conto per la tua regione e il tuo comune.`
   }
 ];
 
@@ -234,11 +174,11 @@ const faqJsonLd = {
       <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
           <div style="font-size: 11px; opacity: 0.85;">Netto annuale</div>
-          <div style="font-size: 18px; font-weight: 700;">€ {fmt(calc.nettoMin)} – {fmt(calc.nettoMax)}</div>
+          <div style="font-size: 18px; font-weight: 700;">€ {fmt(calc.nettoMedio)}</div>
         </div>
         <div>
           <div style="font-size: 11px; opacity: 0.85;">Aliquota effettiva</div>
-          <div style="font-size: 18px; font-weight: 700;">~{calc.aliquotaEffettiva}%</div>
+          <div style="font-size: 18px; font-weight: 700;">{calc.aliquotaEffettiva.replace('.', ',')}%</div>
         </div>
         <div>
           <div style="font-size: 11px; opacity: 0.85;">Aliquota marginale</div>
@@ -249,7 +189,9 @@ const faqJsonLd = {
 
     <!-- Intro testuale (unico per ogni pagina, ricco di keyword) -->
     <p style="color: #47433a; font-size: 16px; line-height: 1.7; margin-bottom: 28px;">
-      Se hai un contratto di lavoro dipendente con una <strong>Retribuzione Annua Lorda di {ralFmt} euro</strong>, in busta paga ti restano circa <strong>{fmt(calc.nettoMensile13)} € al mese</strong> con 13 mensilità (l'ipotesi più comune per il CCNL del commercio, metalmeccanico industria, terziario), oppure <strong>{fmt(calc.nettoMensile14)} €</strong> se il tuo contratto prevede anche la quattordicesima. La cifra esatta dipende da Regione e Comune di residenza, dalle detrazioni per familiari a carico e da eventuali bonus o fringe benefit. Sotto trovi il dettaglio completo di come si arriva a questo numero, con tutte le voci di tasse e contributi calcolate sulla normativa fiscale italiana 2026.
+      Se hai un contratto di lavoro dipendente con una <strong>retribuzione annua lorda di {ralFmt} euro</strong>, in busta paga ti restano circa <strong>{fmt(calc.nettoMensile13)} € al mese</strong> con 13 mensilità oppure <strong>{fmt(calc.nettoMensile14)} €</strong> se il contratto prevede anche la quattordicesima, come quello del commercio. La cifra esatta dipende da regione e comune di residenza, dai familiari a carico e da premi o fringe benefit.
+    </p>
+    <p style="color: #47433a; font-size: 16px; line-height: 1.7; margin-bottom: 28px;">{fraseFascia}
     </p>
 
     <!-- BREAKDOWN -->
@@ -267,15 +209,15 @@ const faqJsonLd = {
 
         <div class="brk-row brk-row-negative">
           <div>
-            <div class="brk-label">– Contributi INPS dipendente</div>
+            <div class="brk-label">Contributi INPS a carico del dipendente</div>
             <div class="brk-sub">9,19% del lordo {ral > 56224 ? '+ 1% sulla quota oltre €56.224' : ''}</div>
           </div>
-          <div class="brk-value">– € {fmt(calc.inps)}</div>
+          <div class="brk-value">−&nbsp;€ {fmt(calc.inps)}</div>
         </div>
 
         <div class="brk-row brk-row-info">
           <div>
-            <div class="brk-label">= Imponibile fiscale</div>
+            <div class="brk-label">Imponibile fiscale</div>
             <div class="brk-sub">Base per il calcolo IRPEF</div>
           </div>
           <div class="brk-value">€ {fmt(calc.imponibile)}</div>
@@ -283,15 +225,15 @@ const faqJsonLd = {
 
         <div class="brk-row brk-row-negative">
           <div>
-            <div class="brk-label">– IRPEF lorda</div>
-            <div class="brk-sub">Scaglioni 2026: 23% fino a 28k, 33% tra 28k–50k, 43% oltre</div>
+            <div class="brk-label">IRPEF lorda</div>
+            <div class="brk-sub">Scaglioni 2026: 23% fino a 28.000 €, 33% da 28.000 a 50.000 €, 43% oltre</div>
           </div>
-          <div class="brk-value">– € {fmt(calc.irpefLorda)}</div>
+          <div class="brk-value">−&nbsp;€ {fmt(calc.irpefLorda)}</div>
         </div>
 
         <div class="brk-row brk-row-positive">
           <div>
-            <div class="brk-label">+ Detrazioni lavoro dipendente</div>
+            <div class="brk-label">Detrazioni per lavoro dipendente</div>
             <div class="brk-sub">Art. 13 TUIR, più l'ulteriore detrazione del taglio del cuneo tra 20.000 e 40.000 €</div>
           </div>
           <div class="brk-value">+ € {fmt(calc.detrLavoro)}</div>
@@ -300,7 +242,7 @@ const faqJsonLd = {
         {calc.bonus > 0 && (
           <div class="brk-row brk-row-positive">
             <div>
-              <div class="brk-label">+ Somme esenti in busta</div>
+              <div class="brk-label">Somme esenti in busta</div>
               <div class="brk-sub">Taglio del cuneo fino a 20.000 € e trattamento integrativo fino a 15.000 €, esenti da IRPEF</div>
             </div>
             <div class="brk-value">+ € {fmt(calc.bonus)}</div>
@@ -309,18 +251,18 @@ const faqJsonLd = {
 
         <div class="brk-row brk-row-negative">
           <div>
-            <div class="brk-label">– Addizionali regionale + comunale</div>
-            <div class="brk-sub">Da 1,23% (Veneto, comune senza addizionale) a 4,23% (tetto: aliquote massime Lazio + comune 0,9%)</div>
+            <div class="brk-label">Addizionali regionale e comunale</div>
+            <div class="brk-sub">Valore centrale: mediana delle 21 addizionali regionali 2026 più 0,8% comunale. Secondo dove vivi va da {fmt(calc.addMin)} a {fmt(calc.addMax)} €</div>
           </div>
-          <div class="brk-value">– € {fmt(calc.addMin)} / {fmt(calc.addMax)}</div>
+          <div class="brk-value">−&nbsp;€ {fmt(calc.addMedia)}</div>
         </div>
 
         <div class="brk-row brk-row-total">
           <div>
-            <div class="brk-label" style="font-size: 16px;">= Netto annuale</div>
-            <div class="brk-sub">Range in base alla Regione di residenza</div>
+            <div class="brk-label" style="font-size: 16px;">Netto annuale</div>
+            <div class="brk-sub">Da {fmt(calc.nettoMin)} a {fmt(calc.nettoMax)} € secondo regione e comune</div>
           </div>
-          <div class="brk-value" style={`font-size: 22px; color: ${color};`}>€ {fmt(calc.nettoMin)} – {fmt(calc.nettoMax)}</div>
+          <div class="brk-value" style={`font-size: 22px; color: ${color};`}>€ {fmt(calc.nettoMedio)}</div>
         </div>
       </div>
     </div>
@@ -329,17 +271,17 @@ const faqJsonLd = {
     <div style={`background: #f5f2ec; border: 2px dashed ${color}40; border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 32px;`}>
       <div style="font-size: 14px; color: #47433a; margin-bottom: 12px;">Vuoi il calcolo esatto sulla <strong>tua Regione e Comune</strong>, con detrazioni per familiari e premi?</div>
       <a href="/calcolo-stipendio" style={`display: inline-block; background: ${color}; color: #fbfaf7; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none;`}>
-        Apri il calcolatore personalizzato →
+        Apri il calcolatore personalizzato
       </a>
     </div>
 
     <!-- PONTE VERSO LA CASA: quanto puoi spendere per abitare -->
     <div class="info-card" style="margin-bottom: 16px;">
       <h2 style={`color: ${color}; font-family: var(--f-display); font-size: 22px; margin: 0 0 8px 0;`}>Quanto puoi spendere per la casa con {fmt(calc.nettoMensile13)} € al mese</h2>
-      <p style="color: #47433a; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">Una regola prudente, simile a quella che usano le banche per concedere un mutuo, è non superare il <strong>30% del netto</strong> tra affitto o rata. Con {ralFmt} € lordi vuol dire circa <strong>{fmt(quotaCasa)} € al mese</strong>, calcolati sul netto annuo diviso per dodici.</p>
+      <p style="color: #47433a; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">Una regola prudente è non destinare ad affitto o rata più del <strong>30% del netto</strong>. Con {ralFmt} € lordi vuol dire circa <strong>{fmt(quotaCasa)} € al mese</strong>, calcolati sul netto annuo diviso per dodici.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
         <div class="cmp-card"><div class="cmp-tag">Affitto o rata sostenibile</div><div class="cmp-ral">{fmt(quotaCasa)} € al mese</div><div class="cmp-net">30% del netto mensile</div></div>
-        <a href={`/mutuo/${mutuoVicino}-euro-25-anni`} class="cmp-card"><div class="cmp-tag">Mutuo indicativo a 25 anni</div><div class="cmp-ral">circa {fmtK(capitale)} €</div><div class="cmp-net">tasso fisso medio {TASSI.fisso.toLocaleString('it-IT')}% · vedi la rata →</div></a>
+        <a href={`/mutuo/${mutuoVicino}-euro-25-anni`} class="cmp-card"><div class="cmp-tag">Mutuo indicativo a 25 anni</div><div class="cmp-ral">circa {fmtK(capitale)} €</div><div class="cmp-net">tasso fisso medio {TASSI.fisso.toLocaleString('it-IT')}%, vedi la rata</div></a>
         <div class="cmp-card"><div class="cmp-tag">Le medie italiane</div><div class="cmp-ral">{ISTAT.affittoMedio} € · {ISTAT.rataMutuoMedia} €</div><div class="cmp-net">affitto medio · rata media (ISTAT {ISTAT.anno})</div></div>
       </div>
       <p style="color: #6f6a5e; font-size: 13.5px; line-height: 1.55; margin: 0;">Alla rata vanno aggiunte le spese della casa: per una famiglia tipo luce, gas e TARI valgono da sole circa 250 € al mese ai prezzi di fine 2026, prima del condominio (<a href="/costi-casa" style={`color: ${color}; text-decoration: underline;`}>quanto costa mantenere una casa</a>). Per vedere il tuo conto reale, voce per voce, c'è <a href="/casa" style={`color: ${color}; text-decoration: underline;`}>La tua casa</a>, gratis.</p>
@@ -356,15 +298,15 @@ const faqJsonLd = {
             <a href={`/calcolo-stipendio/${prev}-euro-lordi`} class="cmp-card">
               <div class="cmp-tag">Stipendio precedente</div>
               <div class="cmp-ral">€ {fmt(calcPrev.ral)} lordi</div>
-              <div class="cmp-net">≈ € {fmt(calcPrev.nettoMensile13)}/mese (13ª)</div>
-              <div class="cmp-diff" style="color: #9b4220;">– € {fmt(calc.nettoMedio - calcPrev.nettoMedio)}/anno netti</div>
+              <div class="cmp-net">circa € {fmt(calcPrev.nettoMensile13)}/mese (13ª)</div>
+              <div class="cmp-diff" style="color: #9b4220;">−&nbsp;€ {fmt(calc.nettoMedio - calcPrev.nettoMedio)}/anno netti</div>
             </a>
           )}
 
           <div class="cmp-card cmp-card-current" style={`border-color: ${color}; background: ${color}08;`}>
             <div class="cmp-tag" style={`color: ${color};`}>Stai guardando questo</div>
             <div class="cmp-ral">€ {ralFmt} lordi</div>
-            <div class="cmp-net">≈ € {fmt(calc.nettoMensile13)}/mese (13ª)</div>
+            <div class="cmp-net">circa € {fmt(calc.nettoMensile13)}/mese (13ª)</div>
             <div class="cmp-diff">€ {fmt(calc.nettoMedio)}/anno netti</div>
           </div>
 
@@ -372,7 +314,7 @@ const faqJsonLd = {
             <a href={`/calcolo-stipendio/${next}-euro-lordi`} class="cmp-card">
               <div class="cmp-tag">Stipendio successivo</div>
               <div class="cmp-ral">€ {fmt(calcNext.ral)} lordi</div>
-              <div class="cmp-net">≈ € {fmt(calcNext.nettoMensile13)}/mese (13ª)</div>
+              <div class="cmp-net">circa € {fmt(calcNext.nettoMensile13)}/mese (13ª)</div>
               <div class="cmp-diff" style="color: #2c5a43;">+ € {fmt(calcNext.nettoMedio - calc.nettoMedio)}/anno netti</div>
             </a>
           )}
@@ -407,7 +349,7 @@ const faqJsonLd = {
     <!-- Disclaimer trasparenza -->
     <div style="margin-top: 24px; padding: 16px 20px; background: #efe5cf; border-radius: 12px; border-left: 3px solid #84652d;">
       <div style="font-size: 12px; color: #6b5124; line-height: 1.6;">
-        <strong>Nota metodologica:</strong> i calcoli si basano su scaglioni IRPEF 2026 (L. 199/2025), aliquota INPS dipendente standard del 9,19%, detrazioni lavoro dipendente ex art. 13 TUIR, taglio del cuneo fiscale (L. 207/2024: somma esente fino a 20.000 €, ulteriore detrazione fino a 40.000 €) e trattamento integrativo. Le addizionali regionali e comunali sono mostrate come range nazionale (min 1,23% – max 4,23%; il massimo applica a tutto l'imponibile le aliquote più alte, quindi è un tetto: le regionali sono a scaglioni): il calcolo esatto richiede di specificare Regione e Comune. Non sono incluse detrazioni per familiari a carico, premi di produttività detassati, fringe benefit o quote sindacali. Per il calcolo personalizzato, usa il <a href="/calcolo-stipendio" style="color: #6b5124; text-decoration: underline;">simulatore principale</a>.
+        <strong>Nota metodologica:</strong> calcolo per un lavoratore dipendente con un solo reddito, regole 2026 verificate il 30 novembre 2026: IRPEF 23%, 33% e 43% (legge 199/2025), contributi INPS 9,19% più l'1% oltre 56.224 € fino al massimale di 122.295 € (circolare INPS 6/2026), detrazioni dell'art. 13 TUIR, taglio del cuneo (legge 207/2024) e trattamento integrativo. Le addizionali dipendono da regione e comune: il netto indicato usa la mediana delle 21 addizionali regionali 2026 del Dipartimento delle Finanze più lo 0,8% comunale (nostra convenzione); l'intervallo va dal caso più leggero al più pesante tra regioni e grandi città. Non sono incluse detrazioni per familiari a carico, premi di produttività detassati, fringe benefit o quote sindacali. Per il tuo caso usa il <a href="/calcolo-stipendio" style="color: #6b5124; text-decoration: underline;">calcolatore</a>.
       </div>
     </div>
 
