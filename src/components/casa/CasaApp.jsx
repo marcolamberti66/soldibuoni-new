@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa } from '../../casa/store.js';
 import { conta } from '../../casa/dispositivo.js';
-import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudiAvvisoInvito } from '../../casa/sync.js';
+import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudiAvvisoInvito, origineInvito, ricordaOrigineInvito } from '../../casa/sync.js';
 import { InvitoCasa } from './Condivisa.jsx';
 import { useApertura } from '../../casa/dispositivo.js';
 import { calcolaAvvisi } from '../../casa/insights.js';
@@ -46,6 +46,8 @@ export default function CasaApp() {
     const codice = q.get('invito');
     if (codice && /^[A-Za-z2-9]{8}$/.test(codice)) {
       q.delete('invito');
+      ricordaOrigineInvito(q.get('da') === 'dividi' ? 'dividi' : null);
+      q.delete('da');
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
       usaInvito(codice);
     }
@@ -60,6 +62,11 @@ export default function CasaApp() {
     const l = prendiInAttesa();
     if (l.length) { azioni.aggiungiDocumenti(l); conta('controllo_casa', l.length); }
   }, [!!stato.casa]);
+  // Invito arrivato dai conti di Dividi: appena accettato si apre Dividi, dove si sceglie chi si è.
+  useEffect(() => {
+    if (acc.invito?.ok && origineInvito() === 'dividi') { ricordaOrigineInvito(null); location.hash = '#/dividi'; }
+    else if (acc.invito?.errore) ricordaOrigineInvito(null);
+  }, [acc.invito]);
   const [percorso, query] = rotta.split('?');
   const parametri = new URLSearchParams(query || '');
   const vai = (r) => { location.hash = '#/' + r; };
@@ -69,8 +76,8 @@ export default function CasaApp() {
   if (invito && !acc.utente) {
     return (
       <div className="ca ca-solo"><div className="ca-main">
-        <InvitoCasa codice={invito} conCasa={!!stato.casa} />
-        <button className="ca-link muted ca-invcasa-no" onClick={() => { ricordaInvito(null); setInvito(null); }}>Non ora, continua senza invito</button>
+        <InvitoCasa codice={invito} conCasa={!!stato.casa} daDividi={origineInvito() === 'dividi'} />
+        <button className="ca-link muted ca-invcasa-no" onClick={() => { ricordaInvito(null); ricordaOrigineInvito(null); setInvito(null); }}>Non ora, continua senza invito</button>
       </div></div>
     );
   }

@@ -65,7 +65,21 @@ export default function Statistiche() {
       ['Accessi con email', ultimi(30, 'account')],
       ['Notifiche attivate', ultimi(30, 'push_attivate')],
     ];
+    // Diffusione (strategia, mese 1): quanto il prodotto porta nuove persone.
+    const host = new Map();
+    for (const r of righe) if (r.nome === 'widget_tari' && r.giorno > da(30)) { const h = (r.dettaglio || '').split('·')[1] || '?'; host.set(h, (host.get(h) || 0) + Number(r.n)); }
+    const diffusione = [
+      ['Inviti mandati dai conti di Dividi', ultimi(30, 'invito_creato', (r) => r.dettaglio === 'dividi')],
+      ['Inviti accettati dai conti di Dividi', ultimi(30, 'invito_accettato', (r) => r.dettaglio === 'dividi')],
+      ['Inviti alla casa, tutti', ultimi(30, 'invito_creato')],
+      ['Conti di Dividi mandati con il link', ultimi(30, 'dividi_link', (r) => r.dettaglio !== 'senza_link')],
+      ['Conti di Dividi aperti dal link', ultimi(30, 'dividi_link_aperto')],
+      ['Immagini del controllo bolletta condivise', ultimi(30, 'immagine_condivisa', (r) => !r.dettaglio?.endsWith('annullato'))],
+      ['Visualizzazioni del widget TARI', ultimi(30, 'widget_tari')],
+    ];
+    const siti = [...host.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     return {
+      diffusione, siti,
       oggi,
       aperture7: ultimi(7, 'apertura'),
       ritorni7: ultimi(7, 'apertura', (r) => r.dettaglio && !r.dettaglio.startsWith('giorno0')),
@@ -113,6 +127,14 @@ export default function Statistiche() {
           <p className="st-nota">Totali: {n0(totali.documenti)} documenti, {n0(totali.spese_fisse)} spese fisse, {n0(totali.email_lunedi)} iscritti all'email del lunedì, {n0(totali.dispositivi_push)} dispositivi con notifiche.</p>
         </section>
       </div>
+
+      <section className="st-diff">
+        <h2 className="st-h">Diffusione <small>ultimi 30 giorni</small></h2>
+        <ul className="st-barre st-diff-l">
+          {c.diffusione.map(([l, v]) => <li key={l}><span>{l}</span><b className="num">{n0(v)}</b></li>)}
+        </ul>
+        <p className="st-nota">{c.siti.length ? 'Siti che mostrano il widget: ' + c.siti.map(([h, n]) => `${h} (${n0(n)})`).join(', ') + '.' : 'Nessun sito mostra ancora il widget TARI.'} Questi conteggi partono dopo la migrazione 6 su Supabase.</p>
+      </section>
 
       <h2 className="st-h">Settimana per settimana</h2>
       <div className="st-tab-wrap">

@@ -8,6 +8,7 @@ import {
 import { Barre, Foglio, Icona, IconaCategoria } from './ui.jsx';
 import { RigaDocumento, SchedaDocumento, SchedaRicorrente } from './Documento.jsx';
 import { Testata } from './Aggiungi.jsx';
+import CondividiRisultato from './CondividiRisultato.jsx';
 
 const GUIDE = { luce: '/guida/bolletta-luce', gas: '/guida/bolletta-gas', internet: '/guida/internet-telefono', mobile: '/guida/internet-telefono' };
 
@@ -91,6 +92,7 @@ export default function Voce({ cat, stato, vai }) {
             <div><dt>Pagamento</dt><dd>{ultimo.domiciliazione ? 'addebito automatico' : 'manuale'}</dd></div>
           </dl>
           {GUIDE[cat] && <a className="ca-link" href={GUIDE[cat]}>Come leggere questa bolletta →</a>}
+          {(cat === 'luce' || cat === 'gas') && <div className="cr-voce"><CondividiRisultato d={ultimo} origine="app" className="btn btn-line btn-sm" /></div>}
         </div>
       )}
 

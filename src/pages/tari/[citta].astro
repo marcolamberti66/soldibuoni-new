@@ -134,6 +134,17 @@ const schema = [
         <h2>Domande frequenti</h2>
         {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
 
+        <section class="tc-emb" aria-labelledby="tc-emb-t">
+          <h2 id="tc-emb-t">Pubblica questo dato sul tuo sito</h2>
+          <p>Hai un blog o un giornale locale? Puoi mostrare la TARI di {t.citta} ai tuoi lettori con questo riquadro, gratis e senza registrazione. Si aggiorna da solo quando esce il nuovo rapporto e riporta sempre la fonte. Non usa cookie.</p>
+          <iframe class="tc-emb-prev" src={`/widget/tari/${t.slug}`} title={`TARI 2025 a ${t.citta}, anteprima del riquadro`} width="420" height="260" loading="lazy"></iframe>
+          <label class="tc-emb-l" for="tc-emb-code">Codice da incollare nella pagina</label>
+          <textarea id="tc-emb-code" class="tc-emb-code" readonly rows="4">{`<iframe src="https://soldibuoni.it/widget/tari/${t.slug}" title="TARI 2025 a ${t.citta}" width="100%" height="260" style="border:0;max-width:420px" loading="lazy"></iframe>
+<p style="font-size:13px;margin:4px 0 0"><a href="https://soldibuoni.it/tari/${t.slug}">Dati TARI di SoldiBuoni</a></p>`}</textarea>
+          <button type="button" class="btn btn-line tc-emb-b" data-copia="tc-emb-code">Copia il codice</button>
+          <span class="tc-emb-ok" role="status"></span>
+        </section>
+
         <p class="tc-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Importi annui per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², comprensivi di IVA e addizionali. Altre rilevazioni (per esempio UIL o Utilitalia) usano ipotesi diverse e arrivano a cifre diverse. Aggiorneremo la pagina con il rapporto 2026.</p>
       </div>
       <aside class="tc-side">
@@ -147,6 +158,14 @@ const schema = [
     </div>
   </article>
 </Layout>
+<script>
+  document.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('click', async () => {
+    const el = document.getElementById(b.dataset.copia);
+    const ok = b.nextElementSibling;
+    try { await navigator.clipboard.writeText(el.value); ok.textContent = 'Codice copiato.'; }
+    catch { el.select(); ok.textContent = 'Codice selezionato: copialo con Ctrl+C o Cmd+C.'; }
+  }));
+</script>
 <style>
   .tc { padding-top: 40px; }
   .tc-bc { font-size: 14px; color: var(--ink-3); }
@@ -173,6 +192,13 @@ const schema = [
   .tc-bar.avg .tc-bar-f { background: transparent; border: 1px dashed var(--ink-2); box-sizing: border-box; }
   .tc-bar-v { text-align: right; color: var(--ink); }
   .tc-row-on td { background: color-mix(in srgb, var(--brass) 10%, transparent); }
+  .tc-emb { margin-top: 40px; padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--paper-2); }
+  .tc-emb h2 { margin-top: 0; }
+  .tc-emb-prev { display: block; width: 100%; max-width: 420px; height: 260px; border: 0; margin: 18px 0; }
+  .tc-emb-l { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+  .tc-emb-code { width: 100%; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+  .tc-emb-b { margin-top: 10px; }
+  .tc-emb-ok { margin-left: 12px; font-size: 14px; color: var(--ok); }
   .tc-src { font-size: 13.5px; color: var(--ink-3); margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
   .tc-side { position: relative; }
   .tc-cta { position: sticky; top: 100px; background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-lg); padding: 24px; font-size: 15px; }

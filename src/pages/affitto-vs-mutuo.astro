@@ -1,4 +1,7 @@
 ---
+import ElencoPagine from '../components/ElencoPagine.astro';
+import { cittaList, importiList, FONTE_OMI } from './affitto-vs-mutuo/_logic.js';
+import { PREZZI_CASA } from '../data/prezzi-casa.js';
 import Layout from '../layouts/Layout.astro';
 import { AffittoVsMutuo } from '../components/AffittoVsMutuo.jsx';
 
@@ -24,6 +27,8 @@ const topic = {
 
     <AffittoVsMutuo client:load color={topic.color} />
 
+    <ElencoPagine titolo="Per città" testo={`Valori medi di compravendita e affitto al m² dalle quotazioni OMI dell'Agenzia delle Entrate, ${FONTE_OMI.periodo}. La media comunale è un nostro calcolo.`} links={[...cittaList].sort((a, b) => PREZZI_CASA[a].nome.localeCompare(PREZZI_CASA[b].nome, 'it')).map((c) => ({ href: `/affitto-vs-mutuo/${c}`, label: PREZZI_CASA[c].nome }))} />
+    <ElencoPagine titolo="Per affitto mensile" links={importiList.map((a) => ({ href: `/affitto-vs-mutuo/${a}-euro`, label: `${a.toLocaleString('it-IT')} € al mese` }))} />
   </div>
 </Layout>
 

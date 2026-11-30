@@ -57,6 +57,7 @@ const schema = [
     <p class="tx-reg">{regioni.map((r, i) => <>{i > 0 && ' · '}{r}: {TARI.filter((t) => t.regione === r).map((t, j) => <>{j > 0 && ', '}<a href={`/tari/${t.slug}`}>{t.citta}</a></>)}</>)}</p>
 
     <p class="tx-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Famiglia di 3 persone, abitazione di proprietà di 100 m², importi annui con IVA e addizionali. Treviso non è presente nella rilevazione. Come si calcola e come si paga: <a href="/guida/tari">guida alla TARI</a>.</p>
+    <p class="tx-src">Per blog e giornali locali: nella pagina di ogni città c'è un riquadro con la TARI della famiglia tipo da pubblicare sul proprio sito, con la fonte.</p>
   </section>
 </Layout>
 <script>

@@ -1,29 +1,26 @@
 import { TASSI } from '../../data/tassi.js';
+import { IMPORTI_MUTUO, RAL_PAGINE, ralPerRata, piuVicino } from '../../lib/mutuo.js';
 // =====================================================================
 // Logica condivisa per /affitto-vs-mutuo/[slug]
 // Calcolo break-even basato su confronto PATRIMONIO NETTO dei due scenari
 // =====================================================================
 
-// Fonti (verificate il 27/11/2026). Valori = media comunale dei prezzi RICHIESTI negli annunci,
-// non prezzi di rogito. Pubblichiamo solo le città per cui abbiamo vendita e affitto
-// dalla stessa fonte e dallo stesso mese; le altre sono state ritirate (redirect in netlify.toml).
-const IDEALISTA = { nome: 'idealista, report prezzi', periodo: 'settembre 2026', url: 'https://www.idealista.it/sala-stampa/report-prezzo-immobile/' };
-const IMMOBILIARE_GE = { nome: 'Immobiliare.it Insights, quotazioni comune di Genova', periodo: 'settembre 2026', url: 'https://www.immobiliare.it/mercato-immobiliare/liguria/genova/' };
+import { PREZZI_CASA, FONTE_OMI } from '../../data/prezzi-casa.js';
 
-const CITTA_DATA = {
-  "milano":  { nome: "Milano",  regione: "Lombardia",      prezzoMq: 5659, affittoMq: 22.4, fonte: IDEALISTA, note: "La città più cara d'Italia sia per comprare sia per affittare" },
-  "roma":    { nome: "Roma",    regione: "Lazio",          prezzoMq: 3810, affittoMq: 19.2, fonte: IDEALISTA, note: "Mercato molto frammentato tra zone centrali e periferiche: la media comunale nasconde differenze ampie" },
-  "firenze": { nome: "Firenze", regione: "Toscana",        prezzoMq: 4800, affittoMq: 21.7, fonte: IDEALISTA, note: "Canoni tra i più alti d'Italia, anche per la pressione degli affitti brevi" },
-  "bologna": { nome: "Bologna", regione: "Emilia-Romagna", prezzoMq: 3836, affittoMq: 16.6, fonte: IDEALISTA, note: "Domanda di affitto sostenuta da università e lavoro" },
-  "venezia": { nome: "Venezia", regione: "Veneto",         prezzoMq: 4956, affittoMq: 20.5, fonte: IDEALISTA, note: "La media comunale unisce centro storico e terraferma (Mestre), mercati molto diversi" },
-  "modena":  { nome: "Modena",  regione: "Emilia-Romagna", prezzoMq: 2449, affittoMq: 12.2, fonte: IDEALISTA, note: "Prezzi contenuti rispetto ai capoluoghi maggiori" },
-  "parma":   { nome: "Parma",   regione: "Emilia-Romagna", prezzoMq: 2494, affittoMq: 12.5, fonte: IDEALISTA, note: "Prezzi contenuti rispetto ai capoluoghi maggiori" },
-  "genova":  { nome: "Genova",  regione: "Liguria",        prezzoMq: 1879, affittoMq: 11.15, fonte: IMMOBILIARE_GE, note: "Tra i prezzi d'acquisto più bassi delle grandi città" }
-};
+// Prezzi e canoni per comune: quotazioni OMI dell'Agenzia delle Entrate, media comunale
+// calcolata da noi (metodo in src/data/prezzi-casa.js e scripts/omi/converti.mjs).
+// Sono valori di mercato stimati, non prezzi chiesti negli annunci.
+const CITTA_DATA = {};
+for (const [slug, c] of Object.entries(PREZZI_CASA)) CITTA_DATA[slug] = { ...c, fonte: FONTE_OMI };
 export const cittaList = Object.keys(CITTA_DATA);
-export const cittaRitirate = ["torino","napoli","bari","verona","padova","brescia","bergamo","trieste","catania","palermo","cagliari","pisa"];
+export { FONTE_OMI };
 // Rendimento lordo da affitto = canone annuo / prezzo, calcolato dai dati sopra.
 for (const c of Object.values(CITTA_DATA)) c.yield = Math.round((c.affittoMq * 12 / c.prezzoMq) * 1000) / 10;
+// Posizione per prezzo di acquisto tra le città pubblicate (1 = la più cara).
+const perPrezzo = Object.values(CITTA_DATA).sort((x, y) => y.prezzoMq - x.prezzoMq);
+perPrezzo.forEach((c, i) => { c.rango = i + 1; });
+const perYield = Object.values(CITTA_DATA).sort((x, y) => x.yield - y.yield);
+export const YIELD_RANGE = { min: perYield[0], max: perYield[perYield.length - 1] };
 
 export const importiList = [400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1700, 2000, 2200, 2500, 3000];
 
@@ -144,28 +141,11 @@ export function elaboraDati(type, val) {
   d.patrimonioAffitta30 = calc.patrimonioAffitta30;
 
   if (type === 'importo') {
-    const nettoMensileNecessario = d.rata / 0.30;
-    const tabella = [[1100, 16500], [1330, 20000], [1526, 25000], [1723, 30000], [1919, 35000], [2115, 40000], [2310, 45000], [2506, 50000], [2700, 55000], [2891, 60000], [3270, 70000], [3647, 80000], [4025, 90000], [4403, 100000]];
-    let ralStimata = 0;
-    if (nettoMensileNecessario <= tabella[0][0]) ralStimata = tabella[0][1];
-    else if (nettoMensileNecessario >= tabella[tabella.length - 1][0]) ralStimata = Math.round(nettoMensileNecessario * 22.7);
-    else {
-      for (let i = 0; i < tabella.length - 1; i++) {
-        if (nettoMensileNecessario >= tabella[i][0] && nettoMensileNecessario <= tabella[i + 1][0]) {
-          const ratio = (nettoMensileNecessario - tabella[i][0]) / (tabella[i + 1][0] - tabella[i][0]);
-          ralStimata = Math.round(tabella[i][1] + ratio * (tabella[i + 1][1] - tabella[i][1]));
-        }
-      }
-    }
-
-    const RAL_DISP = [15000, 18000, 20000, 22000, 24000, 25000, 26000, 27000, 28000, 30000, 32000, 33000, 35000, 38000, 40000, 42000, 45000, 48000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 100000, 120000, 150000];
-    d.ralLink = RAL_DISP[0]; let diffRal = Math.abs(ralStimata - d.ralLink);
-    for (const r of RAL_DISP) { const diff = Math.abs(ralStimata - r); if (diff < diffRal) { diffRal = diff; d.ralLink = r; } }
+    // RAL con cui la rata vale il 30% del netto (motore stipendio 2026, nostra convenzione).
+    const ralStimata = ralPerRata(d.rata);
+    d.ralLink = piuVicino(RAL_PAGINE, ralStimata);
     d.ralStimata = ralStimata;
-
-    const IMP_MUTUO = [50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 190000, 200000, 220000, 240000, 250000, 270000, 280000, 300000, 320000, 350000, 380000, 400000, 420000, 450000, 480000, 500000];
-    d.mutuoLink = IMP_MUTUO[0]; let diffMutuo = Math.abs(d.importoMutuo - d.mutuoLink);
-    for (const m of IMP_MUTUO) { const diff = Math.abs(d.importoMutuo - m); if (diff < diffMutuo) { diffMutuo = diff; d.mutuoLink = m; } }
+    d.mutuoLink = piuVicino(IMPORTI_MUTUO, d.importoMutuo);
 
     if (d.breakEven === null) {
       d.verdetto = `Spendere ${val} €/mese di affitto equivale a non poter raggiungere il pareggio con un acquisto in 30 anni.`; d.verdettoColor = "#dc2626"; d.verdettoIcon = "⚖️";
@@ -185,22 +165,27 @@ export function elaboraDati(type, val) {
       { q: `Quale stipendio serve per un mutuo equivalente a ${val} di affitto?`, a: `Per la rata di ${fmt(d.rata)} €/mese serve un netto di almeno ${fmt(Math.round(d.rata / 0.30))} €/mese, equivalente a una RAL di circa ${fmt(ralStimata)} €.` }
     ];
   } else {
+    const nome = d.cittaObj.nome;
     if (d.breakEven === null) {
-      d.verdetto = `A ${d.cittaObj.nome} l'acquisto non raggiunge il pareggio nei 30 anni di simulazione: l'affitto resta più conveniente.`; d.verdettoColor = '#dc2626'; d.verdettoIcon = '🏃';
+      d.verdetto = `A ${nome}, con questi valori, comprare non raggiunge il pareggio con l'affitto nei 30 anni della simulazione.`; d.verdettoColor = '#dc2626'; d.verdettoIcon = '🏃';
     } else if (d.breakEven <= 5) {
-      d.verdetto = `A ${d.cittaObj.nome} comprare conviene già dopo ${d.breakEven} anni: scelta naturale per il medio periodo.`; d.verdettoColor = '#10b981'; d.verdettoIcon = '🏠';
+      d.verdetto = `A ${nome} comprare diventa più conveniente dell'affitto dopo ${d.breakEven} anni.`; d.verdettoColor = '#10b981'; d.verdettoIcon = '🏠';
     } else if (d.breakEven <= 10) {
-      d.verdetto = `A ${d.cittaObj.nome} comprare diventa più conveniente dell'affitto dopo ${d.breakEven} anni.`; d.verdettoColor = '#f59e0b'; d.verdettoIcon = '⚖️';
+      d.verdetto = `A ${nome} comprare diventa più conveniente dell'affitto dopo ${d.breakEven} anni.`; d.verdettoColor = '#f59e0b'; d.verdettoIcon = '⚖️';
     } else {
-      d.verdetto = `A ${d.cittaObj.nome} il break-even arriva solo dopo ${d.breakEven} anni: l'affitto è la scelta più razionale a meno di intenzioni di lunghissimo periodo.`; d.verdettoColor = '#dc2626'; d.verdettoIcon = '🏃';
+      d.verdetto = `A ${nome} comprare diventa più conveniente dell'affitto solo dopo ${d.breakEven} anni.`; d.verdettoColor = '#dc2626'; d.verdettoIcon = '🏃';
     }
 
-    d.titleSeo = `Affitto vs Mutuo a ${d.cittaObj.nome}: dopo quanti anni conviene comprare`;
-    d.descrSeo = `${d.cittaObj.nome}: 80 mq costano circa ${fmt(d.prezzoTotale)} € all'acquisto vs ${fmt(d.affittoMensile)} €/mese di affitto.`;
+    const c = d.cittaObj;
+    const f = `${c.fonte.nome}, ${c.fonte.periodo}, nostro calcolo`;
+    const dec = (x) => String(x).replace('.', ',');
+    d.titleSeo = `Affitto o mutuo a ${nome}: dopo quanti anni conviene comprare`;
+    d.descrSeo = `${nome}: 80 m² valgono circa ${fmt(d.prezzoTotale)} € e si affittano a circa ${fmt(d.affittoMensile)} € al mese (quotazioni OMI, ${c.fonte.periodo}). Dopo quanti anni comprare conviene.`;
+    d.nota = `Tra le ${cittaList.length} città che pubblichiamo, ${nome} è ${c.rango === 1 ? 'la più cara' : c.rango === cittaList.length ? 'la meno cara' : `${c.rango}ª`} per valore di acquisto. Nelle ${c.zone} zone OMI usate${c.zoneSenzaCanone ? ` (altre ${c.zoneSenzaCanone} sono escluse perché l'OMI non vi quota il canone o la vendita per lo stato normale)` : ''}, il valore medio va da ${fmt(c.prezzoMqMin)} €/m² nella zona più economica a ${fmt(c.prezzoMqMax)} €/m² nella più cara; il canone da ${dec(c.affittoMqMin)} a ${dec(c.affittoMqMax)} €/m² al mese`;
     d.faqs = [
-      { q: `Conviene comprare casa o restare in affitto a ${d.cittaObj.nome}?`, a: d.breakEven === null ? `A ${d.cittaObj.nome} l'acquisto non raggiunge il pareggio rispetto all'affitto in 30 anni.` : `A ${d.cittaObj.nome} comprare diventa più conveniente dopo circa ${d.breakEven} anni di permanenza.` },
-      { q: `Quanto costa un appartamento di 80 mq a ${d.cittaObj.nome}?`, a: `Il prezzo medio richiesto negli annunci è ${fmt(d.cittaObj.prezzoMq)} €/mq (${d.cittaObj.fonte.nome}, ${d.cittaObj.fonte.periodo}). Per 80 mq significa circa ${fmt(d.prezzoTotale)} € totali.` },
-      { q: `Qual è l'affitto medio a ${d.cittaObj.nome}?`, a: `Il canone medio richiesto è di ${String(d.cittaObj.affittoMq).replace('.', ',')} €/mq al mese (${d.cittaObj.fonte.nome}, ${d.cittaObj.fonte.periodo}). Per 80 mq si arriva a circa ${fmt(d.affittoMensile)} €/mese.` }
+      { q: `Conviene comprare casa o restare in affitto a ${nome}?`, a: d.breakEven === null ? `Con i valori medi OMI di ${nome} e le nostre ipotesi, comprare non raggiunge il pareggio con l'affitto in 30 anni.` : `Con i valori medi OMI di ${nome} e le nostre ipotesi, comprare diventa più conveniente dopo circa ${d.breakEven} anni di permanenza.` },
+      { q: `Quanto costa un appartamento di 80 m² a ${nome}?`, a: `Il valore medio di un'abitazione civile in stato normale è ${fmt(c.prezzoMq)} €/m² (${f}). Per 80 m² di superficie lorda sono circa ${fmt(d.prezzoTotale)} €. Nelle singole zone si va da ${fmt(c.prezzoMqMin)} a ${fmt(c.prezzoMqMax)} €/m².` },
+      { q: `Qual è l'affitto medio a ${nome}?`, a: `Il canone medio è ${dec(c.affittoMq)} €/m² al mese (${f}). Per 80 m² sono circa ${fmt(d.affittoMensile)} € al mese.` }
     ];
   }
 

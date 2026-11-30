@@ -1,6 +1,8 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Niente build se cambiano solo i file degli agenti in ops/ (registro, istruzioni)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)ops'"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -209,64 +211,225 @@
   status = 302
   force = true
 
-# Città ritirate da /affitto-vs-mutuo (dati non verificabili da una fonte unica e datata, nov 2026)
+# Pagine mutuo accorpate (dicembre 2026): durata 5 anni e importi 270, 320, 380, 420 e 480 mila euro,
+# senza ricerche in Search Console (29 agosto a 28 novembre 2026). Vanno alla pagina più vicina.
 [[redirects]]
-  from = "/affitto-vs-mutuo/torino"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/50000-euro-5-anni"
+  to = "/mutuo/50000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/napoli"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/60000-euro-5-anni"
+  to = "/mutuo/60000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/bari"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/70000-euro-5-anni"
+  to = "/mutuo/70000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/verona"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/80000-euro-5-anni"
+  to = "/mutuo/80000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/padova"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/90000-euro-5-anni"
+  to = "/mutuo/90000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/brescia"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/100000-euro-5-anni"
+  to = "/mutuo/100000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/bergamo"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/110000-euro-5-anni"
+  to = "/mutuo/110000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/trieste"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/120000-euro-5-anni"
+  to = "/mutuo/120000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/catania"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/130000-euro-5-anni"
+  to = "/mutuo/130000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/palermo"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/140000-euro-5-anni"
+  to = "/mutuo/140000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/cagliari"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/150000-euro-5-anni"
+  to = "/mutuo/150000-euro"
   status = 301
-
 [[redirects]]
-  from = "/affitto-vs-mutuo/pisa"
-  to = "/affitto-vs-mutuo"
+  from = "/mutuo/160000-euro-5-anni"
+  to = "/mutuo/160000-euro"
   status = 301
-
+[[redirects]]
+  from = "/mutuo/170000-euro-5-anni"
+  to = "/mutuo/170000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/180000-euro-5-anni"
+  to = "/mutuo/180000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/190000-euro-5-anni"
+  to = "/mutuo/190000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/200000-euro-5-anni"
+  to = "/mutuo/200000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/220000-euro-5-anni"
+  to = "/mutuo/220000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/240000-euro-5-anni"
+  to = "/mutuo/240000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/250000-euro-5-anni"
+  to = "/mutuo/250000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-5-anni"
+  to = "/mutuo/280000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/280000-euro-5-anni"
+  to = "/mutuo/280000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/300000-euro-5-anni"
+  to = "/mutuo/300000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-5-anni"
+  to = "/mutuo/300000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/350000-euro-5-anni"
+  to = "/mutuo/350000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-5-anni"
+  to = "/mutuo/400000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/400000-euro-5-anni"
+  to = "/mutuo/400000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-5-anni"
+  to = "/mutuo/400000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/450000-euro-5-anni"
+  to = "/mutuo/450000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-5-anni"
+  to = "/mutuo/500000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/500000-euro-5-anni"
+  to = "/mutuo/500000-euro"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-10-anni"
+  to = "/mutuo/280000-euro-10-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-15-anni"
+  to = "/mutuo/280000-euro-15-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-20-anni"
+  to = "/mutuo/280000-euro-20-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-25-anni"
+  to = "/mutuo/280000-euro-25-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/270000-euro-30-anni"
+  to = "/mutuo/280000-euro-30-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-10-anni"
+  to = "/mutuo/300000-euro-10-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-15-anni"
+  to = "/mutuo/300000-euro-15-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-20-anni"
+  to = "/mutuo/300000-euro-20-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-25-anni"
+  to = "/mutuo/300000-euro-25-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/320000-euro-30-anni"
+  to = "/mutuo/300000-euro-30-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-10-anni"
+  to = "/mutuo/400000-euro-10-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-15-anni"
+  to = "/mutuo/400000-euro-15-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-20-anni"
+  to = "/mutuo/400000-euro-20-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-25-anni"
+  to = "/mutuo/400000-euro-25-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/380000-euro-30-anni"
+  to = "/mutuo/400000-euro-30-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-10-anni"
+  to = "/mutuo/400000-euro-10-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-15-anni"
+  to = "/mutuo/400000-euro-15-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-20-anni"
+  to = "/mutuo/400000-euro-20-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-25-anni"
+  to = "/mutuo/400000-euro-25-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/420000-euro-30-anni"
+  to = "/mutuo/400000-euro-30-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-10-anni"
+  to = "/mutuo/500000-euro-10-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-15-anni"
+  to = "/mutuo/500000-euro-15-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-20-anni"
+  to = "/mutuo/500000-euro-20-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-25-anni"
+  to = "/mutuo/500000-euro-25-anni"
+  status = 301
+[[redirects]]
+  from = "/mutuo/480000-euro-30-anni"
+  to = "/mutuo/500000-euro-30-anni"
+  status = 301

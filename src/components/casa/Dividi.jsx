@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { azioni } from '../../casa/store.js';
-import { useAccount, personeCasa } from '../../casa/sync.js';
+import { useAccount, personeCasa, creaInvito } from '../../casa/sync.js';
 import { conta } from '../../casa/dispositivo.js';
 import { CATEGORIE, eur, dataBreve, oggiISO, parseNumero } from '../../casa/model.js';
 import { ripartisci, scarto, saldi as calcolaSaldi, pareggio, idIo, impostaIo, daDividere, euro } from '../../casa/conti.js';
@@ -260,6 +260,8 @@ export default function Dividi({ stato, vai }) {
         </div>
       </div>
 
+      <InvitaConti attivi={attivi} io={io} vai={vai} />
+
       {passaggi.length > 0 && <>
         <h2 className="ca-h2">Per mettervi in pari</h2>
         <div className="ca-card dv-pareggio">
@@ -327,6 +329,76 @@ export default function Dividi({ stato, vai }) {
         <GestionePersone stato={stato} io={io} />
       </Foglio>
     </section>
+  );
+}
+
+// ── inviti: chi è nei conti ma non ha ancora l'app ───────────
+const NO_INVITO = 'sb_dividi_invito_no';
+const avvisoChiuso = () => { try { return Date.now() - Number(localStorage.getItem(NO_INVITO) || 0) < 30 * 86400000; } catch { return false; } };
+
+async function mandaLink(nome, link) {
+  const testo = `${nome}, ho messo i conti di casa su SoldiBuoni: vedi chi ha pagato cosa e quanto devi dare o ricevere. Apri il link e accedi con la tua email.`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'I conti di casa su SoldiBuoni', text: testo, url: link }); return 'condiviso'; }
+    catch (e) { if (e?.name === 'AbortError') return 'annullato'; }
+  }
+  try { await navigator.clipboard.writeText(`${testo} ${link}`); return 'copiato'; } catch { return 'mostra'; }
+}
+
+/** Invita nella casa condivisa chi compare nei conti senza un account collegato. */
+function InvitaConti({ attivi, io, vai }) {
+  const acc = useAccount();
+  const [chiuso, setChiuso] = useState(avvisoChiuso);
+  const [account, setAccount] = useState(null); // quante altre persone hanno già accesso alla casa
+  const [inviati, setInviati] = useState({});
+  const [msg, setMsg] = useState(null);
+  const [occupato, setOccupato] = useState(null);
+  useEffect(() => {
+    if (!acc.utente) { setAccount(0); return; }
+    personeCasa().then((ps) => setAccount(ps.filter((p) => p.user_id !== acc.utente.id).length)).catch(() => setAccount(0));
+  }, [acc.utente?.id]);
+
+  const senza = attivi.filter((p) => p.id !== io && !p.account_id);
+  // Se nella casa ci sono già tanti account quante persone da invitare, gli inviti sono stati accettati.
+  if (chiuso || account == null || !senza.length || account >= senza.length) return null;
+
+  async function invita(p) {
+    setMsg(null); setOccupato(p.id);
+    try {
+      const inv = await creaInvito('dividi');
+      const esito = await mandaLink(p.nome, inv.link);
+      if (esito !== 'annullato') setInviati((x) => ({ ...x, [p.id]: true }));
+      if (esito === 'copiato') setMsg(`Messaggio copiato: incollalo nella chat con ${p.nome}.`);
+      if (esito === 'mostra') setMsg(inv.link);
+    } catch (e) { setMsg(e.message); }
+    finally { setOccupato(null); }
+  }
+  const chiudi = () => { try { localStorage.setItem(NO_INVITO, String(Date.now())); } catch {} setChiuso(true); };
+
+  return (
+    <div className="ca-card dv-inv">
+      <div className="dv-inv-hd">
+        <p className="dv-k">Conti visibili a tutti</p>
+        <button className="ca-icon-btn" aria-label="Non ora" onClick={chiudi}><Icona nome="chiudi" size={15} /></button>
+      </div>
+      <p className="dv-inv-t">{senza.length === 1 ? `${senza[0].nome} non vede ancora questi conti.` : `${senza.map((p) => p.nome).join(' e ')} non vedono ancora questi conti.`}</p>
+      <p className="ca-muted small">Con un invito vedono saldi e spese sul loro telefono e possono aggiungerne. L'invito vale 7 giorni e per una persona.</p>
+      {acc.utente ? (
+        <div className="dv-inv-l">
+          {senza.map((p) => (
+            <button key={p.id} className={'btn btn-sm ' + (inviati[p.id] ? 'btn-line' : 'btn-ink')} disabled={occupato === p.id} onClick={() => invita(p)}>
+              <Icona nome="condividi" size={15} /> {occupato === p.id ? 'Preparo l\'invito…' : inviati[p.id] ? `Invito mandato a ${p.nome}` : `Invita ${p.nome}`}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="dv-inv-l">
+          <span className="ca-muted small">Per mandare un invito serve l'accesso con email.</span>
+          <button className="btn btn-line btn-sm" onClick={() => vai('casa')}>Accedi</button>
+        </div>
+      )}
+      {msg && <p className="ca-muted small dv-inv-msg" role="status">{msg}</p>}
+    </div>
   );
 }
 

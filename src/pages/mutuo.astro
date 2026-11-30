@@ -1,4 +1,6 @@
 ---
+import ElencoPagine from '../components/ElencoPagine.astro';
+import { IMPORTI_MUTUO } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
 import { TOPICS } from '../data.js';
 import { TASSI, fmtPerc } from '../data/tassi.js';
@@ -146,6 +148,7 @@ const topic = TOPICS.mutuo;
         ))}
       </div>
     </div>
+    <ElencoPagine titolo="La rata per importo" testo="Per ogni importo, la rata a 10, 15, 20, 25 e 30 anni con i tassi medi del mese, gli interessi e lo stipendio necessario." links={IMPORTI_MUTUO.map((i) => ({ href: `/mutuo/${i}-euro`, label: `Mutuo ${i.toLocaleString('it-IT')} €` }))} />
   </div>
 </Layout>
 
