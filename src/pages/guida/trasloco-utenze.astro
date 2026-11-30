@@ -1,0 +1,72 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const A = 'https://www.arera.it/atlante-per-il-consumatore';
+const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12-27;147';
+---
+<Articolo
+  slug="trasloco-utenze"
+  title="Trasloco: voltura o subentro di luce e gas, tempi, costi, TARI e residenza | SoldiBuoni"
+  description="Cosa fare con le utenze quando cambi casa: differenza tra voltura e subentro, tempi e costi secondo ARERA, debiti del vecchio intestatario, dichiarazione TARI, canone TV e residenza."
+  eyebrow="Trasloco"
+  titolo="Trasloco: le utenze<br /><em>e le pratiche</em>"
+  lead="Quando entri in una nuova casa, per luce e gas serve una voltura se il contatore è ancora attivo, oppure un subentro se il precedente occupante lo ha fatto disattivare. La voltura cambia solo l'intestatario e non interrompe la fornitura; il subentro riattiva il contatore. Poi vanno fatte la dichiarazione TARI al Comune e il cambio di residenza."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'ARERA, Atlante per il consumatore: cos\'è la voltura', url: `${A}/elettricita/il-contratto/voltura-e-subentro/cose-la-voltura` },
+    { t: 'ARERA, Atlante per il consumatore: cos\'è il subentro', url: `${A}/elettricita/il-contratto/voltura-e-subentro/cose-il-subentro` },
+    { t: 'ARERA, Atlante per il consumatore: come si richiede la voltura', url: `${A}/elettricita/il-contratto/voltura-e-subentro/come-si-richiede-la-voltura`, nota: 'Titolo sull\'immobile anche con autocertificazione' },
+    { t: 'ARERA, Atlante per il consumatore: quanto tempo occorre per la voltura', url: 'https://www.arera.it/en/atlante-per-il-consumatore/elettricita/il-contratto/voltura-e-subentro/quanto-tempo-occorre-per-ottenere-la-voltura', nota: 'Di norma cinque giorni lavorativi senza cambio di venditore' },
+    { t: 'ARERA, Atlante per il consumatore: subentro gas, richiesta e tempi', url: `${A}/gas/il-contratto/voltura-e-subentro/come-si-richiede-il-subentro-e-quanto-tempo-occorre`, nota: 'Attivazione entro 10 giorni lavorativi, con indennizzo automatico se il termine non è rispettato' },
+    { t: 'ARERA, Atlante per il consumatore: quanto costa una voltura o un subentro (gas)', url: `${A}/gas/il-contratto/voltura-e-subentro/quanto-costa-effettuare-una-voltura-o-un-subentro` },
+    { t: 'ARERA, Atlante per il consumatore: morosità del precedente intestatario', url: `${A}/elettricita/il-contratto/voltura-e-subentro/il-venditore-puo-addebitare-la-morosita-del-precedente-intestatario-in-caso-di-subentro-o-di-voltura` },
+    { t: 'Legge 27 dicembre 2013, n. 147, art. 1, commi 639 e seguenti (TARI)', url: L147 },
+  ]}
+>
+  <h2>Voltura o subentro</h2>
+  <table>
+    <thead><tr><th></th><th>Voltura</th><th>Subentro</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quando</strong></td><td>Il contatore è attivo, intestato a chi c'era prima</td><td>Il contatore è stato disattivato</td></tr>
+      <tr><td><strong>Cosa succede</strong></td><td>Cambia l'intestatario, la fornitura non si interrompe</td><td>Il distributore riattiva la fornitura</td></tr>
+      <tr><td><strong>Tempi</strong></td><td>Di norma cinque giorni lavorativi con lo stesso venditore</td><td>Per il gas, attivazione entro 10 giorni lavorativi</td></tr>
+    </tbody>
+  </table>
+  <p>In entrambi i casi puoi restare con il venditore attuale o sceglierne un altro. La richiesta si presenta al venditore che vuoi, con un documento che dimostri che hai diritto a usare la casa: proprietà, contratto di affitto o comodato, anche con un'autocertificazione.</p>
+
+  <h2>La lettura del contatore</h2>
+  <p>Il giorno in cui prendi le chiavi fotografa i contatori di luce, gas e acqua. Nella voltura la lettura serve a chiudere le bollette del vecchio intestatario e ad aprire le tue: i consumi prima di quella data non sono tuoi. Fai lo stesso nella casa che lasci. Come si leggono i contatori è spiegato nella guida sull'<a href="/guida/autolettura-contatore">autolettura</a>.</p>
+
+  <h2>Quanto costa</h2>
+  <p>Il costo dipende dal contratto del venditore. Per il gas ARERA indica i contributi che il distributore addebita al venditore:</p>
+  <ul>
+    <li><strong>Subentro gas:</strong> 30 euro per i contatori domestici fino alla classe G6. Se l'impianto è stato modificato si aggiungono 47 euro più imposte per la verifica dei documenti sulla sicurezza.</li>
+    <li><strong>Voltura gas:</strong> l'importo è nel prezzario pubblicato dal distributore sul proprio sito.</li>
+    <li><strong>Clienti in tutela della vulnerabilità:</strong> in più 23 euro di oneri amministrativi del venditore.</li>
+  </ul>
+  <p>Possono aggiungersi l'imposta di bollo sul contratto, se dovuta, e il deposito cauzionale, se il contratto lo prevede.</p>
+
+  <h2>I debiti di chi c'era prima</h2>
+  <p>Il venditore non può chiederti di pagare le bollette non pagate dal precedente intestatario. Fanno eccezione i casi in cui non sei estraneo al debito, per esempio se sei erede del precedente intestatario o vivevi con lui in quella casa. Per questo il venditore può chiederti un'autocertificazione.</p>
+
+  <h2>Acqua e internet</h2>
+  <p>Per l'acqua la richiesta va al gestore del servizio idrico del Comune. In condominio con un solo contatore se ne occupa l'amministratore e la spesa arriva nelle rate condominiali: lo spiega la guida sulla <a href="/guida/bolletta-acqua">bolletta dell'acqua</a>. Per internet chiedi all'operatore se la tua offerta è disponibile al nuovo indirizzo e con quali costi.</p>
+
+  <h2>TARI, residenza e canone TV</h2>
+  <ul>
+    <li><strong>TARI:</strong> presenta la dichiarazione al Comune entro il 30 giugno dell'anno successivo all'ingresso, salvo termini più brevi del regolamento comunale. Per la casa che lasci comunica la cessazione. Senza dichiarazione l'avviso non arriva, ma la tassa resta dovuta. Dettagli nella <a href="/guida/tari">guida sulla TARI</a>.</li>
+    <li><strong>Residenza:</strong> il cambio si chiede all'anagrafe del nuovo Comune. Per l'esenzione IMU la prima casa deve essere quella in cui hai residenza e dimora abituale (<a href="/guida/imu">guida all'IMU</a>).</li>
+    <li><strong>Canone TV:</strong> si paga una volta per famiglia anagrafica, nella bolletta della luce residenziale. Se in famiglia ci sono più contratti si può indicare quale usare (<a href="/guida/canone-rai-bolletta">guida sul canone</a>).</li>
+  </ul>
+  <p class="note">In <a href="/casa#/trasloco">La tua casa</a> c'è la checklist del trasloco con la data e le spunte, e dopo il trasloco i confronti ripartono dalle prime bollette della nuova casa.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Che differenza c'è tra voltura e subentro?</h3>
+    <p>La voltura cambia l'intestatario di un contatore ancora attivo, senza interrompere la fornitura. Il subentro riattiva un contatore che il precedente occupante ha fatto disattivare.</p>
+    <h3>Devo pagare le bollette non pagate dall'inquilino precedente?</h3>
+    <p>No, salvo che tu sia suo erede o convivente nella stessa casa. Il venditore può chiederti un'autocertificazione che sei estraneo al debito.</p>
+    <h3>Entro quando va fatta la dichiarazione TARI?</h3>
+    <p>Entro il 30 giugno dell'anno successivo all'ingresso nella casa, salvo termini più brevi fissati dal Comune.</p>
+  </div>
+</Articolo>

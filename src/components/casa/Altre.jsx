@@ -226,6 +226,26 @@ export function Casa({ stato, vai }) {
           <span className="ca-row-main"><span className="ca-row-t">Guide</span><span className="ca-row-s">TARI, IMU, bollette, condominio, 730</span></span>
           <Icona nome="freccia" size={18} />
         </a>
+        <button className="ca-row" onClick={() => vai('anno')}>
+          <span className="ca-altro-i"><Icona nome="calendario" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">La tua casa nell'anno</span><span className="ca-row-s">Quanto è costata, voce per voce, e il confronto con l'anno prima</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
+        <button className="ca-row" onClick={() => vai('prezzi')}>
+          <span className="ca-altro-i"><Icona nome="luce" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Le tue scadenze di prezzo</span><span className="ca-row-s">Quando cambiano i contratti e quanto paghi rispetto al riferimento ARERA</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
+        <button className="ca-row" onClick={() => vai('730')}>
+          <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Il tuo 730</span><span className="ca-row-s">Interessi del mutuo, affitto, lavori e documenti da avere pronti</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
+        <button className="ca-row" onClick={() => vai('trasloco')}>
+          <span className="ca-altro-i"><Icona nome="chiave" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Trasloco</span><span className="ca-row-s">Utenze, TARI, residenza e canone nell'ordine giusto</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
         <a className="ca-row" href="/notizie">
           <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
           <span className="ca-row-main"><span className="ca-row-t">Notizie</span><span className="ca-row-s">Prezzi, scadenze e nuove regole del periodo</span></span>

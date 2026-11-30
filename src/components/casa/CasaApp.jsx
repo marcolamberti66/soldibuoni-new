@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa } from '../../casa/store.js';
 import { conta } from '../../casa/dispositivo.js';
 import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudiAvvisoInvito, origineInvito, ricordaOrigineInvito } from '../../casa/sync.js';
@@ -10,6 +11,8 @@ import Panoramica from './Panoramica.jsx';
 import Aggiungi from './Aggiungi.jsx';
 import Voce from './Voce.jsx';
 import Dividi from './Dividi.jsx';
+import Dichiarazione730 from './Dichiarazione730.jsx';
+import { ScadenzePrezzo, Trasloco, AnnoCasa } from './Pacchetti.jsx';
 import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
 import Accesso from './Accesso.jsx';
 
@@ -17,7 +20,13 @@ function useRotta() {
   const leggi = () => (typeof location === 'undefined' ? '' : location.hash.replace(/^#\/?/, ''));
   const [r, setR] = useState(leggi);
   useEffect(() => {
-    const f = () => { setR(leggi()); window.scrollTo({ top: 0 }); };
+    const cambia = () => { setR(leggi()); window.scrollTo({ top: 0 }); };
+    // Cambio di schermata con dissolvenza dove il browser lo consente e il movimento non è ridotto.
+    const f = () => {
+      const lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!document.startViewTransition || lento) return cambia();
+      document.startViewTransition(() => flushSync(cambia));
+    };
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
@@ -29,7 +38,7 @@ const TABS = [
   { r: 'scadenze', l: 'Scadenze', i: 'calendario' },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
   { r: 'archivio', l: 'Spese', i: 'archivio' },
-  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi'] },
+  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi', '730', 'prezzi', 'trasloco', 'anno'] },
 ];
 
 export default function CasaApp() {
@@ -95,6 +104,10 @@ export default function CasaApp() {
   else if (percorso === 'scadenze') vista = <Scadenze stato={stato} vai={vai} />;
   else if (percorso === 'archivio') vista = <Archivio stato={stato} vai={vai} />;
   else if (percorso === 'dividi') vista = <Dividi stato={stato} vai={vai} />;
+  else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
+  else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
+  else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
+  else if (percorso === 'anno') vista = <AnnoCasa stato={stato} vai={vai} />;
   else if (percorso === 'casa' || percorso === 'altro') vista = <Casa stato={stato} vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
 

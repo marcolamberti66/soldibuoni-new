@@ -58,6 +58,7 @@ export function costruisciEmail(stato, { sito = 'https://soldibuoni.it', forza =
     <div style="background:#ece7dd;padding:16px 18px">
       <p style="margin:0;font-size:15px;color:#17150f"><strong>${esc(consiglio.titolo)}</strong></p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.5">${esc(consiglio.testo)}</p>
+      ${consiglio.link ? `<p style="margin:8px 0 0;font-size:14px"><a href="${sito}${consiglio.link.href.startsWith('#') ? '/casa' + consiglio.link.href : consiglio.link.href}" style="color:#17150f">${esc(consiglio.link.t)}</a></p>` : ''}
     </div>
   </td></tr>` : ''}
   <tr><td style="padding:26px 28px 28px">

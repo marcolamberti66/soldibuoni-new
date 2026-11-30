@@ -13,7 +13,7 @@ const schema = [{ '@type': 'CollectionPage', name: 'Notizie sulle spese di casa'
       {notizie.map((n) => (
         <li><a href={`/notizie/${n.slug}`}>
           <time class="num nl-d" datetime={n.data}>{dataNotizia(n.data)}</time>
-          <span class="nl-b"><span class="eyebrow">{n.eb}</span><span class="nl-t">{n.t}</span><span class="nl-x">{n.d}</span></span>
+          <span class="nl-b"><span class="eyebrow">{n.eb}</span><span class="nl-t" style={`view-transition-name: t-${n.slug}`}>{n.t}</span><span class="nl-x">{n.d}</span></span>
           <span class="nl-a" aria-hidden="true">→</span>
         </a></li>
       ))}

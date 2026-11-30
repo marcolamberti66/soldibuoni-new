@@ -46,7 +46,7 @@ export default function Voce({ cat, stato, vai }) {
         {unitPieno && <div className="ca-kpi"><span className="ca-kpi-l">Costo pieno per {c.unita}</span><span className="ca-kpi-v num">{num(unitPieno, 3)} €</span><span className="ca-kpi-s">tutto incluso, ultima bolletta</span></div>}
       </div>
 
-      {cat === 'mutuo' && ric[0] && <PannelloMutuo r={ric[0]} onModifica={() => setRicAperta(ric[0])} />}
+      {cat === 'mutuo' && ric[0] && <PannelloMutuo r={ric[0]} onModifica={() => setRicAperta(ric[0])}  vai={vai} />}
       {cat === 'affitto' && ric[0] && (
         <div className="ca-card">
           <h2 className="ca-h3">Il tuo contratto di affitto</h2>
@@ -145,7 +145,7 @@ function mesiTra(a, b) {
   return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth());
 }
 
-function PannelloMutuo({ r, onModifica }) {
+function PannelloMutuo({ r, onModifica, vai }) {
   const interessi = quotaInteressi(r);
   const rateResidue = r.data_fine ? Math.max(0, mesiTra(oggiISO(), r.data_fine) + 1) : null;
   const rata = Number(r.importo) || 0;
@@ -167,7 +167,7 @@ function PannelloMutuo({ r, onModifica }) {
           </div>
         )}
       </dl>
-      {r.prima_casa && <p className="ca-muted small">Mutuo sull'abitazione principale: gli interessi passivi sono detraibili al 19% nel 730, fino a 4.000 € di interessi l'anno. Conserva la certificazione annuale della banca.</p>}
+      {r.prima_casa && <p className="ca-muted small">Mutuo sull'abitazione principale: gli interessi passivi sono detraibili al 19% nel 730, fino a 4.000 € di interessi l'anno. Conserva la certificazione annuale della banca. <button className="ca-link" onClick={() => vai('730')}>Stima degli interessi per il 730</button></p>}
       <div className="ca-av-act">
         {mancano && <button className="ca-link" onClick={onModifica}>Completa tasso, residuo e scadenza</button>}
         <a className="ca-link muted" href="/mutuo">Simulatore mutuo</a>

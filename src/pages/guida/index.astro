@@ -12,7 +12,7 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guida alle spese di casa', u
       {guide.map((g, i) => (
         <li><a href={`/guida/${g.slug}`}>
           <span class="num gl-n">{String(i + 1).padStart(2, '0')}</span>
-          <span class="gl-b"><span class="eyebrow">{g.eb}</span><span class="gl-t">{g.t}</span><span class="gl-d">{g.d}</span></span>
+          <span class="gl-b"><span class="eyebrow">{g.eb}</span><span class="gl-t" style={`view-transition-name: t-${g.slug}`}>{g.t}</span><span class="gl-d">{g.d}</span></span>
           <span class="gl-a" aria-hidden="true">→</span>
         </a></li>
       ))}

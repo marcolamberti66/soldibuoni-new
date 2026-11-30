@@ -36,7 +36,7 @@ const altre = isNotizia ? (notizia(slug)?.guide || []).map((s) => GUIDE.find((g)
   <article class="art wrap">
     <nav class="art-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href={hub.url}>{hub.nome}</a> <span aria-hidden="true">/</span> {eyebrow}</nav>
     <header class="art-hd">
-      <h1 class="display art-t" set:html={titolo} />
+      <h1 class="display art-t" style={`view-transition-name: t-${slug}`} set:html={titolo} />
       <p class="art-lead">{lead}</p>
       {isNotizia ? (
         <p class="art-meta">Pubblicato il <time datetime={pubblicato}>{dataLunga(pubblicato, true)}</time>{aggiornato !== pubblicato && <> · aggiornato il <time datetime={aggiornato}>{dataLunga(aggiornato, true)}</time></>} · Redazione SoldiBuoni</p>

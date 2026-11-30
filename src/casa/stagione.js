@@ -33,13 +33,13 @@ const TUTTI = [
     id: 'interessi-mutuo', mesi: [1, 2, 3], quando: (c) => c.titolo === 'proprieta_mutuo',
     titolo: 'Certificazione interessi del mutuo',
     testo: 'Nei primi mesi dell\'anno la banca rende disponibile la certificazione degli interessi pagati: serve per la detrazione nel 730. Scaricala e conservala.',
-    categoria: 'mutuo',
+    categoria: 'mutuo', link: { href: '#/730', t: 'Apri il tuo 730' },
   },
   {
     id: '730-mutuo', mesi: [4, 5, 6], quando: (c) => c.titolo === 'proprieta_mutuo',
     titolo: '730: controlla gli interessi del mutuo',
     testo: 'Nel precompilato verifica che gli interessi passivi del mutuo sulla prima casa ci siano e siano corretti: valgono una detrazione del 19%.',
-    categoria: 'mutuo',
+    categoria: 'mutuo', link: { href: '#/730', t: 'Confronta con la nostra stima' },
   },
   {
     id: 'condizionatori', mesi: [5, 6], quando: () => true,
@@ -57,7 +57,43 @@ const TUTTI = [
     id: 'affitto-ricevute', mesi: [1, 2, 3], quando: (c) => c.titolo === 'affitto',
     titolo: 'Affitto: conserva le ricevute per il 730',
     testo: 'Per chi vive in affitto nell\'abitazione principale esistono detrazioni che dipendono dal reddito e dal tipo di contratto. Tieni a portata contratto e prove di pagamento.',
-    categoria: 'affitto',
+    categoria: 'affitto', link: { href: '#/730', t: 'Apri il tuo 730' },
+  },
+  {
+    id: '730-casa', mesi: [4, 5, 6, 7, 8, 9], quando: (c) => c.titolo !== 'proprieta_mutuo' && c.titolo !== 'affitto',
+    titolo: 'Il 730 della casa',
+    testo: 'Da fine aprile è disponibile il 730 precompilato, da inviare entro il 30 settembre. Le spese della casa dell\'anno scorso e i documenti da avere pronti sono riuniti in un\'unica pagina.',
+    categoria: 'imu', link: { href: '#/730', t: 'Apri il tuo 730' },
+  },
+  {
+    id: 'anno-casa', mesi: [12, 1], quando: () => true,
+    titolo: 'Com\'è andato l\'anno della casa',
+    testo: 'Il totale delle spese, voce per voce, il mese più pesante e il confronto con l\'anno prima, dalle bollette e dalle spese fisse che hai registrato.',
+    categoria: 'altro', link: { href: '#/anno', t: 'Vedi il riepilogo' },
+  },
+  {
+    id: 'canone-tv', mesi: [12, 1], quando: () => true,
+    titolo: 'Canone TV: la dichiarazione entro il 31 gennaio',
+    testo: 'Il canone di 90 euro arriva nella bolletta della luce. Se in casa non c\'è un televisore, la dichiarazione di non detenzione presentata entro il 31 gennaio vale per tutto l\'anno.',
+    categoria: 'luce', link: { href: '/guida/canone-rai-bolletta', t: 'Come si presenta' },
+  },
+  {
+    id: 'isee-bonus', mesi: [1, 2], quando: () => true,
+    titolo: 'Bonus sociale: serve un ISEE dell\'anno nuovo',
+    testo: 'Lo sconto su luce, gas, acqua e TARI arriva in automatico con un ISEE fino a 9.796 euro, o 20.000 con quattro figli a carico. Se pensi di averne diritto, presenta la DSU all\'INPS a inizio anno.',
+    categoria: 'luce', link: { href: '/guida/bonus-sociale-bollette', t: 'Chi ne ha diritto' },
+  },
+  {
+    id: 'riscaldamento-zona', mesi: [10, 11], quando: (c) => c.riscaldamento === 'gas_autonomo' || c.riscaldamento === 'pompa_calore',
+    titolo: 'Riscaldamento: date e ore dipendono dalla zona',
+    testo: 'Periodo di accensione e ore al giorno cambiano con la zona climatica del Comune; in casa la media non deve superare 20 gradi, più 2 di tolleranza.',
+    categoria: 'gas', link: { href: '/guida/riscaldamento-accensione', t: 'La tabella per zona' },
+  },
+  {
+    id: 'prezzo-luce', mesi: [1, 4, 7, 10], quando: () => true,
+    titolo: 'Nuovo trimestre, nuovo prezzo di riferimento della luce',
+    testo: 'ARERA aggiorna ogni tre mesi il prezzo di riferimento. Confrontalo con il tuo costo al kWh per capire se il tuo contratto è in linea.',
+    categoria: 'luce', link: { href: '/notizie', t: 'Le notizie del periodo' },
   },
 ];
 
