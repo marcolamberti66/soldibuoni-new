@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { NOTIZIE, dataNotizia } from '../../data/notizie.js';
+const notizie = [...NOTIZIE].sort((a, b) => b.data.localeCompare(a.data));
+const schema = [{ '@type': 'CollectionPage', name: 'Notizie sulle spese di casa', url: 'https://soldibuoni.it/notizie', hasPart: notizie.map((n) => ({ '@type': 'NewsArticle', headline: n.t, datePublished: n.data, url: 'https://soldibuoni.it/notizie/' + n.slug })) }];
+---
+<Layout title="Notizie su bollette, tasse sulla casa e mutui | SoldiBuoni" description="Le novità che cambiano le spese di casa: prezzi ARERA di luce e gas, scadenze di IMU e TARI, decisioni della BCE, nuove regole per i consumatori. Ogni notizia con la sua fonte." schema={schema}>
+  <section class="wrap nh">
+    <p class="eyebrow">Notizie</p>
+    <h1 class="display nh-t">Cosa cambia per<br /><em>le spese di casa</em></h1>
+    <p class="nh-s">Delibere, prezzi, scadenze e decisioni che toccano bollette, tasse sulla casa e mutui, con la data e la fonte. Per capire come funziona ogni spesa ci sono <a href="/guida">le guide</a>.</p>
+    <ol class="nl">
+      {notizie.map((n) => (
+        <li><a href={`/notizie/${n.slug}`}>
+          <time class="num nl-d" datetime={n.data}>{dataNotizia(n.data)}</time>
+          <span class="nl-b"><span class="eyebrow">{n.eb}</span><span class="nl-t">{n.t}</span><span class="nl-x">{n.d}</span></span>
+          <span class="nl-a" aria-hidden="true">→</span>
+        </a></li>
+      ))}
+    </ol>
+  </section>
+</Layout>
+<style>
+  .nh { padding-top: clamp(48px, 8vw, 96px); }
+  .nh-t { font-size: clamp(48px, 7.5vw, 96px); margin: 16px 0 22px; }
+  .nh-t em { color: var(--brass); }
+  .nh-s { font-size: 18px; max-width: 600px; }
+  .nh-s a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brass); }
+  .nl { list-style: none; margin-top: 56px; border-top: 1px solid var(--line-strong); }
+  .nl a { display: grid; grid-template-columns: 160px 1fr 40px; gap: 16px; align-items: start; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .nl-d { color: var(--brass); font-size: 14px; padding-top: 6px; }
+  .nl-b { display: flex; flex-direction: column; gap: 6px; }
+  .nl-t { font-family: var(--f-display); font-size: clamp(26px, 3vw, 38px); color: var(--ink); line-height: 1.08; }
+  .nl-x { font-size: 16px; max-width: 620px; }
+  .nl-a { font-size: 24px; color: var(--ink-3); padding-top: 8px; transition: transform .3s var(--ease); }
+  .nl a:hover .nl-a { transform: translateX(6px); color: var(--ink); }
+  @media (max-width: 640px) { .nl a { grid-template-columns: 1fr; gap: 8px; } .nl-a { display: none; } .nl-d { padding-top: 0; } }
+</style>

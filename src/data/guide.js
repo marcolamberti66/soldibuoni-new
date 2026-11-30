@@ -15,6 +15,11 @@ export const GUIDE = [
   { slug: 'autolettura-contatore', eb: 'Bollette', t: 'Autolettura del contatore luce e gas', d: 'Quali cifre leggere, quando serve e come evita i conguagli.', tema: 'bollette', hub: 'bollette' },
   { slug: 'cambiare-fornitore-luce-gas', eb: 'Bollette', t: 'Cambiare fornitore di luce e gas', d: 'Gratuito e senza interruzioni: cosa serve, il cambio della luce in un giorno dal 1° dicembre 2026, come valutare un\'offerta.', tema: 'bollette', hub: 'bollette' },
   { slug: 'internet-telefono', eb: 'Internet e telefono', t: 'Internet e telefono: quando finisce la promozione', d: 'Canone promozionale e di listino, attivazione, modem a rate e quando conviene cambiare.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'bonus-sociale-bollette', eb: 'Bonus sociale', t: 'Il bonus sociale su luce, gas e acqua', d: 'Automatico con ISEE fino a 9.796 euro: quanto vale per ogni servizio, come si ottiene e quanto dura.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'reclamo-bolletta', eb: 'Reclami', t: 'Come contestare una bolletta', d: 'Reclamo scritto, risposta entro 30 giorni, indennizzo automatico e conciliazione ARERA.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'bolletta-acqua', eb: 'Acqua', t: 'Come leggere la bolletta dell\'acqua', d: 'Acquedotto, fognatura e depurazione, quota fissa, fasce di consumo e tariffa agevolata.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'riscaldamento-accensione', eb: 'Riscaldamento', t: 'Quando si accendono i termosifoni', d: 'Date e ore per zona climatica, temperatura massima di 20 gradi e deroghe dei Comuni.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'canone-rai-bolletta', eb: 'Canone TV', t: 'Il canone RAI in bolletta', d: '90 euro l\'anno nella bolletta della luce: chi è esente e la dichiarazione entro il 31 gennaio.', tema: 'casa', hub: 'tasse-casa' },
 ];
 // Pagina principale di ogni gruppo: usata nelle briciole di pane e nei link.
 export const HUB = {

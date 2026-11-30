@@ -213,7 +213,7 @@ export function Casa({ stato, vai }) {
   const profilo = [TITOLO[casa.titolo], casa.persone ? (casa.persone >= 5 ? '5+' : casa.persone) + (casa.persone === 1 ? ' persona' : ' persone') : null].filter(Boolean).join(' · ');
   return (
     <section className="ca-page">
-      <Testata titolo="Altro" sotto="Strumenti, guide e impostazioni della casa." />
+      <Testata titolo="Altro" sotto="Strumenti, guide, notizie e impostazioni della casa." />
 
       <div className="ca-card flush ca-list ca-altro">
         <button className="ca-row" onClick={() => vai('dividi')}>
@@ -224,6 +224,11 @@ export function Casa({ stato, vai }) {
         <a className="ca-row" href="/guida">
           <span className="ca-altro-i"><Icona nome="libro" size={20} /></span>
           <span className="ca-row-main"><span className="ca-row-t">Guide</span><span className="ca-row-s">TARI, IMU, bollette, condominio, 730</span></span>
+          <Icona nome="freccia" size={18} />
+        </a>
+        <a className="ca-row" href="/notizie">
+          <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Notizie</span><span className="ca-row-s">Prezzi, scadenze e nuove regole del periodo</span></span>
           <Icona nome="freccia" size={18} />
         </a>
         <a className="ca-row" href="/strumenti">

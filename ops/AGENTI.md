@@ -32,12 +32,34 @@ Il contesto generale del progetto (prodotto, infrastruttura, decisioni, cose da 
 8. **Rapporto in italiano**, breve: cosa è cambiato, PR da approvare, cosa non è stato verificato,
    eventuali blocchi legali.
 
+## Guide e Notizie: cosa va dove
+
+Dal 30 novembre 2026 il sito ha due sezioni di testi:
+
+- **Guide** (`/guida/...`, `src/pages/guida/`, elenco in `src/data/guide.js`): formazione. Spiegano come
+  funziona una spesa della casa, come leggerla, come ridurla, a cosa stare attenti. Restano valide nel
+  tempo; i numeri che cambiano si leggono da `src/data`. Si aggiornano, non si datano.
+- **Notizie** (`/notizie/...`, `src/pages/notizie/`, elenco in `src/data/notizie.js`): informazione.
+  Raccontano un fatto datato (un nuovo prezzo ARERA, una decisione BCE, una delibera, una scadenza, una
+  legge) e cosa cambia per chi paga. Usano il modello `Articolo.astro` con `sezione="notizie"`,
+  `pubblicato` e `aggiornato` alla data reale, e nel campo `guide` di `notizie.js` da una a tre guide
+  collegate. I valori sono quelli del giorno della notizia e si scrivono nel testo, non si leggono da
+  `src/data`: una notizia non cambia quando cambia il dato. Non si cancellano e non si riscrivono: se
+  il fatto cambia, si pubblica una notizia nuova e si linka la vecchia.
+
+Regola per decidere: se il testo sarà ancora giusto tra un anno senza cambiare una parola, è una guida
+(o una parte di guida); se ha senso solo con una data accanto, è una notizia. Una guida può linkare la
+notizia più recente sullo stesso tema. Mai spostare una guida già indicizzata nelle notizie (o viceversa)
+senza un redirect 301 in `netlify.toml`.
+
 ## Esecuzione del lunedì: Dati + Qualità
 
 **Agente Dati.** Per ogni voce del calendario in `ops/registro.md` la cui data attesa è passata,
 controlla se il dato nuovo è uscito. Se sì, aggiorna il file in `src/data` (valore, periodo, data,
 fonte, url) e le date `aggiornato` delle guide che lo usano. Nel corpo della PR: tabella
 "voce | prima | ora | fonte (link) | data". Se il dato è in ritardo rispetto al calendario, lo segnala.
+Ogni dato nuovo che interessa chi paga (prezzo ARERA di luce o gas, decisione BCE, nuova soglia o
+legge) va anche nella sezione "Notizie: da scrivere" del registro, con fonte e data, per il giovedì.
 
 **Prezzi casa per città (quotazioni OMI, due volte l'anno).** Quando nel calendario del registro la
 data attesa del nuovo semestre OMI è passata, l'agente Dati controlla nei comunicati stampa
@@ -68,6 +90,19 @@ Corregge ciò che è sicuro correggere nella stessa PR; il resto va nel registro
 
 ## Esecuzione del giovedì: Contenuti e SEO + Legale + rapporto
 
+**Agente Notizie.** Ogni giovedì pubblica da una a tre notizie, mai zero se nella settimana c'è un
+fatto con una fonte primaria. Fonti da controllare: la sezione "Notizie: da scrivere" del registro
+(riempita dal lunedì), i comunicati stampa di ARERA, le decisioni della BCE (comunicati in italiano su
+bancaditalia.it), le novità dell'Agenzia delle Entrate e del Dipartimento delle Finanze su IMU, TARI,
+canone TV e 730, la Gazzetta Ufficiale per leggi e decreti sulla casa, il calendario delle scadenze
+(IMU 16 giugno e 16 dicembre, canone TV 31 gennaio, 730, prezzi ARERA a fine trimestre). Per ogni
+notizia: file in `src/pages/notizie/<slug>.astro`, voce in cima a `src/data/notizie.js`, titolo con il
+fatto e la data o il numero, prima frase che dice cosa è successo e quando, un paragrafo su cosa cambia
+per chi paga, link a una o più guide e allo strumento collegato, fonti con data. Lunghezza: da 250 a 500
+parole. Nessuna previsione e nessuna opinione su cosa faranno autorità o mercati. Se il fatto rende
+superata una frase di una guida, corregge anche la guida nella stessa PR. Aggiorna il registro (sezione
+"Notizie: da scrivere" e "Notizie: pubblicate").
+
 **Agente Contenuti e SEO.** Una modifica di sostanza a settimana, scelta dal registro (sezione
 "Contenuti: coda"): aggiornare la guida più vecchia o con dati cambiati, oppure scrivere una guida
 nuova su una ricerca reale legata alle spese di casa. Segue `STILE.md`, cita le fonti nella prop
@@ -75,7 +110,7 @@ nuova su una ricerca reale legata alle spese di casa. Segue `STILE.md`, cita le 
 pagine collegate. Aggiorna la coda nel registro.
 
 **Agente Legale.** Applica `ops/LEGALE.md` a:
-1. tutto ciò che c'è nella PR aperta degli agenti (dati del lunedì e contenuti del giovedì);
+1. tutto ciò che c'è nella PR aperta degli agenti (dati del lunedì, notizie e contenuti del giovedì);
 2. ogni altra modifica entrata in `main` dall'ultimo controllo (vedi registro: "Legale: ultimo commit
    controllato");
 3. due pagine esistenti a rotazione (registro: "Legale: rotazione").
@@ -88,6 +123,7 @@ terzi) lo scrive e suggerisce di sentire un legale.
 **Rapporto settimanale** (fine dell'esecuzione del giovedì), da inviare al proprietario:
 - PR da approvare, con link, e cosa contiene in tre righe;
 - dati aggiornati e dati in ritardo;
+- notizie pubblicate nella settimana (titoli) e notizie in coda;
 - esito legale (ok / da sistemare / bloccanti);
 - problemi trovati da Qualità ancora aperti;
 - cosa serve dal proprietario (accessi, decisioni).

@@ -1,0 +1,66 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const BONUS = 'https://www.arera.it/consumatori/bonus-sociale/bonus-sociale-per-disagio-economico';
+const SOGLIA = 'https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti';
+---
+<Articolo
+  slug="bonus-sociale-bollette"
+  title="Bonus sociale luce, gas e acqua 2026: ISEE 9.796 €, quanto vale e come si ottiene | SoldiBuoni"
+  description="Il bonus sociale per luce, gas, acqua e TARI si applica in automatico con un ISEE fino a 9.796 euro, o 20.000 euro con quattro figli a carico. Quanto vale per ogni servizio, come si ottiene e quanto dura."
+  eyebrow="Bonus sociale"
+  titolo="Il bonus sociale<br /><em>sulle bollette</em>"
+  lead="Il bonus sociale è uno sconto su luce, gas, acqua e TARI per le famiglie con ISEE basso. Non si chiede: basta presentare la DSU all'INPS e avere un ISEE fino a 9.796 euro, o fino a 20.000 euro con almeno quattro figli a carico. Lo sconto arriva in bolletta da solo."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'ARERA, comunicato del 23 gennaio 2026 (delibera 2/2026/R/com)', url: SOGLIA, nota: 'Soglia ISEE a 9.796 euro dal 1° gennaio 2026, 20.000 euro con almeno quattro figli a carico; misura dello sconto per ogni servizio' },
+    { t: 'ARERA, bonus sociale per disagio economico', url: BONUS, nota: 'Applicazione automatica, durata di 12 mesi, una fornitura per servizio, famiglie in condominio' },
+    { t: 'ARERA, bonus sociale rifiuti', url: 'https://www.arera.it/consumatori/bonus-sociale/bonus-sociale-per-disagio-economico/bonus-sociale-rifiuti-2-1' },
+  ]}
+>
+  <h2>Chi ne ha diritto</h2>
+  <p>Ha diritto al bonus il nucleo familiare con un'attestazione ISEE valida e:</p>
+  <ul>
+    <li>un ISEE fino a <strong>9.796 euro</strong>, per le attestazioni dal 1° gennaio 2026 (prima la soglia era 9.530 euro);</li>
+    <li>oppure un ISEE fino a <strong>20.000 euro</strong> se in famiglia ci sono almeno quattro figli a carico.</li>
+  </ul>
+  <p>ARERA aggiorna la soglia ogni tre anni in base all'inflazione. L'ultimo aggiornamento è la delibera 2/2026/R/com.</p>
+
+  <h2>Come si ottiene</h2>
+  <p>Presenti la Dichiarazione Sostitutiva Unica (DSU) all'INPS per avere l'ISEE, da solo sul sito dell'INPS o tramite un CAF. Se l'ISEE è entro la soglia, l'INPS e il Sistema Informativo Integrato individuano le forniture intestate a un componente del nucleo e il fornitore applica lo sconto. Non devi fare domanda né contattare il fornitore.</p>
+  <p class="note">Il bonus vale per 12 mesi. Per continuare a riceverlo serve un'attestazione ISEE aggiornata, quindi una nuova DSU.</p>
+
+  <h2>Quanto vale</h2>
+  <table>
+    <thead><tr><th>Servizio</th><th>Sconto</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Luce</strong></td><td>30% della spesa dell'utente medio, imposte comprese</td></tr>
+      <tr><td><strong>Gas</strong></td><td>15% della spesa, al netto delle imposte</td></tr>
+      <tr><td><strong>Acqua</strong></td><td>50 litri al giorno per ogni componente gratis, cioè 18,25 metri cubi l'anno a testa</td></tr>
+      <tr><td><strong>TARI</strong></td><td>25% della tassa, dall'anno successivo all'attestazione ISEE</td></tr>
+    </tbody>
+  </table>
+  <p>Per la luce lo sconto si calcola sulla spesa dell'utente medio, non sulla tua bolletta. Gli importi in euro cambiano con i prezzi e li pubblica ARERA.</p>
+
+  <h2>Le regole da sapere</h2>
+  <ul>
+    <li><strong>Una fornitura per servizio.</strong> Il bonus va su una sola utenza di luce, una di gas e una di acqua, intestate a un componente del nucleo ISEE.</li>
+    <li><strong>Vale anche in condominio.</strong> Chi ha il riscaldamento o l'acqua centralizzati ha diritto al bonus anche senza un contratto a proprio nome.</li>
+    <li><strong>Si sommano.</strong> Chi ha diritto riceve tutti i bonus insieme: luce, gas, acqua e TARI.</li>
+  </ul>
+  <p>ARERA prevede anche un bonus per chi ha gravi condizioni di salute e usa apparecchiature elettriche salvavita, con regole diverse: sono descritte sulla pagina dei bonus sociali di ARERA.</p>
+
+  <h2>Come controllare se lo ricevi</h2>
+  <p>Lo sconto compare in bolletta come voce separata. Se hai un ISEE entro la soglia e dopo qualche mese non lo vedi, controlla che la fornitura sia intestata a un componente del nucleo ISEE e chiedi al fornitore. Le voci della bolletta sono spiegate nelle guide su <a href="/guida/bolletta-luce">come leggere la bolletta della luce</a> e <a href="/guida/bolletta-gas">del gas</a>; per la TARI c'è la <a href="/guida/tari">guida sulla tassa sui rifiuti</a>.</p>
+  <p class="note">Con il <a href="/controlla-bolletta">controllo bolletta</a> vedi quanto paghi al kWh e se in bolletta compare uno sconto.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Il bonus sociale va richiesto?</h3>
+    <p>No. Basta presentare la DSU e avere un ISEE entro la soglia. Lo sconto arriva in bolletta in automatico.</p>
+    <h3>Qual è la soglia ISEE per il bonus nel 2026?</h3>
+    <p>9.796 euro per le attestazioni dal 1° gennaio 2026, oppure 20.000 euro per le famiglie con almeno quattro figli a carico.</p>
+    <h3>Quanto dura il bonus?</h3>
+    <p>Dodici mesi. Per continuare a riceverlo serve una nuova DSU con un ISEE ancora entro la soglia.</p>
+  </div>
+</Articolo>

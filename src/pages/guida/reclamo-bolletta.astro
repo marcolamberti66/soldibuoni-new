@@ -1,0 +1,73 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const RISPOSTA = 'https://www.arera.it/atlante-per-il-consumatore/gas/la-bolletta/errori-e-rettifiche/cosa-deve-contenere-la-risposta-a-un-reclamo-sullimporto-della-bolletta';
+const TICO = 'https://www.arera.it/fileadmin/allegati/docs/16/TICO_aggiornato_in_vigore_dal_1_ottobre_2025_01.pdf';
+---
+<Articolo
+  slug="reclamo-bolletta"
+  title="Reclamo per una bolletta sbagliata: come si fa, tempi di risposta e conciliazione ARERA | SoldiBuoni"
+  description="Come contestare una bolletta di luce, gas o acqua: il reclamo scritto, la risposta del fornitore entro 30 giorni, l'indennizzo automatico di 30 euro, il Servizio Conciliazione ARERA dopo 40 giorni."
+  eyebrow="Reclami"
+  titolo="Come contestare<br /><em>una bolletta</em>"
+  lead="Per contestare una bolletta di luce o gas si manda un reclamo scritto al venditore, che deve rispondere entro 30 giorni solari. Se non risponde, ti deve un indennizzo automatico. Se la risposta non ti convince, o non arriva entro 40 giorni, puoi chiedere una conciliazione al Servizio Conciliazione di ARERA."
+  aggiornato="2026-11-30"
+  pubblicato="2026-11-30"
+  fonti={[
+    { t: 'ARERA, Atlante per il consumatore: cosa deve contenere la risposta a un reclamo sull\'importo della bolletta', url: RISPOSTA, nota: 'Risposta entro 30 giorni solari, indennizzo base di 30 euro, accredito entro 60 giorni (90 con fatturazione quadrimestrale)' },
+    { t: 'ARERA, Testo integrato conciliazione (TICO), in vigore dal 1° ottobre 2025', url: TICO, nota: 'Artt. 3, 4 e 7: conciliazione obbligatoria prima del giudice, domanda dopo la risposta o dopo 40 giorni (50 per l\'acqua, 60 per i rifiuti), durata massima di 90 giorni' },
+    { t: 'Legge 27 dicembre 2017, n. 205, art. 1, commi 4 e seguenti', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-27;205', nota: 'Prescrizione di due anni per luce, gas e acqua' },
+  ]}
+>
+  <h2>Prima di scrivere: controlla la bolletta</h2>
+  <p>Molte bollette alte non sono errori ma conguagli, cioè ricalcoli di consumi stimati in passato. Prima del reclamo verifica tre cose:</p>
+  <ol>
+    <li><strong>Letture.</strong> La bolletta indica se i consumi sono "effettivi" o "stimati". Confronta l'ultima lettura con il numero sul contatore.</li>
+    <li><strong>Periodo.</strong> Una bolletta che copre più mesi del solito, o che ricalcola mesi già pagati, contiene un conguaglio.</li>
+    <li><strong>Prezzo.</strong> Dividi il totale per i kWh o gli Smc fatturati e confronta il risultato con le bollette precedenti. Un salto improvviso può dipendere dalla scadenza del prezzo fisso.</li>
+  </ol>
+  <p>Come si leggono le voci è spiegato nelle guide sulla <a href="/guida/bolletta-luce">bolletta della luce</a> e sul <a href="/guida/conguaglio-bolletta">conguaglio</a>.</p>
+
+  <h2>Come fare il reclamo</h2>
+  <p>Il reclamo va inviato per iscritto al <strong>venditore</strong>, cioè la società che ti manda la bolletta. Puoi usare il modulo del venditore, se lo trovi sul sito, oppure una lettera o un'email con:</p>
+  <ul>
+    <li>nome e cognome, indirizzo di fornitura e codice cliente;</li>
+    <li>codice POD per la luce o PDR per il gas;</li>
+    <li>numero e data della bolletta contestata;</li>
+    <li>cosa contesti e perché, con la lettura del contatore e la data in cui l'hai fatta, se il problema sono i consumi.</li>
+  </ul>
+  <p>Conserva la ricevuta dell'invio: da quella data partono i termini.</p>
+
+  <h2>I tempi e l'indennizzo</h2>
+  <table>
+    <thead><tr><th>Passaggio</th><th>Termine</th></tr></thead>
+    <tbody>
+      <tr><td>Risposta motivata del venditore</td><td>entro 30 giorni solari dal reclamo</td></tr>
+      <tr><td>Accredito di una somma pagata e non dovuta</td><td>entro 60 giorni solari, 90 con fatturazione ogni quattro mesi</td></tr>
+      <tr><td>Indennizzo per risposta in ritardo</td><td>30 euro, 60 se il ritardo supera il doppio del termine, 90 se supera il triplo</td></tr>
+    </tbody>
+  </table>
+  <p>La risposta deve riportare i controlli fatti e il loro esito. Se il venditore riconosce l'errore deve correggere la bolletta e restituire quanto pagato in più nella prima bolletta utile. L'indennizzo per il ritardo è automatico: non serve chiederlo.</p>
+
+  <h2>Se la risposta non ti convince: la conciliazione</h2>
+  <p>Puoi presentare una domanda al <strong>Servizio Conciliazione di ARERA</strong> quando la risposta del venditore non ti soddisfa, oppure quando sono passati 40 giorni dal reclamo senza risposta. Per l'acqua il termine è di 50 giorni, per i rifiuti di 60.</p>
+  <ul>
+    <li>La domanda si presenta online, con SPID o CIE. Chi non può usare il canale online può spedirla per posta o fax.</li>
+    <li>Il primo incontro, online, si tiene entro 40 giorni dalla domanda completa. La procedura deve chiudersi entro 90 giorni.</li>
+    <li>Puoi farti rappresentare da un'associazione dei consumatori.</li>
+  </ul>
+  <p>Per le liti con il fornitore la conciliazione è <strong>obbligatoria prima di andare dal giudice</strong>. In alternativa al servizio di ARERA puoi rivolgerti alle Camere di commercio o a un organismo di risoluzione delle controversie iscritto nell'elenco di ARERA.</p>
+
+  <h2>Consumi vecchi di oltre due anni</h2>
+  <p>Per luce, gas e acqua i consumi fatturati con più di due anni di ritardo sono prescritti (legge 205/2017), salvo che il ritardo dipenda da te. Se la bolletta li contiene puoi eccepire la prescrizione nel reclamo e non pagarli.</p>
+  <p class="note">In <a href="/casa">La tua casa</a> ogni bolletta caricata resta in archivio con consumi e prezzo: quando arriva una bolletta anomala hai già i confronti pronti.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Posso fare reclamo anche per la bolletta dell'acqua?</h3>
+    <p>Sì, al gestore del servizio idrico. Se la risposta non arriva o non ti convince, la conciliazione si può chiedere dopo 50 giorni dal reclamo. Come si legge la bolletta è spiegato nella <a href="/guida/bolletta-acqua">guida sulla bolletta dell'acqua</a>.</p>
+    <h3>Entro quanto deve rispondere il fornitore?</h3>
+    <p>Entro 30 giorni solari dal reclamo. Se risponde dopo, ti spetta un indennizzo automatico di almeno 30 euro.</p>
+    <h3>La conciliazione ARERA è obbligatoria?</h3>
+    <p>Sì, prima di fare causa al fornitore serve un tentativo di conciliazione, presso ARERA o presso uno degli altri organismi previsti.</p>
+  </div>
+</Articolo>
