@@ -17,7 +17,7 @@ const varAnno = (q4.p / q1.p - 1) * 100;
   pubblicato="2026-11-27"
   fonti={[
     { t: LUCE.fonte, url: LUCE.url, nota: `Prezzo di ${LUCE.periodo} (${eur(LUCE.prezzoKwh * 100, 2)} c€/kWh) e spesa annua 2026 del cliente tipo` },
-    { t: 'ARERA, comunicato del 25 giugno 2026 (luglio, agosto e settembre 2026), ripreso da Teleborsa', url: 'https://www.borsaitaliana.it/borsa/notizie/teleborsa/economia/elettricita-arera-prezzo-riferimento-utenti-vulnerabili-sale-del-46-207_2026-06-25_TLB.html', nota: `Prezzo di ${eur(LUCE_TRIMESTRI[2].p, 2)} c€/kWh` },
+    { t: 'ARERA, comunicato del 25 giugno 2026 (luglio, agosto e settembre 2026)', url: 'https://www.arera.it/fileadmin/allegati/com_stampa/26/Aggiornamento_Maggior_Tutela_III_trimestre_2026.pdf', nota: `Prezzo di ${eur(LUCE_TRIMESTRI[2].p, 2)} c€/kWh` },
     { t: 'ARERA, comunicato del 30 marzo 2026 (aprile, maggio e giugno 2026)', url: 'https://www.arera.it/fileadmin/allegati/com_stampa/26/Comunicato_ARERA_aggiornamento_Maggior_Tutela_II_trimestre_2026.pdf', nota: `Prezzo di ${eur(LUCE_TRIMESTRI[1].p, 2)} c€/kWh` },
     { t: 'ARERA, comunicato sul primo trimestre 2026', url: 'https://www.arera.it/en/comunicati-stampa/dettaglio/elettricita-maggior-tutela-27-i-trimestre-2026-clienti-vulnerabili-calo-principali-voci-bolletta', nota: `Prezzo di ${eur(LUCE_TRIMESTRI[0].p, 2)} c€/kWh` },
   ]}

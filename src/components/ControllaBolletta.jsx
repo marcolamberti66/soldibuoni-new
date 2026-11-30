@@ -4,6 +4,7 @@ import { mettiInAttesa } from '../casa/store.js';
 import { conta } from '../casa/dispositivo.js';
 import { CATEGORIE, RIFERIMENTO_ARERA, costoUnitarioPieno, eur, num, dataBreve, oggiISO } from '../casa/model.js';
 import { Icona, IconaCategoria } from './casa/ui.jsx';
+import CondividiRisultato from './casa/CondividiRisultato.jsx';
 
 // ─────────────────────────────────────────────────────────────
 // "Controlla la tua bolletta": un PDF o una foto, dieci secondi,
@@ -81,6 +82,7 @@ function Referto({ d }) {
           <p className="cb-big-k">Quanto paghi davvero</p>
           <p className="cb-big-v"><span className="num"><span className="cb-e">€</span>{eur(pieno, 3).replace(/^€\s*/, '')}</span><small>al {u}, tutto compreso</small></p>
           <p className="cb-big-s">È il totale della bolletta diviso i consumi: energia, trasporto, oneri, imposte e quota fissa. È il numero giusto per confrontare offerte diverse.</p>
+          <div className="cb-big-a"><CondividiRisultato d={d} origine="sito" /></div>
         </div>
       ) : null}
 
