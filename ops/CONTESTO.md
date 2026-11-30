@@ -95,6 +95,7 @@ Note operative:
 | 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
 | 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
 | 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
+| 20 (aperta) | Prezzi casa di `/affitto-vs-mutuo` dalle quotazioni OMI dell'Agenzia delle Entrate (CC-BY 4.0, servizio pubblico GEOPOI, script in `scripts/omi/`): 20 città, le 12 ritirate di nuovo online. Contiene #15 e #18; da pubblicare con loro in un solo deploy |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
