@@ -94,7 +94,7 @@ Note operative:
 | 14 | Verifica di tutte le cifre con fonti primarie, testi riscritti senza incisi con trattino, SEO, casa disegnata anche nell'app, cliente tipo ARERA aggiornato nell'app |
 | 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
 | 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
-| 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
+| 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -108,7 +108,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Tassi mutui | fisso 3,06%, variabile 2,75% | Facile.it, 17 novembre 2026, media di quattro offerte simulate (160.000 € in 30 anni) | metà dicembre |
 | Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
-| TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025: nessun URL stabile | edizione 2026 attesa tra novembre e dicembre |
+| TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025, comunicato del 24 novembre 2025 (il PDF non ha un URL stabile sul loro sito) | edizione 2026 attesa tra novembre e dicembre |
 | Affitto vs mutuo | 8 città | idealista settembre 2026, Immobiliare.it per Genova; le altre 12 città ritirate con redirect 301 | trimestrale |
 | Bonus casa | legge 199/2025; per il 2027 la proroga è nel DDL di Bilancio | Normattiva, Infobuild | gennaio 2027 |
 
@@ -124,8 +124,7 @@ Dati bloccati:
   aggiornato a mano (proprietario o sessione con Chrome).
 - Facile.it non risponde agli agenti (503 e timeout): se a metà dicembre resta così, i tassi medi non
   si aggiornano in automatico.
-- Dossier Rifiuti 2026 non ancora uscito; `FONTE_TARI` punta alla home di Cittadinanzattiva e non al
-  dossier.
+- Dossier Rifiuti 2026 non ancora uscito.
 
 Documento di riepilogo delle guide con tesi e fonti: https://claude.ai/artifact/3WWv4tVTMQuAqyoLZS1bNh
 
@@ -155,17 +154,27 @@ servizio riservato ai maggiorenni; vecchi contatti Brevo cancellati il 30 novemb
 
 Accordi sul trattamento dei dati (art. 28 GDPR), verificati il 30 novembre: con Supabase, Netlify,
 Anthropic e Brevo sono inclusi nei termini di servizio, senza firma separata; con Google Analytics
-risultano accettati il 28 marzo 2026. Manca solo la copia PDF di ciascuno per il registro.
+risultano accettati il 28 marzo 2026. Le copie PDF delle versioni pubbliche in vigore sono tra i file
+privati del progetto, cartella `dpa/` (scaricate il 30 novembre 2026). Non stanno nel repository, che è
+pubblico.
+
+Procedura per le violazioni dei dati (art. 33 e 34): `ops/VIOLAZIONI.md`. Il registro delle violazioni
+è tra i file privati del progetto (`legale/registro-violazioni.md`).
 
 Punti aperti, in ordine di importanza:
 
-1. **Titolare del trattamento non identificato** nell'informativa (art. 13 GDPR). Da conciliare con
-   l'anonimato, per esempio con una società titolare. Decisione del proprietario, da sentire con
-   commercialista o legale.
-2. **Classifica TARI** ripresa per intero da Cittadinanzattiva: possibile diritto sulle banche dati;
-   chiedere il permesso è la strada più semplice e apre un contatto per la promozione.
-3. **Procedura per le violazioni dei dati (art. 33)**: da scrivere.
-4. **Trasferimenti negli Stati Uniti**: oggi coperti dal Data Privacy Framework; appello pendente alla
+1. **Titolare del trattamento non identificato** nell'informativa (art. 13, par. 1, lett. a GDPR:
+   identità e dati di contatto). Oggi l'informativa dice "il proprietario del sito" e un'email, che non
+   basta. Verificato il 30 novembre: il punto resta aperto. Non dipende più dagli accordi con i
+   fornitori, che sono inclusi nei termini e non richiedono firma, ma l'obbligo di informativa resta, e
+   serve anche per notificare una violazione al Garante. Strade: indicare una persona fisica (perde
+   l'anonimato verso chi legge l'informativa) oppure una società titolare (il sito mostra la ragione
+   sociale; i soci restano visibili solo nel registro delle imprese). Decisione del proprietario, da
+   sentire con commercialista o legale.
+2. **Classifica TARI** ripresa per intero da Cittadinanzattiva: possibile diritto sulle banche dati
+   (L. 633/1941, artt. 102-bis e 102-ter). Bozza della richiesta di permesso pronta tra i file privati
+   del progetto (`legale/richiesta-cittadinanzattiva.md`), da inviare dal proprietario.
+3. **Trasferimenti negli Stati Uniti**: oggi coperti dal Data Privacy Framework; appello pendente alla
    Corte di giustizia (causa C-703/25 P).
 
 Bozza del registro dei trattamenti: https://claude.ai/artifact/XyNS5jPrxnqy4BSAPWZczS
@@ -204,10 +213,11 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 Spetta al proprietario:
 
 - Leggere il rapporto di giovedì 3 dicembre e, se va bene, scrivere "pubblica la PR degli agenti".
-- Decidere il titolare del trattamento (con commercialista o legale).
+- Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
+  che blocca davvero qualcosa (informativa e procedura per le violazioni).
+- Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).
 - Attivare l'autenticazione a due fattori su Brevo.
 - Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
-- Scaricare le copie PDF dei cinque DPA per il registro dei trattamenti.
 - Prezzi idealista e Immobiliare.it di ottobre per affitto vs mutuo: copiarli o aprire una sessione
   con Chrome.
 - Export mensile di Search Console (prestazioni e indicizzazione).
@@ -216,7 +226,6 @@ Spetta al proprietario:
 Può farlo Claude, su richiesta:
 
 - Lavorare le 174 pagine scansionate ma non indicizzate (rafforzarle o accorparle).
-- Scrivere la procedura per le violazioni dei dati e la richiesta di permesso a Cittadinanzattiva.
-- Trovare l'URL stabile del Dossier Rifiuti 2025 per `FONTE_TARI`.
+- Aggiornare l'informativa appena il titolare è deciso.
 - Avviare il mese 1 della strategia: inviti di Dividi, immagine da condividere, widget TARI.
 - Aggiornare questo file quando si chiude un lavoro importante.

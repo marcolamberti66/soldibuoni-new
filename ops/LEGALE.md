@@ -51,6 +51,9 @@ un avvocato.
   analisi non tecnici prima del consenso; rifiuto facile quanto l'accettazione.
 - **Email.** Promemoria e newsletter solo a chi le ha chieste, con disiscrizione in un clic
   (art. 130 Codice privacy).
+- **Violazioni dei dati.** Se una modifica o un controllo rivela un possibile incidente (chiave esposta,
+  regole di Supabase troppo larghe, dati visibili ad altri account), si applica `ops/VIOLAZIONI.md`: esito
+  **bloccante** e segnalazione immediata al proprietario.
 - **Documenti caricati.** Le bollette contengono dati personali (nome, indirizzo, codici POD e PDR):
   nessun dato di esempio reale nel repo, nei test o negli screenshot.
 

@@ -4,7 +4,8 @@
 // Le variazioni sono quelle pubblicate nel rapporto (calcolate sugli importi non arrotondati).
 export const FONTE_TARI = {
   nome: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe, Dossier Rifiuti 2025',
-  url: 'https://www.cittadinanzattiva.it/',
+  // Comunicato ufficiale di presentazione del rapporto, 24 novembre 2025 (il PDF non ha un URL stabile sul sito)
+  url: 'https://www.cittadinanzattiva.it/comunicati/17448-presentato-il-rapporto-2025-di-cittadinanzattiva-sui-rifiuti.html',
   data: 'novembre 2025',
   media: 340, media2024: 329,
   aree: { 'Nord': 290, 'Centro': 364, 'Sud e Isole': 385 },

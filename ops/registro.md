@@ -34,8 +34,9 @@ Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna
   tari (classifica e pagine città), affitto-vs-mutuo, mutuo, calcolo-stipendio, controlla-bolletta,
   poi le guide in ordine alfabetico
 - Punti aperti:
-  - Titolare del trattamento non identificato nell'informativa (GDPR art. 13): decisione del proprietario.
-  - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: valutare il diritto sulle banche dati.
+  - Titolare del trattamento non identificato nell'informativa (GDPR art. 13): decisione del proprietario. Verificato il 30 novembre: resta aperto anche se i DPA dei fornitori non richiedono firma.
+  - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: richiesta di permesso preparata il 30 novembre, da inviare dal proprietario. Finché non c'è risposta resta "da sistemare", non bloccante.
+  - Procedura per le violazioni dei dati: scritta il 30 novembre in `ops/VIOLAZIONI.md`.
 
 ## Search Console (letto dal proprietario o in sessione con browser; gli agenti cloud non vi accedono)
 
@@ -53,7 +54,6 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 - Export mensile di Search Console (prestazioni e indicizzazione) da caricare nella sessione, finché gli agenti non hanno accesso diretto.
 - Prezzi casa per città (`/affitto-vs-mutuo`): idealista e immobiliare.it bloccano la lettura automatica (403 anche dal browser). Il report di ottobre 2026 è uscito; per aggiornarlo serve che il proprietario copi i valori comunali o indichi una fonte leggibile.
 - Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
-- `FONTE_TARI` in `src/data/tari-2025.js` punta alla home di Cittadinanzattiva e non al dossier: trovare l'URL del Dossier Rifiuti 2025 o del PDF.
 - `/casa` non ha un `h1` e non è `noindex`: valutare se l'app deve stare nei risultati di ricerca.
 
 ## Qualità: ultimo controllo
@@ -64,3 +64,4 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 
 - 2026-11-29: impostata la gestione programmata (lunedì Dati e Qualità, giovedì Contenuti, Legale e rapporto).
 - 2026-11-30 (lunedì): Dati: BCE del 29 ottobre (tassi invariati) aggiunta alla guida mutuo fisso o variabile; Dossier Rifiuti 2026 non ancora uscito; prezzi idealista di ottobre non leggibili, valori lasciati a settembre. Gas, luce, tassi medi ed Euribor non ancora in scadenza. Qualità: sostituita una fonte sparita nella guida bolletta luce media; nessun altro errore. Revisione indipendente: entrambe le modifiche confermate sulle fonti.
+- 2026-11-30 (sessione con il proprietario): `ops/CONTESTO.md` e `ops/VIOLAZIONI.md` aggiunti; fonte TARI collegata al comunicato Cittadinanzattiva del 24 novembre 2025 (dati verificati: media 340 €, 2024 329 €, Nord 290 €, Sud 385 €, Catania 602 €, Cremona 196 €); copie dei DPA salvate tra i file privati del progetto; branch aggiornato con `main`.
