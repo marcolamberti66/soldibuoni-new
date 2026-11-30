@@ -10,6 +10,7 @@ import Panoramica from './Panoramica.jsx';
 import Aggiungi from './Aggiungi.jsx';
 import Voce from './Voce.jsx';
 import Dividi from './Dividi.jsx';
+import Dichiarazione730 from './Dichiarazione730.jsx';
 import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
 import Accesso from './Accesso.jsx';
 
@@ -29,7 +30,7 @@ const TABS = [
   { r: 'scadenze', l: 'Scadenze', i: 'calendario' },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
   { r: 'archivio', l: 'Spese', i: 'archivio' },
-  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi'] },
+  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi', '730'] },
 ];
 
 export default function CasaApp() {
@@ -95,6 +96,7 @@ export default function CasaApp() {
   else if (percorso === 'scadenze') vista = <Scadenze stato={stato} vai={vai} />;
   else if (percorso === 'archivio') vista = <Archivio stato={stato} vai={vai} />;
   else if (percorso === 'dividi') vista = <Dividi stato={stato} vai={vai} />;
+  else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
   else if (percorso === 'casa' || percorso === 'altro') vista = <Casa stato={stato} vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
 

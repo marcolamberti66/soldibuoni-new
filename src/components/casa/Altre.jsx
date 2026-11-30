@@ -226,6 +226,11 @@ export function Casa({ stato, vai }) {
           <span className="ca-row-main"><span className="ca-row-t">Guide</span><span className="ca-row-s">TARI, IMU, bollette, condominio, 730</span></span>
           <Icona nome="freccia" size={18} />
         </a>
+        <button className="ca-row" onClick={() => vai('730')}>
+          <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Il tuo 730</span><span className="ca-row-s">Interessi del mutuo, affitto, lavori e documenti da avere pronti</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
         <a className="ca-row" href="/notizie">
           <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
           <span className="ca-row-main"><span className="ca-row-t">Notizie</span><span className="ca-row-s">Prezzi, scadenze e nuove regole del periodo</span></span>

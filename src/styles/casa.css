@@ -684,3 +684,23 @@
 @media (prefers-reduced-motion: reduce) { .cr-wait { animation: none; } }
 .cr-piede { display: flex; justify-content: flex-end; }
 .cr-voce { margin-top: 14px; }
+
+/* Il tuo 730 */
+.ca-730-anni { display: flex; gap: 8px; margin: 4px 0 8px; }
+.ca-730 .ca-chip { border: 1px solid var(--line-strong); background: var(--card); border-radius: 999px; padding: 7px 14px; font-size: 14px; color: var(--ink); cursor: pointer; }
+.ca-730 .ca-chip.on { background: var(--ink); color: var(--paper, #f5f2ec); border-color: var(--ink); }
+.ca-730-ck { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.ca-730-ck + .ca-730-ck { border-top: 1px solid var(--line); }
+.ca-730-ck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); flex: none; }
+.ca-730 .ca-card p + p { margin-top: 8px; }
+.ca-730-row + .ca-730-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ca-730-list { margin: 8px 0 0 18px; font-size: 14.5px; }
+.ca-730-list li { margin: 4px 0; }
+.ca-730-docs { list-style: none; margin-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.ca-730-docs li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ca-730-azioni { margin: 24px 0 8px; }
+@media print {
+  .ca-tabs, .ca-730-azioni, .ca-730-anni, .ca-back, .hdr, .ftr, .ca-side { display: none !important; }
+  .ca-730 .ca-card { break-inside: avoid; border-color: #999; }
+}
+.ca-tip-l { display: inline-block; margin-top: 6px; font-size: 14px; }

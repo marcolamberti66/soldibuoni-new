@@ -204,7 +204,7 @@ export default function Panoramica({ stato, vai }) {
               {consigli.slice(0, 2).map((t) => (
                 <article className="ca-tip" key={t.id}>
                   <IconaCategoria cat={t.categoria} size={34} />
-                  <div><h3>{t.titolo}</h3><p>{t.testo}</p></div>
+                  <div><h3>{t.titolo}</h3><p>{t.testo}</p>{t.link && <a className="ca-link ca-tip-l" href={t.link.href}>{t.link.t}</a>}</div>
                 </article>
               ))}
             </div>
