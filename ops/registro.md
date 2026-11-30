@@ -47,6 +47,13 @@ Rilevazione del 30 novembre 2026, ultimi 28 giorni (1 a 28 novembre):
 - Sitemap: /sitemap-index.xml letta il 27 novembre (407 URL); /sitemap-0.xml vecchia, non esiste più (errore atteso).
 - Il tag di verifica `google-site-verification` in src/layouts/Layout.astro non va rimosso.
 
+Dettaglio letto in sessione con Chrome il 30 novembre 2026 (PR 18):
+- Dei 174 "scansionate ma non indicizzate", 138 sono vecchi URL con la barra finale (già 301 verso l'URL senza barra, scansionati da luglio a metà novembre); i 36 veri sono 32 mutuo per importo e durata, 2 stipendio, 2 affitto vs mutuo.
+- Delle 122 indicizzate, 103 sono ancora versioni con la barra: la migrazione dei segnali è in corso, non cambiare di nuovo il formato degli URL.
+- Tra le 56 "rilevate ma non indicizzate" ci sono le pagine principali /mutuo, /calcolo-stipendio, /affitto-vs-mutuo, /guida: prima della PR 18 non collegavano le pagine per importo.
+- Query su 3 mesi: con importo e durata posizione 6 a 12; con il solo importo ("mutuo 50000") posizione 75, da qui le pagine /mutuo/{importo}-euro della PR 18.
+- Dopo il deploy della PR 18: in Search Console avviare "Convalida correzione" su "Pagina scansionata, ma attualmente non indicizzata" e rimuovere la sitemap vecchia /sitemap-0.xml (azioni del proprietario o in sessione con browser). Prossima lettura utile: metà gennaio 2027.
+
 Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle che portano traffico e vanno tenute corrette per prime; le pagine "scansionate ma non indicizzate" indicano contenuti giudicati deboli o duplicati (probabilmente le pagine per importo e per città): rafforzarle o ridurle.
 
 ## Da decidere (per il proprietario)

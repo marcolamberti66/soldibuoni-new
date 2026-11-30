@@ -94,6 +94,7 @@ Note operative:
 | 14 | Verifica di tutte le cifre con fonti primarie, testi riscritti senza incisi con trattino, SEO, casa disegnata anche nell'app, cliente tipo ARERA aggiornato nell'app |
 | 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
 | 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
+| 18 (aperta) | SEO delle pagine per importo: 25 pagine mutuo per importo, pagine importo e durata con piano anno per anno, 55 combinazioni senza ricerche accorpate con 301 (da 180 a 150 pagine mutuo), stipendio per importo con paragrafo per fascia e CCNL corretto, link dalle pagine principali. Da pubblicare insieme alla 15 |
 | 15 (aperta) | Branch `agenti/setup`. Istruzioni degli agenti, checklist legale, registro, dati Search Console, questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì (30 novembre) ci ha aggiunto la decisione BCE del 29 ottobre nella guida mutuo e il comunicato ARERA al posto di un link morto nella guida bolletta luce media. Da pubblicare dopo il rapporto di giovedì 3 dicembre: un deploy, 15 crediti |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
@@ -187,9 +188,11 @@ indicizzate, 407 no (177 reindirizzamenti, 174 scansionate ma non indicizzate, 5
 indicizzate). Gli agenti programmati non accedono a Search Console: serve un export mensile del
 proprietario o una sessione con Chrome.
 
-Conseguenza: le pagine stipendio e mutuo per importo portano il traffico e vanno tenute corrette per
-prime; le pagine "scansionate ma non indicizzate" (probabilmente per importo e per città) vanno
-rafforzate o accorpate.
+Dettaglio (letto con Chrome il 30 novembre): 138 dei 174 "scansionate ma non indicizzate" sono vecchi
+URL con la barra finale, già reindirizzati; 103 delle 122 indicizzate sono ancora versioni con la barra
+(migrazione in corso, non cambiare formato). I 36 casi veri erano quasi tutti pagine mutuo per importo e
+durata: rafforzate e accorpate nella PR 18, che aggiunge anche le pagine per solo importo e i link dalle
+pagine principali. Dettagli e passi successivi in `ops/registro.md`.
 
 ## 9. Strategia per farlo conoscere (proposta, budget e tempo non ancora definiti)
 
@@ -220,12 +223,12 @@ Spetta al proprietario:
 - Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
 - Prezzi idealista e Immobiliare.it di ottobre per affitto vs mutuo: copiarli o aprire una sessione
   con Chrome.
-- Export mensile di Search Console (prestazioni e indicizzazione).
+- Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
+  correzione" sulle pagine scansionate ma non indicizzate e rimozione della sitemap vecchia /sitemap-0.xml.
 - Decidere se `/casa` deve stare nei risultati di ricerca (oggi senza `h1` e non `noindex`).
 
 Può farlo Claude, su richiesta:
 
-- Lavorare le 174 pagine scansionate ma non indicizzate (rafforzarle o accorparle).
 - Aggiornare l'informativa appena il titolare è deciso.
 - Avviare il mese 1 della strategia: inviti di Dividi, immagine da condividere, widget TARI.
 - Aggiornare questo file quando si chiude un lavoro importante.
