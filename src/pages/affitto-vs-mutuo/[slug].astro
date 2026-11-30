@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import SpeseCasa from '../../components/SpeseCasa.astro';
 import { cittaList, importiList, elaboraDati, fmt, YIELD_RANGE, FONTE_OMI } from './_logic.js';
 import { TASSI, fmtPerc } from '../../data/tassi.js';
 const TM = fmtPerc(TASSI.fisso);
@@ -203,6 +204,8 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
         </ul>
       </div>
     )}
+
+    <SpeseCasa />
 
     <div class="info-card">
       <h2 class="section-title" style={`color: ${d.color};`}>Domande frequenti</h2>

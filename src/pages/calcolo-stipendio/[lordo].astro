@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import SpeseCasa from '../../components/SpeseCasa.astro';
 import { TASSI } from '../../data/tassi.js';
 import { ISTAT } from '../../data/energia.js';
 import { stipendioSenzaLuogo, calcolaStipendio as calcolaConLuogo } from '../../lib/stipendio.js';
@@ -150,7 +151,7 @@ const faqJsonLd = {
     <!-- Header -->
     <header class="tool-head">
       <p class="eyebrow">Strumento</p>
-      <h1 class="display tool-title">Stipendio netto da <span style={`color: ${color};`}>{ralFmt} € lordi</span></h1>
+      <h1 class="display tool-title"><span style={`color: ${color};`}>{ralFmt} euro lordi</span>: quanti sono netti al mese</h1>
     </header>
     <p style="color: #8f897c; font-size: 13px; margin: 0 0 28px 0;">Calcolo aggiornato Legge di Bilancio 2026 · IRPEF 23/33/43% · INPS 9,19%</p>
 
@@ -286,6 +287,8 @@ const faqJsonLd = {
       </div>
       <p style="color: #6f6a5e; font-size: 13.5px; line-height: 1.55; margin: 0;">Alla rata vanno aggiunte le spese della casa: per una famiglia tipo luce, gas e TARI valgono da sole circa 250 € al mese ai prezzi di fine 2026, prima del condominio (<a href="/costi-casa" style={`color: ${color}; text-decoration: underline;`}>quanto costa mantenere una casa</a>). Per vedere il tuo conto reale, voce per voce, c'è <a href="/casa" style={`color: ${color}; text-decoration: underline;`}>La tua casa</a>, gratis.</p>
     </div>
+
+    <SpeseCasa intro={`Con circa ${fmt(quotaCasa)} € al mese per affitto o rata, le altre voci della casa vanno messe nel conto. Le principali, con i dati ufficiali più recenti:`} />
 
     <!-- CONFRONTO con stipendi adiacenti -->
     {(calcPrev || calcNext) && (

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import SpeseCasa from '../../components/SpeseCasa.astro';
 import { TASSI, fmtPerc } from '../../data/tassi.js';
 import { IMPORTI_MUTUO, DURATE_MUTUO, RAL_PAGINE, QUOTA_REDDITO, piano, rata, ralPerRata, piuVicino, eur } from '../../lib/mutuo.js';
 
@@ -34,7 +35,7 @@ const vicini = [IMPORTI_MUTUO[idx - 1], IMPORTI_MUTUO[idx + 1]].filter(Boolean);
 let title, description, h1, lead, faqs, crumbs;
 
 // ---------------------------------------------------------------- pagina per importo e durata
-let p, rv, primo, sorpasso, meta, residuoMeta, interessiEvitati, ral, ralLink, rv1, rv2, altreDurate;
+let detr, p, rv, primo, sorpasso, meta, residuoMeta, interessiEvitati, ral, ralLink, rv1, rv2, altreDurate;
 if (tipo === 'durata') {
   p = piano(importo, durata, TASSI.fisso);
   rv = rata(importo, durata, TASSI.variabile);
@@ -46,6 +47,7 @@ if (tipo === 'durata') {
   residuoMeta = p.anni[meta - 1].residuo;
   interessiEvitati = p.anni.slice(meta).reduce((s, a) => s + a.interessi, 0);
   ral = ralPerRata(p.rata);
+  detr = Math.min(primo.interessi, 4000) * 0.19;
   ralLink = piuVicino(RAL_PAGINE, ral);
   altreDurate = righe.filter((r) => r.d !== durata);
 
@@ -132,6 +134,11 @@ const schema = [
         </section>
 
         <section class="info-card">
+          <h2>Quanto recuperi con il 730</h2>
+          <p>Se il mutuo serve a comprare l'abitazione principale, detrai il 19% degli interessi pagati, fino a 4.000 € l'anno. Nel primo anno paghi {eur(primo.interessi)} € di interessi, quindi recuperi circa <strong>{eur(detr)} €</strong> (nostro calcolo, senza oneri accessori). La detrazione scende con gli interessi negli anni successivi. Requisiti e limiti per i redditi alti sono nella guida sulla <a href="/guida/detrazione-interessi-mutuo">detrazione degli interessi del mutuo</a>.</p>
+        </section>
+
+        <section class="info-card">
           <h2>Stesso importo, altre durate</h2>
           <div class="mt-tab">
             <table>
@@ -176,6 +183,8 @@ const schema = [
         </section>
       </>
     )}
+
+    <SpeseCasa intro={tipo === 'durata' ? `Alla rata di ${eur(p.rata)} € si aggiungono le spese della casa. Le voci principali, con i dati ufficiali più recenti:` : undefined} />
 
     <section class="info-card">
       <h2>Domande frequenti</h2>
