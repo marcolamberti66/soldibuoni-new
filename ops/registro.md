@@ -37,9 +37,20 @@ Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna
   - Titolare del trattamento non identificato nell'informativa (GDPR art. 13): decisione del proprietario.
   - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: valutare il diritto sulle banche dati.
 
+## Search Console (letto dal proprietario o in sessione con browser; gli agenti cloud non vi accedono)
+
+Rilevazione del 30 novembre 2026, ultimi 28 giorni (1 a 28 novembre):
+- 12 clic, 5.170 impressioni, CTR 0,2%, posizione media 12,2.
+- Query principali: stipendio netto da RAL ("ral 20000 netto", "quanti sono 26000 euro lordi") e mutuo per importo ("mutuo 200 mila euro", "mutuo 50000 euro"). Nessuna query sulle spese di casa tra le prime dieci.
+- Indicizzazione: 122 pagine indicizzate, 407 no (177 reindirizzamenti, 174 scansionate ma non indicizzate, 56 rilevate ma non indicizzate).
+- Sitemap: /sitemap-index.xml letta il 27 novembre (407 URL); /sitemap-0.xml vecchia, non esiste più (errore atteso).
+- Il tag di verifica `google-site-verification` in src/layouts/Layout.astro non va rimosso.
+
+Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle che portano traffico e vanno tenute corrette per prime; le pagine "scansionate ma non indicizzate" indicano contenuti giudicati deboli o duplicati (probabilmente le pagine per importo e per città): rafforzarle o ridurle.
+
 ## Da decidere (per il proprietario)
 
-- Collegare Google Search Console o fornire un export mensile, per lavorare la SEO sui dati reali.
+- Export mensile di Search Console (prestazioni e indicizzazione) da caricare nella sessione, finché gli agenti non hanno accesso diretto.
 - Prezzi casa per città (`/affitto-vs-mutuo`): idealista e immobiliare.it bloccano la lettura automatica (403 anche dal browser). Il report di ottobre 2026 è uscito; per aggiornarlo serve che il proprietario copi i valori comunali o indichi una fonte leggibile.
 - Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
 - `FONTE_TARI` in `src/data/tari-2025.js` punta alla home di Cittadinanzattiva e non al dossier: trovare l'URL del Dossier Rifiuti 2025 o del PDF.
