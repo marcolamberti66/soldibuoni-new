@@ -1,4 +1,6 @@
 ---
+import ElencoPagine from '../components/ElencoPagine.astro';
+import { cittaList, importiList } from './affitto-vs-mutuo/_logic.js';
 import Layout from '../layouts/Layout.astro';
 import { AffittoVsMutuo } from '../components/AffittoVsMutuo.jsx';
 
@@ -24,6 +26,8 @@ const topic = {
 
     <AffittoVsMutuo client:load color={topic.color} />
 
+    <ElencoPagine titolo="Per città" testo="Prezzi e canoni medi degli annunci, con la fonte e il mese." links={cittaList.map((c) => ({ href: `/affitto-vs-mutuo/${c}`, label: c.charAt(0).toUpperCase() + c.slice(1) }))} />
+    <ElencoPagine titolo="Per affitto mensile" links={importiList.map((a) => ({ href: `/affitto-vs-mutuo/${a}-euro`, label: `${a.toLocaleString('it-IT')} € al mese` }))} />
   </div>
 </Layout>
 
