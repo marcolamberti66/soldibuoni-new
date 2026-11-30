@@ -11,10 +11,10 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 | Luce, prezzo vulnerabili | `src/data/energia.js` (LUCE) e `src/data/stima-casa.js` (LUCE_TRIMESTRI) | ottobre a dicembre 2026, 0,4343 €/kWh | gennaio a marzo 2027, fine dicembre 2026 | comunicati stampa ARERA |
 | Tassi medi mutui | `src/data/tassi.js` | Facile.it, 17 novembre 2026 | metà dicembre 2026 | news mutui Facile.it |
 | Euribor e Eurirs | `src/data/tassi.js` | fixing 10 e 11 novembre 2026 | con i tassi medi | pagine Euribor ed Eurirs |
-| Decisioni BCE | guida mutuo fisso o variabile | settembre 2026 | prossima riunione di politica monetaria (verificare la data sul calendario BCE) | ecb.europa.eu |
+| Decisioni BCE | guida mutuo fisso o variabile | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
 | Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
-| TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026, attesa tra novembre e dicembre 2026: controllare | cittadinanzattiva.it |
-| Prezzi casa per città | `src/pages/affitto-vs-mutuo/_logic.js` | idealista settembre 2026; Immobiliare.it per Genova | aggiornamento trimestrale | report prezzi idealista |
+| TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026, attesa tra novembre e dicembre 2026: al 30 novembre non trovata | cittadinanzattiva.it |
+| Prezzi casa per città | `src/pages/affitto-vs-mutuo/_logic.js` | idealista settembre 2026; Immobiliare.it per Genova | report di ottobre 2026 uscito ma non leggibile dagli agenti (idealista e immobiliare.it rispondono 403): da aggiornare a mano | report prezzi idealista |
 | Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
 
 ## Contenuti: coda
@@ -40,7 +40,16 @@ Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna
 ## Da decidere (per il proprietario)
 
 - Collegare Google Search Console o fornire un export mensile, per lavorare la SEO sui dati reali.
+- Prezzi casa per città (`/affitto-vs-mutuo`): idealista e immobiliare.it bloccano la lettura automatica (403 anche dal browser). Il report di ottobre 2026 è uscito; per aggiornarlo serve che il proprietario copi i valori comunali o indichi una fonte leggibile.
+- Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
+- `FONTE_TARI` in `src/data/tari-2025.js` punta alla home di Cittadinanzattiva e non al dossier: trovare l'URL del Dossier Rifiuti 2025 o del PDF.
+- `/casa` non ha un `h1` e non è `noindex`: valutare se l'app deve stare nei risultati di ricerca.
+
+## Qualità: ultimo controllo
+
+- 2026-11-30: 400 pagine nella build, nessun link interno rotto, nessun titolo o description mancante o duplicato, JSON-LD valido ovunque. 17 pagine principali e l'app `/casa` (casa di prova) aperte con Playwright in locale e su soldibuoni.it: stato 200, nessun errore in console. robots.txt e sitemap-index.xml presenti. Bundle JS 1,2 MB in totale, il più grande `sync` 250 kB; nessuna immagine sopra 200 kB. Link esterni: 41, una fonte sparita (Teleborsa su borsaitaliana.it, sostituita con il PDF ARERA); 403 da agenziaentrate.gov.it solo dal terminale (dal browser 200).
 
 ## Diario
 
 - 2026-11-29: impostata la gestione programmata (lunedì Dati e Qualità, giovedì Contenuti, Legale e rapporto).
+- 2026-11-30 (lunedì): Dati: BCE del 29 ottobre (tassi invariati) aggiunta alla guida mutuo fisso o variabile; Dossier Rifiuti 2026 non ancora uscito; prezzi idealista di ottobre non leggibili, valori lasciati a settembre. Gas, luce, tassi medi ed Euribor non ancora in scadenza. Qualità: sostituita una fonte sparita nella guida bolletta luce media; nessun altro errore. Revisione indipendente: entrambe le modifiche confermate sulle fonti.
