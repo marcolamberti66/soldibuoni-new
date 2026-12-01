@@ -144,20 +144,19 @@ const jsonLdString = JSON.stringify(d.faqJsonLd);
               <div class="rate-label">Resto in affitto</div>
               <div class="rate-row"><span>Spesa mensile</span><strong>€ {fmt(val)}</strong></div>
               <div class="rate-row"><span>Liquidità iniziale</span><span>€ 0</span></div>
-              <div class="rate-row"><span>Equity dopo 25 anni</span><span>€ 0</span></div>
-              <div class="rate-row"><span>Anticipo investito ne diventa</span><span>—</span></div>
-              <div class="rate-row rate-row-total"><span>Tot. canoni 30 anni*</span><strong>€ {fmt(Math.round(val * 12 * (Math.pow(1.015, 30) - 1) / 0.015))}</strong></div>
+              <div class="rate-row"><span>Casa di proprietà dopo 25 anni</span><span>€ 0</span></div>
+              <div class="rate-row rate-row-total"><span>Canoni pagati in 25 anni*</span><strong>€ {fmt(Math.round(val * 12 * (Math.pow(1.015, 25) - 1) / 0.015))}</strong></div>
             </div>
             <div class="rate-box" style={`border-left: 4px solid ${d.color};`}>
               <div class="rate-label">Compro casa</div>
               <div class="rate-row"><span>Rata mensile</span><strong>€ {fmt(d.rata)}</strong></div>
               <div class="rate-row"><span>Liquidità iniziale</span><span>€ {fmt(d.anticipo + d.speseAcq)}</span></div>
-              <div class="rate-row"><span>Equity dopo 25 anni</span><span>€ {fmt(d.prezzoTotale)}</span></div>
-              <div class="rate-row"><span>Manutenzione 30 anni (~1%/yr)</span><span>€ {fmt(Math.round(d.prezzoTotale * 0.30))}</span></div>
-              <div class="rate-row rate-row-total"><span>Tot. esborsi 25 anni</span><strong>€ {fmt(Math.round(d.rata * 12 * 25 + d.anticipo + d.speseAcq))}</strong></div>
+              <div class="rate-row"><span>Casa di proprietà dopo 25 anni (valore di oggi)</span><span>€ {fmt(d.prezzoTotale)}</span></div>
+              <div class="rate-row"><span>Manutenzione in 25 anni (1% del valore l'anno)*</span><span>€ {fmt(Math.round(d.prezzoTotale * 0.25))}</span></div>
+              <div class="rate-row rate-row-total"><span>Rate, anticipo e spese in 25 anni</span><strong>€ {fmt(Math.round(d.rata * 12 * 25 + d.anticipo + d.speseAcq))}</strong></div>
             </div>
           </div>
-          <p class="note-text">* Canoni cumulati con indicizzazione ISTAT al +1,5%/anno.</p>
+          <p class="note-text">* Nostre ipotesi: canone che cresce dell'1,5% l'anno, manutenzione pari all'1% del valore della casa ogni anno.</p>
         </>
       )}
     </div>

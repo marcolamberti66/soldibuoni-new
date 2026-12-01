@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { dataBreve, dataDoc, oggiISO } from '../../casa/model.js';
 import { finestraDisdetta, GARANZIA_LEGALE } from '../../casa/registro.js';
 import { Campo, Icona } from './ui.jsx';
+import { conta } from '../../casa/dispositivo.js';
 import { Testata } from './Aggiungi.jsx';
 
 // Lettere pronte: disdetta, reclamo, amministratore, garanzia. Il testo si compone dai dati
@@ -34,7 +35,7 @@ const MODELLI = {
     proposte: ["Le chiedo il dettaglio dell'ultimo addebito, che risulta più alto delle rate precedenti, con l'indicazione della delibera che lo ha approvato.", "Le chiedo copia del verbale dell'ultima assemblea.", 'Le chiedo copia del rendiconto e del riparto dell\'ultimo esercizio.'],
   },
   garanzia: {
-    t: 'Richiesta di intervento in garanzia', d: 'Al venditore, per un difetto che si manifesta entro due anni dalla consegna.',
+    t: 'Richiesta di intervento in garanzia', d: 'Al venditore, per un difetto che si manifesta entro due anni dalla consegna. Per farla valere in giudizio hai 26 mesi dalla consegna (Codice del consumo, art. 133, comma 3).',
     campi: [['destinatario', 'Venditore (negozio o sito)'], ['prodotto', 'Prodotto, marca e modello'], ['seriale', 'Numero di serie'], ['acquisto', 'Data di consegna', 'date'], ['difetto', 'Il difetto', 'area']],
     oggetto: (f) => `Difetto di conformità: ${o(f.prodotto)}`,
     testo: (f) => `Spettabile ${o(f.destinatario)},\n\nil ${data(f.acquisto)} ho ricevuto da voi il prodotto ${o(f.prodotto)}${f.seriale ? `, numero di serie ${f.seriale}` : ''}.\n\nIl prodotto presenta il seguente difetto:\n${o(f.difetto)}\n\nPoiché il difetto si è manifestato entro due anni dalla consegna, vi chiedo di ripristinare la conformità del bene ai sensi del Codice del consumo (art. 133 e seguenti). Allego la prova d'acquisto.\n\n${o(f.luogo)}, ${data(oggiISO())}\n\n${o(f.nome)}`,
@@ -81,7 +82,7 @@ export default function Lettere({ stato, vai, iniziale }) {
   const m = MODELLI[tipo];
   const testo = m.testo(f);
   const oggetto = m.oggetto(f);
-  const copia = async () => { try { await navigator.clipboard.writeText(`Oggetto: ${oggetto}\n\n${testo}`); setCopiato(true); } catch { /* niente appunti */ } };
+  const copia = async () => { try { await navigator.clipboard.writeText(`Oggetto: ${oggetto}\n\n${testo}`); setCopiato(true); conta('lettera', tipo); } catch { /* niente appunti */ } };
 
   return (
     <section className="ca-page ca-lettera">
@@ -109,7 +110,7 @@ export default function Lettere({ stato, vai, iniziale }) {
           <pre className="ca-reg-pre ca-lett-pre">{testo}</pre>
           <div className="ca-reg-act">
             <button className="btn btn-ink ca-sm" onClick={copia}>{copiato ? 'Copiato' : 'Copia il testo'}</button>
-            <a className="btn btn-line ca-sm" href={`mailto:?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(testo)}`}>Apri nell'email</a>
+            <a className="btn btn-line ca-sm" onClick={() => conta('lettera', tipo)} href={`mailto:?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(testo)}`}>Apri nell'email</a>
           </div>
           <p className="ca-muted small">Per una disdetta conta la prova dell'invio: usa PEC o raccomandata con ricevuta di ritorno se il contratto lo chiede. I tuoi dati restano su questo dispositivo e non vengono salvati.</p>
           {m.guida && <a className="ca-link" href={m.guida.href}>{m.guida.t} →</a>}

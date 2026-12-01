@@ -24,7 +24,8 @@ export const YIELD_RANGE = { min: perYield[0], max: perYield[perYield.length - 1
 
 export const importiList = [400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1700, 2000, 2200, 2500, 3000];
 
-export function fmt(n) { return new Intl.NumberFormat('it-IT').format(n); }
+// useGrouping 'always': in italiano Intl non separa le migliaia sotto 10.000 (4953 invece di 4.953).
+export function fmt(n) { return new Intl.NumberFormat('it-IT', { useGrouping: 'always' }).format(n); }
 
 function rataMensile(C, anni, tassoPerc) {
   const i = tassoPerc / 100 / 12;

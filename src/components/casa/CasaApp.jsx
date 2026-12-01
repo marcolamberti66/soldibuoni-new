@@ -55,6 +55,19 @@ export default function CasaApp() {
   useApertura();
   const acc = useAccount();
   const [invito, setInvito] = useState(null);
+  // Il titolo statico di /casa serve a chi legge la pagina senza JavaScript (motori di ricerca):
+  // quando l'app parte ogni schermata ha il suo h1, quindi quello statico si toglie.
+  useEffect(() => { document.getElementById('casa-h1')?.remove(); }, []);
+  // Quali schermate si usano: una volta per sessione per ciascuna, senza altri dati.
+  useEffect(() => {
+    const nome = rotta.split('?')[0].split('/')[0] || 'casa';
+    try {
+      const viste = JSON.parse(sessionStorage.getItem('sb_schermate') || '[]');
+      if (viste.includes(nome)) return;
+      sessionStorage.setItem('sb_schermate', JSON.stringify([...viste, nome]));
+    } catch (_) { return; }
+    conta('schermata', nome);
+  }, [rotta]);
   useEffect(() => {
     // Link d'invito: /casa?invito=CODICE. Il codice resta in memoria anche se l'accesso
     // passa dal link nell'email, che riporta su /casa senza parametri.

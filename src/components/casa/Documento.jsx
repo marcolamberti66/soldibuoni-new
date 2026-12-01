@@ -138,7 +138,7 @@ export function RigaDocumento({ d, onApri }) {
       <span className="ca-row-main">
         <span className="ca-row-t">{d.fornitore || c.label}</span>
         <span className="ca-row-s">
-          {d.periodo_dal && d.periodo_al ? `${dataBreve(d.periodo_dal)} – ${dataBreve(d.periodo_al)}` : d.scadenza_pagamento ? 'Scadenza ' + dataBreve(d.scadenza_pagamento) : 'Senza date'}
+          {d.periodo_dal && d.periodo_al ? `Dal ${dataBreve(d.periodo_dal)} al ${dataBreve(d.periodo_al)}` : d.scadenza_pagamento ? 'Scadenza ' + dataBreve(d.scadenza_pagamento) : 'Senza date'}
           {d.consumo ? ` · ${num(d.consumo)} ${d.unita || c.unita || ''}` : ''}
         </span>
       </span>
