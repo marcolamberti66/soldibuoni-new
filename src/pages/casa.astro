@@ -14,6 +14,7 @@ const notizie = NOTIZIE.slice(0, 4);
   description="Scadenzario gratuito delle spese di casa: carica le bollette con una foto, vedi quanto spendi al mese e ricevi un avviso prima di ogni pagamento."
   app
 >
+  <h1 id="casa-h1" class="casa-h1-statico">La tua casa: scadenzario gratuito delle spese di casa</h1>
   <CasaApp client:only="react" />
   <noscript><div class="wrap" style="padding:64px 0">Per usare “La tua casa” serve JavaScript attivo.</div></noscript>
   <aside class="casa-leggi" aria-label="Guide e notizie">
@@ -36,6 +37,7 @@ const notizie = NOTIZIE.slice(0, 4);
   </aside>
 </Layout>
 <style>
+  .casa-h1-statico { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .casa-leggi { border-top: 1px solid var(--line); background: var(--paper-2); padding: 40px clamp(20px, 4vw, 40px) calc(var(--tab-h, 72px) + 40px); }
   @media (min-width: 900px) { .casa-leggi { padding: 48px 40px 56px calc(220px + 40px); } }
   .casa-leggi-in { max-width: 1100px; display: grid; gap: 36px; }

@@ -144,7 +144,9 @@ const EVENTI = new Set(['apertura', 'onboarding', 'bolletta_letta', 'bolletta_er
   'account', 'push_attivate', 'app_installata', 'invito_install', 'condivisione',
   'controllo', 'controllo_errore', 'controllo_casa', 'sezione_condivisa', 'invito_creato', 'invito_accettato',
   'dividi_attivato', 'spesa_divisa', 'rimborso', 'sollecito',
-  'immagine_condivisa', 'dividi_link', 'dividi_link_aperto', 'widget_tari']);
+  'immagine_condivisa', 'dividi_link', 'dividi_link_aperto', 'widget_tari',
+  // Migrazione 8: letture confermate di documenti diversi dalle bollette, schermate e funzioni nuove.
+  'spesa_letta', 'schermata', 'registro_voce', 'lettera', 'quanto_costa']);
 
 if (finestra) window.sbConta = (n, d) => conta(n, d);
 

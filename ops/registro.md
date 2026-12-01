@@ -76,7 +76,7 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 
 - Export mensile di Search Console (prestazioni e indicizzazione) da caricare nella sessione, finché gli agenti non hanno accesso diretto.
 - Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
-- `/casa` non ha un `h1` e non è `noindex`: valutare se l'app deve stare nei risultati di ricerca.
+- `/casa`: dal 1° dicembre ha un h1 statico; resta da decidere se deve stare nei risultati di ricerca (raccomandazione: sì).
 
 ## Qualità: ultimo controllo
 
@@ -89,3 +89,4 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 - 2026-11-30 (sessione con il proprietario): `ops/CONTESTO.md` e `ops/VIOLAZIONI.md` aggiunti; fonte TARI collegata al comunicato Cittadinanzattiva del 24 novembre 2025 (dati verificati: media 340 €, 2024 329 €, Nord 290 €, Sud 385 €, Catania 602 €, Cremona 196 €); copie dei DPA salvate tra i file privati del progetto; branch aggiornato con `main`.
 - 2026-11-30: prezzi casa passati da idealista alle quotazioni OMI dell'Agenzia delle Entrate (licenza CC-BY 4.0, scaricabili senza credenziali dal servizio pubblico GEOPOI). Rimesse online le 12 città ritirate, ora 20. Script in `scripts/omi/`, dati grezzi in `ops/omi/`.
 - 2026-11-30 (sessione con il proprietario): guide e notizie separate. Le 15 guide esistenti erano tutte formative e restano agli stessi URL (nessun redirect); nuova sezione `/notizie` con 4 notizie; 5 guide nuove (bonus sociale, bolletta acqua, reclamo bolletta, accensione riscaldamento, canone RAI); regole e agente Notizie in `ops/AGENTI.md`.
+- 2026-12-01 (sessione con il proprietario, audit): 9 deploy di produzione in 18 ore tra il 30 novembre e il 1° dicembre (135 crediti), raggruppabili in 3; da ora al massimo un deploy al giorno. Guide e notizie erano sparite dall'app con la PR 27 (seconda volta): aggiunto `scripts/controllo-seo.mjs` alla build. Il branch `agenti/setup` della PR 15 già pubblicata faceva leggere file vecchi: cancellato, regola in `ops/AGENTI.md` cambiata (conta la PR aperta, non il branch). /mutuo pubblicava testi del vecchio sito senza fonti (`src/data.js`, eliminato). Limite di deducibilità della previdenza complementare 5.300 € dal 2026 (d.lgs. 252/2005, art. 8, c. 4, verificato su Normattiva). Codice del consumo art. 133 verificato su Normattiva: nel testo in vigore non c'è più il termine di due mesi per la denuncia del difetto; prescrizione 26 mesi (c. 3). Il punto "prezzi idealista di ottobre" è superato dalle quotazioni OMI.

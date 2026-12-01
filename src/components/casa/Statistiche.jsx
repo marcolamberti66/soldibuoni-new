@@ -4,7 +4,7 @@ import { sb } from '../../casa/sync.js';
 // Pagina riservata: legge gli eventi anonimi tramite funzioni del database
 // che rispondono solo agli account presenti nella tabella "amministratori".
 
-const FASCE = [['giorno0', 'Primo giorno'], ['g1-7', '1–7 giorni'], ['g8-30', '8–30 giorni'], ['g31-90', '1–3 mesi'], ['g90+', 'Oltre 3 mesi']];
+const FASCE = [['giorno0', 'Primo giorno'], ['g1-7', 'Da 1 a 7 giorni'], ['g8-30', 'Da 8 a 30 giorni'], ['g31-90', 'Da 1 a 3 mesi'], ['g90+', 'Oltre 3 mesi']];
 const COLONNE = [
   ['controllo', 'Controlli bolletta'], ['controllo_casa', 'Da controllo a casa'],
   ['apertura', 'Aperture'], ['ritorni', 'Di chi torna'], ['app', 'Da app'], ['onboarding', 'Nuove case'], ['invito_accettato', 'Case condivise'], ['sezione_condivisa', 'Sezioni condivise'], ['dividi_attivato', 'Conti avviati'], ['spesa_divisa', 'Spese divise'],
@@ -77,9 +77,19 @@ export default function Statistiche() {
       ['Immagini del controllo bolletta condivise', ultimi(30, 'immagine_condivisa', (r) => !r.dettaglio?.endsWith('annullato'))],
       ['Visualizzazioni del widget TARI', ultimi(30, 'widget_tari')],
     ];
+    // Funzioni: quante volte si apre ogni schermata (una per sessione) e quanto si usano gli strumenti nuovi.
+    const schermate = new Map();
+    for (const r of righe) if (r.nome === 'schermata' && r.giorno > da(30)) schermate.set(r.dettaglio || '?', (schermate.get(r.dettaglio || '?') || 0) + Number(r.n));
+    const funzioni = [
+      ['Documenti diversi dalle bollette letti e confermati', ultimi(30, 'spesa_letta')],
+      ['Voci aggiunte al registro della casa', ultimi(30, 'registro_voce')],
+      ['Lettere copiate o aperte nell\'email', ultimi(30, 'lettera')],
+      ['Gesti guardati in Quanto costa davvero', ultimi(30, 'quanto_costa')],
+      ...[...schermate.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => [`Schermata ${k}`, n]),
+    ];
     const siti = [...host.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     return {
-      diffusione, siti,
+      diffusione, siti, funzioni,
       oggi,
       aperture7: ultimi(7, 'apertura'),
       ritorni7: ultimi(7, 'apertura', (r) => r.dettaglio && !r.dettaglio.startsWith('giorno0')),
@@ -134,6 +144,14 @@ export default function Statistiche() {
           {c.diffusione.map(([l, v]) => <li key={l}><span>{l}</span><b className="num">{n0(v)}</b></li>)}
         </ul>
         <p className="st-nota">{c.siti.length ? 'Siti che mostrano il widget: ' + c.siti.map(([h, n]) => `${h} (${n0(n)})`).join(', ') + '.' : 'Nessun sito mostra ancora il widget TARI.'} Questi conteggi partono dopo la migrazione 6 su Supabase.</p>
+      </section>
+
+      <section className="st-diff">
+        <h2 className="st-h">Funzioni <small>ultimi 30 giorni</small></h2>
+        <ul className="st-barre st-diff-l">
+          {c.funzioni.map(([l, v]) => <li key={l}><span>{l}</span><b className="num">{n0(v)}</b></li>)}
+        </ul>
+        <p className="st-nota">Questi conteggi partono dopo la migrazione 8 su Supabase.</p>
       </section>
 
       <h2 className="st-h">Settimana per settimana</h2>

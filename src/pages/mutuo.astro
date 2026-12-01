@@ -2,11 +2,16 @@
 import ElencoPagine from '../components/ElencoPagine.astro';
 import { IMPORTI_MUTUO } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
-import { TOPICS } from '../data.js';
-import { TASSI, fmtPerc } from '../data/tassi.js';
+import { TASSI, fmtPerc, irsPer } from '../data/tassi.js';
+import { QUOTA_REDDITO } from '../lib/mutuo.js';
 const F = TASSI.fisso.toFixed(2), V = TASSI.variabile.toFixed(2);
 
-const topic = TOPICS.mutuo;
+// Esempio dello spread: 200.000 € in 30 anni, tasso fisso medio del mese contro lo stesso tasso più 0,5 punti. Nostro calcolo.
+const rata = (c, tan, anni) => { const i = tan / 100 / 12, n = anni * 12; return (c * i) / (1 - Math.pow(1 + i, -n)); };
+const eur = (n) => Math.round(n).toLocaleString('it-IT');
+const diffSpread = (rata(200000, TASSI.fisso + 0.5, 30) - rata(200000, TASSI.fisso, 30)) * 360;
+const topic = { color: '#17150f' };
+const pct = Math.round(QUOTA_REDDITO * 100);
 ---
 
 <Layout schema={[{ '@type': 'WebApplication', name: 'Simulatore rata mutuo', url: 'https://soldibuoni.it/mutuo', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'it-IT', description: 'Calcola la rata mensile del mutuo a tasso fisso o variabile con i tassi medi del mese, gli interessi totali e il piano di ammortamento.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } }, { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Come si calcola la rata del mutuo?', acceptedAnswer: { '@type': 'Answer', text: "Con la formula dell'ammortamento alla francese: rata = capitale × tasso mensile / (1 − (1 + tasso mensile) elevato a − numero di rate). Il simulatore la calcola per importo, durata e tasso." } }, { '@type': 'Question', name: 'Meglio tasso fisso o variabile?', acceptedAnswer: { '@type': 'Answer', text: "Il fisso dà una rata che non cambia mai; il variabile segue l'Euribor e può scendere o salire. Conviene il fisso se un aumento della rata ti metterebbe in difficoltà." } }] }]} title="Calcola la rata del mutuo: simulatore gratuito | SoldiBuoni" description="Simula la rata del mutuo casa. Confronta durate e tassi, visualizza il piano di ammortamento e scopri quanto paghi davvero di interessi.">
@@ -58,7 +63,7 @@ const topic = TOPICS.mutuo;
           </div>
         </div>
         <input type="range" id="tasso-slider" min="1.0" max="6.0" step="0.01" value={F} class="calc-slider">
-        <div class="calc-range"><span>1.0%</span><span>6.0%</span></div>
+        <div class="calc-range"><span>1%</span><span>6%</span></div>
         <p style="font-size: 12.5px; color: #57534a; margin: 8px 0 0;">Fisso e Variabile partono da {fmtPerc(TASSI.fisso)} e {fmtPerc(TASSI.variabile)}: <a href={TASSI.fonteUrl} rel="noopener" style="color: inherit;">{TASSI.fonte}</a>, {TASSI.fonteNota}.</p>
       </div>
 
@@ -89,8 +94,8 @@ const topic = TOPICS.mutuo;
       </div>
 
       <!-- REDDITO CONSIGLIATO -->
-      <div id="reddito-box" class="reddito-box">
-        <p>Per una rata di <strong id="reddito-rata">€726</strong>/mese, il reddito netto consigliato è almeno <strong id="reddito-min">€2.074</strong>/mese (regola del 35%).</p>
+      <div id="reddito-box" class="reddito-box" data-quota={QUOTA_REDDITO}>
+        <p>Per una rata di <strong id="reddito-rata">€726</strong>/mese, il reddito netto consigliato è almeno <strong id="reddito-min">€2.074</strong>/mese (rata al {pct}% del netto, nostra convenzione prudente).</p>
       </div>
 
       <!-- CONFRONTO DURATE -->
@@ -119,34 +124,39 @@ const topic = TOPICS.mutuo;
       </div>
 
       <p style="font-size: 11px; color: #8f897c; margin-top: 14px; font-style: italic; text-align: center;">
-        * Simulazione indicativa. Il TAEG reale include spese di istruttoria, perizia e assicurazioni.
-        Consulta sempre più istituti prima di decidere.
+        Simulazione indicativa. Il TAEG reale comprende anche istruttoria, perizia e assicurazioni obbligatorie.
       </p>
     </div>
 
     <div id="tab-capire" class="tab-content" style="display: none;">
-      <h2 style="font-family: var(--f-display); font-size: 24px; color: #17150f; margin-bottom: 24px;">{topic.capire.title}</h2>
-      {topic.capire.content.map((c) => (
-        <div style="background: #fbfaf7; border-radius: 14px; padding: 24px; margin-bottom: 14px; border: 1px solid #e6e0d4;">
-          <h3 style={`color: ${topic.color}; font-size: 15px; font-weight: 700; margin-bottom: 8px;`}>{c.subtitle}</h3>
-          <p style="color: #47433a; font-size: 14px; line-height: 1.75;">{c.text}</p>
-        </div>
-      ))}
+      <h2 style="font-family: var(--f-display); font-size: 24px; color: #17150f; margin-bottom: 24px;">Come funziona il tasso del mutuo</h2>
+      <div class="info-card">
+        <h3>Tasso fisso e variabile</h3>
+        <p>Con il fisso la rata resta uguale per tutta la durata. Con il variabile la rata segue l'Euribor e si ricalcola alle scadenze previste dal contratto, quindi può scendere o salire. A {TASSI.aggiornatoTesto} il TAN medio era {fmtPerc(TASSI.fisso)} per il fisso e {fmtPerc(TASSI.variabile)} per il variabile ({TASSI.fonte}, {TASSI.fonteNota}).</p>
+      </div>
+      <div class="info-card">
+        <h3>Da cosa è fatto il tasso</h3>
+        <p>Il tasso è la somma di un indice di mercato e dello spread della banca. Per il fisso l'indice è l'Eurirs della durata del mutuo (a 30 anni {fmtPerc(irsPer(30))}, fixing dell'11 novembre 2026), per il variabile l'Euribor (a 3 mesi {String(TASSI.euribor3m).replace('.', ',')}%, fixing del 10 novembre 2026). L'indice non si tratta, lo spread sì.</p>
+      </div>
+      <div class="info-card">
+        <h3>Quanto vale mezzo punto di spread</h3>
+        <p>Su 200.000 € in 30 anni, al tasso fisso medio del mese, mezzo punto di spread in più costa circa {eur(diffSpread)} € di interessi in più su tutta la durata (nostro calcolo con l'ammortamento alla francese).</p>
+      </div>
+      <div class="info-card">
+        <h3>La surroga</h3>
+        <p>Puoi spostare il mutuo in un'altra banca che ti offre condizioni migliori. La legge vieta penali e oneri per il trasferimento e spese per istruttoria e accertamenti catastali (Testo unico bancario, art. 120-quater, commi 3 e 4). Conviene di più nei primi anni, quando la quota interessi della rata è più alta.</p>
+      </div>
     </div>
 
     <div id="tab-guida" class="tab-content" style="display: none;">
-      <h2 style="font-family: var(--f-display); font-size: 24px; color: #17150f; margin-bottom: 24px;">{topic.guida.title}</h2>
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        {topic.guida.steps.map((s) => (
-          <div style="background: #fbfaf7; border-radius: 14px; padding: 20px 24px; border: 1px solid #e6e0d4; display: flex; gap: 16px;">
-            <div style={`width: 32px; height: 32px; border-radius: 50%; background: ${topic.color}; color: #fbfaf7; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;`}>{s.n}</div>
-            <div>
-              <h3 style="color: #17150f; font-size: 16px; font-weight: 700; margin-bottom: 6px;">{s.title}</h3>
-              <p style="color: #47433a; font-size: 14px; line-height: 1.6;">{s.text}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <h2 style="font-family: var(--f-display); font-size: 24px; color: #17150f; margin-bottom: 24px;">Come confrontare le offerte</h2>
+      <ol class="passi">
+        <li><h3>Parti dalla rata che puoi pagare</h3><p>Il simulatore indica il reddito netto con cui la rata vale il {pct}% del netto. È una nostra convenzione prudente, non un limite di legge: ogni banca valuta anche altri debiti, contratto di lavoro e anticipo.</p></li>
+        <li><h3>Confronta il TAEG, non solo il TAN</h3><p>Il TAN dice quanto costano gli interessi. Il TAEG comprende anche istruttoria, perizia, assicurazioni obbligatorie e spese di incasso, ed è scritto nel prospetto informativo europeo standardizzato (PIES) che la banca deve consegnarti.</p></li>
+        <li><h3>Chiedi lo spread per iscritto</h3><p>A parità di indice, due offerte si distinguono per lo spread. Su 200.000 € in 30 anni mezzo punto vale circa {eur(diffSpread)} € (nostro calcolo, sopra).</p></li>
+        <li><h3>Leggi le polizze a parte</h3><p>Nel PIES la banca indica quali assicurazioni sono obbligatorie per avere il mutuo. Quelle facoltative non si sommano al TAEG: valuta se ti servono prima di firmarle.</p></li>
+        <li><h3>Ricontrolla ogni tanto</h3><p>Se i tassi delle nuove offerte scendono sotto il tuo, valuta la surroga: il trasferimento non ha costi per te.</p></li>
+      </ol>
     </div>
     <ElencoPagine titolo="La rata per importo" testo="Per ogni importo, la rata a 10, 15, 20, 25 e 30 anni con i tassi medi del mese, gli interessi e lo stipendio necessario." links={IMPORTI_MUTUO.map((i) => ({ href: `/mutuo/${i}-euro`, label: `Mutuo ${i.toLocaleString('it-IT')} €` }))} />
   </div>
@@ -173,6 +183,14 @@ const topic = TOPICS.mutuo;
   .result-label { font-size: 12px; color: #8f897c; margin-bottom: 4px; }
   .result-big { font-size: 28px; font-weight: 800; font-family: var(--f-display); }
 
+  .info-card { background: #fbfaf7; border-radius: 14px; padding: 24px; margin-bottom: 14px; border: 1px solid #e6e0d4; }
+  .info-card h3 { color: #17150f; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .info-card p { color: #47433a; font-size: 14px; line-height: 1.75; }
+  .passi { list-style: none; counter-reset: p; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .passi li { counter-increment: p; background: #fbfaf7; border-radius: 14px; padding: 20px 24px 20px 68px; border: 1px solid #e6e0d4; position: relative; }
+  .passi li::before { content: counter(p); position: absolute; left: 20px; top: 20px; width: 32px; height: 32px; border-radius: 50%; background: #17150f; color: #fbfaf7; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .passi h3 { color: #17150f; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .passi p { color: #47433a; font-size: 14px; line-height: 1.6; }
   .reddito-box { background: #eef3ef; border-radius: 12px; padding: 16px 20px; border: 1px solid #c6d8cb; font-size: 14px; color: #234a37; line-height: 1.6; }
 
   .amm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -223,7 +241,7 @@ const topic = TOPICS.mutuo;
     return (pv * rate * x) / (x - 1);
   }
 
-  function fmt(n) { return Math.round(n).toLocaleString('it-IT'); }
+  function fmt(n) { return Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' }); }
 
   function calculate() {
     const importo = +importoSlider.value;
@@ -254,8 +272,8 @@ const topic = TOPICS.mutuo;
     document.getElementById('res-interessi').textContent = '€' + fmt(interessi);
     document.getElementById('res-totale').textContent = '€' + fmt(totale);
 
-    // Reddito consigliato (regola 35%)
-    const redditoMin = Math.round(rata / 0.35);
+    // Reddito consigliato: la rata vale QUOTA_REDDITO del netto (src/lib/mutuo.js)
+    const redditoMin = Math.round(rata / Number(document.getElementById('reddito-box').dataset.quota));
     document.getElementById('reddito-rata').textContent = '€' + fmt(rata);
     document.getElementById('reddito-min').textContent = '€' + fmt(redditoMin);
 

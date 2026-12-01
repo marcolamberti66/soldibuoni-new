@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CASI, SCALDA, PCS, ACQUA, PREZZI_BASE } from '../data/consumi.js';
 import { LUCE, GAS } from '../data/energia.js';
+import { conta } from '../casa/dispositivo.js';
+
+// Quali gesti si guardano: ciascuno contato una volta per pagina, senza altri dati.
+const contati = new Set();
+const contaCaso = (id) => { if (!contati.has(id)) { contati.add(id); conta('quanto_costa', id); } };
 // Lo stile si importa anche dalla pagina: nelle isole client:only Vite non lo inserisce da solo.
 import '../styles/quanto-costa.css';
 
@@ -95,7 +100,7 @@ export default function QuantoCosta({ prezziUtente = null, iniziale = 'doccia' }
             <p className="eyebrow">{g}</p>
             <div className="qc-chips">
               {CASI.filter((c) => c.g === g).map((c) => (
-                <button key={c.id} type="button" className={'qc-chip' + (c.id === caso.id ? ' on' : '')} aria-pressed={c.id === caso.id} onClick={(e) => { setId(c.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>{c.l}</button>
+                <button key={c.id} type="button" className={'qc-chip' + (c.id === caso.id ? ' on' : '')} aria-pressed={c.id === caso.id} onClick={(e) => { setId(c.id); contaCaso(c.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>{c.l}</button>
               ))}
             </div>
           </div>
@@ -164,7 +169,7 @@ export default function QuantoCosta({ prezziUtente = null, iniziale = 'doccia' }
             ))}
             {prezziUtente && <p className="qc-aiuto">I prezzi di partenza sono il tuo costo pieno degli ultimi 12 mesi, dalle bollette che hai caricato.</p>}
             <p className="qc-aiuto">
-              Se non li cambi: luce e gas sono i prezzi di riferimento ARERA per i clienti vulnerabili (<a href={LUCE.url} target="_blank" rel="noopener">luce, {LUCE.periodo}</a>; <a href={GAS.url} target="_blank" rel="noopener">gas, {GAS.periodo}</a>), tasse comprese.
+              Se non li cambi: luce e gas sono i prezzi di riferimento ARERA per i clienti vulnerabili (<a href={LUCE.url} target="_blank" rel="noopener">luce, {LUCE.periodo}</a>; <a href={GAS.url} target="_blank" rel="noopener">gas, {GAS.periodo}</a>), tasse comprese. Sono prezzi medi che comprendono anche le quote fisse, che non crescono con l'uso: il costo vero di un uso in più è più basso, quindi il risultato è un valore massimo.
               L'acqua è la spesa media nazionale {ACQUA.anno} di <a href={ACQUA.url} target="_blank" rel="noopener">Cittadinanzattiva</a>, {ACQUA.spesaAnno} € per {ACQUA.mc} m³, divisa per i metri cubi: un nostro calcolo che comprende le quote fisse.
               Il prezzo che paghi tu è in bolletta: totale diviso consumo.
             </p>

@@ -2,8 +2,14 @@
 
 Due esecuzioni a settimana, ognuna con più agenti. Ogni esecuzione parte da zero: la memoria
 condivisa è `ops/registro.md`. Va letto all'inizio dal branch della PR aperta degli agenti, se
-esiste (`git ls-remote --heads origin 'agenti/*'`), altrimenti da `main`; va aggiornato alla fine
+esiste, altrimenti da `main`; va aggiornato alla fine
 nello stesso branch della PR.
+
+Come si trova la PR aperta degli agenti: si cercano le pull request **aperte** con titolo che
+inizia con `[agenti]`
+(`gh api "repos/marcolamberti66/soldibuoni-new/pulls?state=open&per_page=50" --jq '.[] | select(.title | startswith("[agenti]")) | .head.ref'`).
+Non basta che esista un branch `agenti/...`: un branch di una PR già pubblicata contiene file vecchi.
+Dopo il merge di una PR degli agenti il suo branch si cancella.
 
 Il contesto generale del progetto (prodotto, infrastruttura, decisioni, cose da fare) è in
 `ops/CONTESTO.md`: va letto all'inizio di ogni esecuzione.
@@ -27,9 +33,14 @@ Il contesto generale del progetto (prodotto, infrastruttura, decisioni, cose da 
 6. **Build e test** prima di ogni push: `npm ci` se serve, `npm run build`, poi le pagine toccate
    aperte con Playwright (`node dist/server/entry.mjs`, porta 4321, URL con `.html`): stato 200,
    nessun errore in console, JSON-LD valido.
-7. **Segreti:** nessuna chiave, password o email personale nel repo. Non toccare piani, fatture o
+7. **Controllo SEO nella build.** `npm run build` esegue anche `scripts/controllo-seo.mjs`: fallisce
+   se /casa, /guida, /notizie o la home perdono i link a guide e notizie, se una pagina indicizzabile
+   non ha un solo h1, title e canonical, se c'è un link interno rotto o se le sitemap scendono sotto il
+   minimo di `scripts/seo-minimi.json`. Non si aggira: si corregge la causa. Il minimo si abbassa solo
+   quando si tolgono pagine apposta, con i redirect 301.
+8. **Segreti:** nessuna chiave, password o email personale nel repo. Non toccare piani, fatture o
    impostazioni di Netlify, Supabase, Brevo o GitHub.
-8. **Rapporto in italiano**, breve: cosa è cambiato, PR da approvare, cosa non è stato verificato,
+9. **Rapporto in italiano**, breve: cosa è cambiato, PR da approvare, cosa non è stato verificato,
    eventuali blocchi legali.
 
 ## Guide e Notizie: cosa va dove

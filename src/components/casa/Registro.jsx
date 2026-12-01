@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { azioni } from '../../casa/store.js';
+import { conta } from '../../casa/dispositivo.js';
 import { dataBreve, eur, oggiISO } from '../../casa/model.js';
 import { TIPI, ORDINE_TIPI, GARANZIA_LEGALE, statoVoce, prossimaData, finestraDisdetta, pacchettoTecnico, linkWhatsApp } from '../../casa/registro.js';
 import { Campo, Foglio, Icona } from './ui.jsx';
@@ -130,7 +131,7 @@ export default function Registro({ stato, vai, tipo = 'garanzia' }) {
 
       <Foglio aperto={!!aperta} onChiudi={() => setAperta(null)} titolo={aperta?.id ? aperta.titolo : 'Nuova voce: ' + (aperta ? TIPI[aperta.tipo].uno : '')}>
         {aperta && <Scheda key={aperta.id || 'nuova-' + aperta.tipo} iniziale={aperta} stato={stato}
-          onSalva={(v) => { azioni.salvaRegistro(v); setAperta(null); }}
+          onSalva={(v) => { if (!v.id) conta('registro_voce', v.tipo); azioni.salvaRegistro(v); setAperta(null); }}
           onElimina={aperta.id ? () => { azioni.eliminaRegistro(aperta.id); setAperta(null); } : null} />}
       </Foglio>
     </section>

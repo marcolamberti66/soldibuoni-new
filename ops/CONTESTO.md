@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 30 novembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 1° dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -17,7 +17,7 @@ davvero la casa, con le fonti.
 
 Due parti, separate nella navigazione:
 
-- **Il sito**: home con la casa disegnata e la stima dei costi per comune, 20 guide (formazione,
+- **Il sito**: home con la casa disegnata e la stima dei costi per comune, 21 guide (formazione,
   `/guida`), notizie (attualità datata, `/notizie`, dal 30 novembre 2026, alimentate ogni giovedì dagli
   agenti), pagine dati
   (bollette, TARI per città, tasse sulla casa, costi casa, famiglia), strumenti (controlla bolletta,
@@ -39,7 +39,7 @@ anonimato della persona dietro il sito (comunicazioni esterne firmate "la redazi
 | --- | --- |
 | Repository | GitHub `marcolamberti66/soldibuoni-new`, branch principale `main` |
 | Framework | Astro 6, build statica con `build.format: 'file'`, isole React |
-| Hosting | Netlify, progetto ubiquitous-naiad-bc663b. Ogni deploy di produzione costa 15 crediti; le anteprime sono gratuite. Un piano Personal da 9 $ al mese risultava attivo da marzo 2026: il proprietario ha deciso di passare al piano Free e chiedere il rimborso (da fare) |
+| Hosting | Netlify, progetto ubiquitous-naiad-bc663b. Ogni deploy di produzione costa 15 crediti; le anteprime sono gratuite. Piano Free dal 25 novembre 2026 (300 crediti al mese più quelli concessi ad aprile; se finiscono il sito si ferma, non si paga). Resta da chiedere il rimborso dell'ultima fattura Personal da 9 $ (proprietario). Regola: al massimo un deploy di produzione al giorno, con tutte le modifiche pronte; i test si fanno sulle deploy preview |
 | Database e accesso | Supabase, progetto wudxegrfbjxwzuzadykh, in UE. Accesso con codice via email. Regole di sicurezza per riga su tutte le tabelle |
 | Email | Brevo (UE): solo l'email del lunedì dell'app. Newsletter e promemoria auto del vecchio sito chiusi il 30 novembre 2026: 4 contatti esterni cancellati, funzioni rimosse (PR 17). Su Brevo manca l'autenticazione a due fattori (da attivare, proprietario) |
 | Lettura documenti | API Anthropic via `/api/casa/estrai`; PDF lunghi (oltre 4 pagine) letti con il modello più capace. Il file non viene salvato; esclusi dati personali dall'estrazione |
@@ -96,18 +96,20 @@ Note operative:
 | 12 | Nuova impostazione: home con stima, cruscotto, sito e app separati, lettura di ogni documento |
 | 13 | Casa disegnata in home legata alla stima per comune |
 | 14 | Verifica di tutte le cifre con fonti primarie, testi riscritti senza incisi con trattino, SEO, casa disegnata anche nell'app, cliente tipo ARERA aggiornato nell'app |
+| 15 | Pubblicata il 30 novembre. Gestione programmata (istruzioni degli agenti, checklist legale, registro), questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì ci ha aggiunto la decisione BCE del 29 ottobre e il comunicato ARERA al posto di un link morto |
 | 16 | Termini riscritti per l'app, informativa aggiornata (minori, Brevo, revoca cookie), avvisi sui caricamenti con invito facoltativo a coprire i dati personali, rimossi tre endpoint Brevo orfani, log senza email, pulizia mensile degli eventi |
 | 17 | Pubblicata il 30 novembre. Calcolo stipendio verificato con motore unico e fonti, addizionali 2026 reali, testi corretti, collegamento con la casa (30% del netto, mutuo, stima per comune); chiusura promemoria auto e newsletter |
-| 15 | Pubblicata il 30 novembre. Gestione programmata (istruzioni degli agenti, checklist legale, registro), questo file, procedura per le violazioni dei dati (`ops/VIOLAZIONI.md`), fonte TARI collegata al comunicato di Cittadinanzattiva; Netlify non ricompila per modifiche solo in `ops/`. Il primo giro del lunedì ci ha aggiunto la decisione BCE del 29 ottobre e il comunicato ARERA al posto di un link morto |
 | 18 | Pubblicata il 30 novembre. SEO delle pagine per importo: 25 pagine mutuo per importo, pagine importo e durata con piano anno per anno, 55 combinazioni senza ricerche accorpate con 301 (da 180 a 150 pagine mutuo), stipendio per importo con paragrafo per fascia e CCNL corretto, link dalle pagine principali. |
 | 19 | Pubblicata il 30 novembre. Strategia, mese 1: inviti dai conti di Dividi, link del conto (`#c=`), immagine del controllo bolletta, widget TARI (`/widget/tari/[città]`, noindex), sezione Diffusione in /statistiche. Richiede la migrazione Supabase 6 per registrare i nuovi eventi |
+| 20 | Pubblicata il 30 novembre. Prezzi casa di `/affitto-vs-mutuo` dalle quotazioni OMI dell'Agenzia delle Entrate (CC-BY 4.0, servizio pubblico GEOPOI, script in `scripts/omi/`): 20 città, le 12 ritirate di nuovo online. |
+| 21, 22, 23 | Pubblicazioni del 30 novembre: la 21 raccoglie le PR 15, 18 (in parte), 19 e 20; la 23 il resto della PR 18 e la 22 (favicon 48 e 192 px). Due deploy a 22 minuti di distanza: da evitare |
+| 24 | Pubblicata il 30 novembre. Guide e notizie separate: le 15 guide restano agli stessi URL, nuova sezione `/notizie` (4 notizie, NewsArticle, sitemap propria `sitemap-notizie-0.xml`, link in testata, piè di pagina, home e app), 5 guide nuove con fonti primarie (bonus sociale, bolletta acqua, reclamo, accensione riscaldamento, canone RAI), agente Notizie del giovedì |
+| 25 | Pubblicata il 30 novembre. App: "Il tuo 730" (`#/730`, stima interessi mutuo, affitto, lavori, condominio, checklist stampabile), "Le tue scadenze di prezzo" (`#/prezzi`, prezzo unitario contro riferimento ARERA), "Trasloco" (`#/trasloco`, checklist con date), "La tua casa nell'anno" (`#/anno`, totali per categoria e confronto solo su documenti); consigli del mese con link. Sito: guida `trasloco-utenze`; transizioni tra pagine (View Transitions, spente con movimento ridotto) e sottolineatura dei link che si ripassa. |
+| 26 | Pubblicata il 1° dicembre. Strumento "Quanto costa davvero" (`/quanto-costa` e app `#/quanto-costa`, `src/data/consumi.js`): 14 gesti di casa (doccia, vasca, stufetta, condizionatore, phon, forno con o senza grill, friggitrice, bollitore, lavatrice, lavastoviglie, asciugatrice, frigo, stand-by, telefono); prezzi di riferimento ARERA, PCS convenzionale ARERA 0,03852 GJ/Smc, acqua da Cittadinanzattiva (528 € per 182 m³, prezzo al m³ nostro calcolo); nell'app i prezzi partono dalle bollette dell'utente; valori degli apparecchi dichiarati come esempi. Correzione della View Transition interrotta. |
+| 27 | Pubblicata il 1° dicembre. App riorganizzata: barra Casa (schermata iniziale con il disegno e i costi, più richiamo a Oggi e ingresso alle impostazioni), Oggi (`#/oggi`: da fare, scadenze, pratiche del periodo, Dividi, consigli; Calendario = `#/scadenze`), Conti (Spese, L'anno, Dividi), Pratiche (`#/pratiche`: 730, scadenze di prezzo, trasloco, quanto costa; guide, notizie, strumenti; impostazioni su `#/impostazioni`). Scheda di ogni voce con avvisi, prossime scadenze e prezzo contro riferimento. `#/altro` e `#/casa` portano ancora a destinazione. |
 | 28 | Pubblicata il 1° dicembre. Casa come sistema operativo: schermata Casa con il disegno in cima, poi Radar (prossimi 30 giorni, massimo 3 azioni critiche, semaforo delle anomalie rispetto allo storico: consumo sullo stesso periodo dell'anno prima, addebito condominiale sopra la media). Registro della casa (`#/registro/<tipo>`): apparecchi con modello, seriale e garanzia legale 24 mesi (art. 133 Codice del consumo), manutenzioni periodiche, contratti e documenti con preavviso di disdetta (avviso in Oggi), contatti collegati agli apparecchi; scheda per il tecnico via WhatsApp. Lettere pronte (`#/lettere`): disdetta, reclamo bolletta, amministratore, garanzia. Tabella `registro`: `supabase/migrazione-7-registro.sql`, eseguita il 1° dicembre (RLS attiva, anonimi bloccati: verificato). Non fatti, per costi o licenze: casella email per casa, open banking, invio PEC, prezzi orari GME. |
 | 29 | Pubblicata il 1° dicembre. /casa ha sotto l'app un blocco statico, indicizzabile, con le ultime notizie, tutte le guide e i link a strumenti; nella schermata Casa il pulsante "Impostazioni" sostituisce l'icona in alto a destra. |
-| 27 | Pubblicata il 1° dicembre. App riorganizzata: barra Casa (schermata iniziale con il disegno e i costi, più richiamo a Oggi e ingresso alle impostazioni), Oggi (`#/oggi`: da fare, scadenze, pratiche del periodo, Dividi, consigli; Calendario = `#/scadenze`), Conti (Spese, L'anno, Dividi), Pratiche (`#/pratiche`: 730, scadenze di prezzo, trasloco, quanto costa; guide, notizie, strumenti; impostazioni su `#/impostazioni`). Scheda di ogni voce con avvisi, prossime scadenze e prezzo contro riferimento. `#/altro` e `#/casa` portano ancora a destinazione. |
-| 26 | Pubblicata il 1° dicembre. Strumento "Quanto costa davvero" (`/quanto-costa` e app `#/quanto-costa`, `src/data/consumi.js`): 14 gesti di casa (doccia, vasca, stufetta, condizionatore, phon, forno con o senza grill, friggitrice, bollitore, lavatrice, lavastoviglie, asciugatrice, frigo, stand-by, telefono); prezzi di riferimento ARERA, PCS convenzionale ARERA 0,03852 GJ/Smc, acqua da Cittadinanzattiva (528 € per 182 m³, prezzo al m³ nostro calcolo); nell'app i prezzi partono dalle bollette dell'utente; valori degli apparecchi dichiarati come esempi. Correzione della View Transition interrotta. |
-| 25 | Pubblicata il 30 novembre. App: "Il tuo 730" (`#/730`, stima interessi mutuo, affitto, lavori, condominio, checklist stampabile), "Le tue scadenze di prezzo" (`#/prezzi`, prezzo unitario contro riferimento ARERA), "Trasloco" (`#/trasloco`, checklist con date), "La tua casa nell'anno" (`#/anno`, totali per categoria e confronto solo su documenti); consigli del mese con link. Sito: guida `trasloco-utenze`; transizioni tra pagine (View Transitions, spente con movimento ridotto) e sottolineatura dei link che si ripassa. |
-| 24 | Pubblicata il 30 novembre. Guide e notizie separate: le 15 guide restano agli stessi URL, nuova sezione `/notizie` (4 notizie, NewsArticle, sitemap propria `sitemap-notizie-0.xml`, link in testata, piè di pagina, home e app), 5 guide nuove con fonti primarie (bonus sociale, bolletta acqua, reclamo, accensione riscaldamento, canone RAI), agente Notizie del giovedì |
-| 20 | Pubblicata il 30 novembre. Prezzi casa di `/affitto-vs-mutuo` dalle quotazioni OMI dell'Agenzia delle Entrate (CC-BY 4.0, servizio pubblico GEOPOI, script in `scripts/omi/`): 20 città, le 12 ritirate di nuovo online. |
+| 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -229,15 +231,15 @@ Spetta al proprietario:
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).
-- Eseguire `supabase/migrazione-6-diffusione.sql` nell'editor SQL di Supabase (eventi della PR 19).
+- Eseguire `supabase/migrazione-8-funzioni.sql` nell'editor SQL di Supabase: comprende anche gli eventi della migrazione 6 (PR 19), quindi basta questa.
 - Attivare l'autenticazione a due fattori su Brevo.
-- Passare Netlify al piano Free e chiedere il rimborso (testo della richiesta già preparato).
+- Chiedere a Netlify il rimborso della fattura Personal da 9 $ del 25 novembre (testo già preparato).
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
   correzione" sulle pagine scansionate ma non indicizzate e rimozione della sitemap vecchia /sitemap-0.xml.
-- Decidere se `/casa` deve stare nei risultati di ricerca (oggi senza `h1` e non `noindex`).
+- Decidere se `/casa` deve stare nei risultati di ricerca (dal 1° dicembre ha un h1 statico; la raccomandazione è tenerla indicizzata).
+- Non mandare il comunicato TARI né promuovere il widget prima della risposta di Cittadinanzattiva.
 
 Può farlo Claude, su richiesta:
 
 - Aggiornare l'informativa appena il titolare è deciso.
-- Avviare il mese 1 della strategia: inviti di Dividi, immagine da condividere, widget TARI.
 - Aggiornare questo file quando si chiude un lavoro importante.
