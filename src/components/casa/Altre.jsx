@@ -236,6 +236,11 @@ export function Casa({ stato, vai }) {
           <span className="ca-row-main"><span className="ca-row-t">Le tue scadenze di prezzo</span><span className="ca-row-s">Quando cambiano i contratti e quanto paghi rispetto al riferimento ARERA</span></span>
           <Icona nome="freccia" size={18} />
         </button>
+        <button className="ca-row" onClick={() => vai('quanto-costa')}>
+          <span className="ca-altro-i"><Icona nome="luce" size={20} /></span>
+          <span className="ca-row-main"><span className="ca-row-t">Quanto costa davvero</span><span className="ca-row-s">Una doccia, la stufetta, il phon, il forno: il costo di ogni gesto</span></span>
+          <Icona nome="freccia" size={18} />
+        </button>
         <button className="ca-row" onClick={() => vai('730')}>
           <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
           <span className="ca-row-main"><span className="ca-row-t">Il tuo 730</span><span className="ca-row-s">Interessi del mutuo, affitto, lavori e documenti da avere pronti</span></span>

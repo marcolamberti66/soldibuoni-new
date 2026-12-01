@@ -12,7 +12,7 @@ import Aggiungi from './Aggiungi.jsx';
 import Voce from './Voce.jsx';
 import Dividi from './Dividi.jsx';
 import Dichiarazione730 from './Dichiarazione730.jsx';
-import { ScadenzePrezzo, Trasloco, AnnoCasa } from './Pacchetti.jsx';
+import { ScadenzePrezzo, Trasloco, AnnoCasa, QuantoCostaCasa } from './Pacchetti.jsx';
 import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
 import Accesso from './Accesso.jsx';
 
@@ -25,7 +25,9 @@ function useRotta() {
     const f = () => {
       const lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!document.startViewTransition || lento) return cambia();
-      document.startViewTransition(() => flushSync(cambia));
+      // Una transizione interrotta da un'altra rifiuta le sue promesse: non è un errore.
+      const t = document.startViewTransition(() => flushSync(cambia));
+      t.ready.catch(() => {}); t.finished.catch(() => {});
     };
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
@@ -38,7 +40,7 @@ const TABS = [
   { r: 'scadenze', l: 'Scadenze', i: 'calendario' },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
   { r: 'archivio', l: 'Spese', i: 'archivio' },
-  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi', '730', 'prezzi', 'trasloco', 'anno'] },
+  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi', '730', 'prezzi', 'trasloco', 'anno', 'quanto-costa'] },
 ];
 
 export default function CasaApp() {
@@ -105,6 +107,7 @@ export default function CasaApp() {
   else if (percorso === 'archivio') vista = <Archivio stato={stato} vai={vai} />;
   else if (percorso === 'dividi') vista = <Dividi stato={stato} vai={vai} />;
   else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
+  else if (percorso.startsWith('quanto-costa')) vista = <QuantoCostaCasa stato={stato} vai={vai} />;
   else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
   else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
   else if (percorso === 'anno') vista = <AnnoCasa stato={stato} vai={vai} />;

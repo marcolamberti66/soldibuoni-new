@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { eur, num, dataBreve } from '../../casa/model.js';
-import { scadenzePrezzo, checklistTrasloco, annoCasa } from '../../casa/pacchetti.js';
+import { scadenzePrezzo, checklistTrasloco, annoCasa, costoUnitario12 } from '../../casa/pacchetti.js';
+import QuantoCosta from '../QuantoCosta.jsx';
 import { Testata } from './Aggiungi.jsx';
 import { Icona, IconaCategoria } from './ui.jsx';
 
@@ -140,6 +141,23 @@ export function AnnoCasa({ stato, vai }) {
           <button className="btn btn-ink" type="button" onClick={condividi}><Icona nome="freccia" size={18} /> Condividi il riepilogo</button>
         </div>
       </>}
+    </section>
+  );
+}
+
+// ── Quanto costa davvero ────────────────────────────────────
+// Lo stesso calcolatore del sito; i prezzi di luce e gas partono dalle bollette caricate, se ci sono.
+export function QuantoCostaCasa({ stato, vai }) {
+  const prezzi = useMemo(() => {
+    const o = {};
+    const l = costoUnitario12(stato, 'luce'); if (l) o.luce = Math.round(l.valore * 1000) / 1000;
+    const g = costoUnitario12(stato, 'gas'); if (g) o.gas = Math.round(g.valore * 1000) / 1000;
+    return Object.keys(o).length ? o : null;
+  }, [stato]);
+  return (
+    <section className="ca-page ca-pac">
+      <Testata titolo="Quanto costa davvero" sotto="Una doccia, la stufetta, il forno, il bucato: quanto costa ogni volta, al mese e all'anno." onIndietro={() => vai('altro')} />
+      <QuantoCosta prezziUtente={prezzi} />
     </section>
   );
 }
