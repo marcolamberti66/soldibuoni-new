@@ -98,7 +98,7 @@ export default function Panoramica({ stato, vai }) {
       {/* La casa disegnata è la prima cosa che si vede: tutto il resto viene dopo. */}
       <header className="ca-casa-hd">
         <p className="eyebrow">{nome}</p>
-        <button className="ca-icon-btn" aria-label="Impostazioni della casa" onClick={() => vai('impostazioni')}><Icona nome="chiaveinglese" size={20} /></button>
+        <button className="ca-imp-btn" onClick={() => vai('impostazioni')}><Icona nome="menu" size={16} /> Impostazioni</button>
       </header>
       <section className="ca-dash-s" aria-labelledby="dash-costo">
         <h1 className="ca-h2" id="dash-costo">Quanto costa la casa</h1>
