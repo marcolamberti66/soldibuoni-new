@@ -15,7 +15,7 @@ export const GARANZIA_LEGALE = {
 
 export const TIPI = {
   garanzia: {
-    l: 'Garanzie', uno: 'garanzia', vuoto: "Elettrodomestici, caldaia, infissi: la data d'acquisto basta per sapere fino a quando sei coperto.",
+    l: 'Apparecchi', uno: 'apparecchio', vuoto: "Caldaia, condizionatori, elettrodomestici: modello, seriale e data d'acquisto. Bastano per sapere fino a quando sei in garanzia e per chiamare il tecnico senza cercare nulla.",
     data: "Data d'acquisto o consegna", scadenza: 'Fine garanzia',
     proposte: ['Lavatrice', 'Lavastoviglie', 'Frigorifero', 'Forno', 'Caldaia', 'Condizionatore', 'Televisore', 'Computer'],
   },
@@ -25,7 +25,7 @@ export const TIPI = {
     proposte: ['Manutenzione caldaia', 'Pulizia filtri condizionatore', 'Spurgo termosifoni', 'Pulizia canna fumaria', 'Cambio filtro acqua', 'Batterie rilevatore fumo'],
   },
   documento: {
-    l: 'Documenti', uno: 'documento', vuoto: "Dove sono l'atto, l'APE, la visura, il libretto della caldaia: quando servono, li trovi subito.",
+    l: 'Documenti e contratti', uno: 'documento', vuoto: "Polizza, affitto, atto, APE, visura: dove si trovano, quando scadono e quanti giorni prima va mandata la disdetta.",
     data: 'Data del documento', scadenza: 'Scadenza o rinnovo',
     proposte: ["Atto d'acquisto", 'APE', 'Visura catastale', 'Contratto di affitto', 'Libretto di impianto', 'Polizza casa', 'Planimetria', 'Regolamento condominiale'],
   },
@@ -56,6 +56,35 @@ export function prossimaData(v) {
   return null;
 }
 
+/** Ultimo giorno utile per la disdetta: scadenza meno il preavviso del contratto. */
+export function finestraDisdetta(v) {
+  if (v.tipo !== 'documento' || !v.scadenza || !Number(v.preavviso_giorni)) return null;
+  return addGiorni(v.scadenza, -Number(v.preavviso_giorni));
+}
+
+/** Testo da mandare al tecnico: modello, seriale, garanzia, ultima manutenzione. */
+export function pacchettoTecnico(v, stato, oggi = oggiISO()) {
+  const s = statoVoce(v, oggi);
+  const manut = (stato.registro || []).filter((x) => x.tipo === 'manutenzione' && x.data && x.titolo.toLowerCase().includes(v.titolo.toLowerCase().split(' ')[0]))
+    .sort((a, b) => b.data.localeCompare(a.data))[0];
+  const righe = [
+    `${v.titolo}${v.modello ? ' ' + v.modello : ''}`,
+    v.seriale && `Numero di serie: ${v.seriale}`,
+    v.data && `Acquistato il ${new Date(v.data + 'T00:00:00').toLocaleDateString('it-IT')}`,
+    s && (s.scaduta ? 'Garanzia scaduta' : `In garanzia fino al ${new Date(s.d + 'T00:00:00').toLocaleDateString('it-IT')}`),
+    manut && `Ultima manutenzione: ${new Date(manut.data + 'T00:00:00').toLocaleDateString('it-IT')}`,
+    v.nota && `Note: ${v.nota}`,
+  ].filter(Boolean);
+  return righe.join('\n');
+}
+
+/** Link WhatsApp a un numero italiano (aggiunge il prefisso 39 se manca). */
+export function linkWhatsApp(telefono, testo) {
+  let n = String(telefono || '').replace(/[^\d+]/g, '');
+  if (n.startsWith('+')) n = n.slice(1); else if (n.startsWith('00')) n = n.slice(2); else if (n) n = '39' + n;
+  return `https://wa.me/${n}?text=${encodeURIComponent(testo)}`;
+}
+
 /** Scadenze del registro per il calendario: fine garanzie e manutenzioni dovute. */
 export function scadenzeRegistro(stato, giorni = 365, oggi = oggiISO()) {
   const limite = addGiorni(oggi, giorni);
@@ -66,6 +95,10 @@ export function scadenzeRegistro(stato, giorni = 365, oggi = oggiISO()) {
     if (v.tipo === 'garanzia' && d < addGiorni(oggi, -30)) continue; // garanzia finita da tempo: non è più una scadenza
     const titolo = v.tipo === 'garanzia' ? `Fine garanzia: ${v.titolo}` : v.tipo === 'manutenzione' ? v.titolo : `${v.titolo}: scadenza`;
     out.push({ id: 'reg-' + v.id, data: d, categoria: v.tipo === 'manutenzione' || v.tipo === 'garanzia' ? 'manutenzione' : 'altro', tipo: 'registro', regId: v.id, titolo });
+  }
+  for (const v of stato.registro || []) {
+    const f = finestraDisdetta(v);
+    if (f && f <= limite && f >= addGiorni(oggi, -7)) out.push({ id: 'dis-' + v.id, data: f, categoria: 'altro', tipo: 'registro', regId: v.id, titolo: `Ultimo giorno per la disdetta: ${v.titolo}` });
   }
   return out;
 }

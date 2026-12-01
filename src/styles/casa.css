@@ -761,3 +761,27 @@
 .ca-reg-form { display: grid; gap: 16px; }
 .ca-reg-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--card); resize: vertical; }
 .ca-reg-act { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ── Casa: disegno in cima, radar ── */
+.ca-casa-hd { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.ca-dash > .ca-dash-s:first-of-type { margin-top: 0; }
+.ca-radar-t { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.05; color: var(--ink); margin: 4px 0 6px; }
+.ca-radar-t small { font-family: var(--f-ui); font-size: 15px; color: var(--ink-3); letter-spacing: 0; }
+.ca-radar-g { display: grid; gap: 20px; margin-top: 18px; }
+@media (min-width: 900px) { .ca-radar-g { grid-template-columns: 3fr 2fr; } }
+.ca-radar-k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.ca-sem { display: flex; gap: 14px; align-items: flex-start; }
+.ca-sem-l { width: 14px; height: 14px; border-radius: 999px; flex: none; margin-top: 5px; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.ca-sem.giallo .ca-sem-l { background: #b0852b; box-shadow: 0 0 0 4px var(--brass-soft); }
+.ca-sem-t { font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.ca-sem-ul { list-style: none; display: grid; gap: 6px; }
+.ca-sem-ul .ca-link { text-align: left; }
+.ca-reg-form select { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--card); }
+.ca-reg-pac { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
+.ca-reg-pre { white-space: pre-wrap; font-family: var(--f-ui); font-size: 14px; line-height: 1.55; background: var(--paper-2); border-radius: var(--r-sm); padding: 12px 14px; color: var(--ink); margin: 0; }
+/* ── Lettere pronte ── */
+.ca-lett-g { display: grid; gap: 16px; }
+@media (min-width: 1000px) { .ca-lett-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .ca-lett-out { position: sticky; top: 24px; } }
+.ca-lett-out { display: grid; gap: 12px; }
+.ca-lett-ogg { font-weight: 600; color: var(--ink); }
+.ca-lett-pre { max-height: 480px; overflow: auto; }

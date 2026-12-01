@@ -19,6 +19,10 @@ create table if not exists public.registro (
   telefono text check (telefono is null or length(telefono) <= 30),
   email text check (email is null or length(email) <= 120),
   nota text check (nota is null or length(nota) <= 400),
+  modello text check (modello is null or length(modello) <= 80),
+  seriale text check (seriale is null or length(seriale) <= 60),
+  preavviso_giorni smallint check (preavviso_giorni is null or preavviso_giorni between 0 and 365),
+  contatto_id uuid,
   creato_il timestamptz default now(),
   aggiornato_il timestamptz
 );

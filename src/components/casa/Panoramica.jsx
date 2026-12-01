@@ -64,8 +64,6 @@ export default function Panoramica({ stato, vai }) {
     const st = stimaCasa({ citta: stato.casa?.citta, persone: stato.casa?.persone, riscaldamento: stato.casa?.riscaldamento });
     return (
       <section className="ca-page">
-        {salva}
-        <PrimiPassi stato={stato} vai={vai} vuota />
         <div className="ca-card ca-stima">
           <p className="ca-dash-k">Intanto, una stima</p>
           <p className="ca-stima-n"><span className="num">{eur(st.mese)}</span> al mese di luce, gas e TARI</p>
@@ -76,6 +74,8 @@ export default function Panoramica({ stato, vai }) {
               mancanti={vociAttese(stato.casa).filter((c) => !st.voci.find((v) => v.cat === c))} />
           </div>
         </div>
+        {salva}
+        <PrimiPassi stato={stato} vai={vai} vuota />
         <Completa mancanti={vociAttese(stato.casa)} vai={vai} />
       </section>
     );
@@ -95,34 +95,13 @@ export default function Panoramica({ stato, vai }) {
 
   return (
     <section className="ca-page ca-dash">
-      <header className="ca-week ca-week-casa">
+      {/* La casa disegnata è la prima cosa che si vede: tutto il resto viene dopo. */}
+      <header className="ca-casa-hd">
         <p className="eyebrow">{nome}</p>
-        <button className="ca-icon-btn ca-week-imp" aria-label="Impostazioni della casa" onClick={() => vai('impostazioni')}><Icona nome="chiaveinglese" size={20} /></button>
-        <h1 className="display ca-week-t">
-          {totMese > 0
-            ? <>Nei prossimi 30 giorni escono <span className="ca-week-n">{eur(totMese)}</span></>
-            : <>Nei prossimi 30 giorni<br /><em>nessun pagamento.</em></>}
-        </h1>
-        <p className="ca-muted ca-week-s">
-          {totMese > 0 && autoMese > 0 && <><span className="num">{eur(autoMese)}</span> con addebito automatico. </>}
-          {prossime[0] && <>Il prossimo: {prossime[0].titolo}, {dataBreve(prossime[0].data)}.</>}
-        </p>
+        <button className="ca-icon-btn" aria-label="Impostazioni della casa" onClick={() => vai('impostazioni')}><Icona nome="chiaveinglese" size={20} /></button>
       </header>
-
-      {salva}
-      <PrimiPassi stato={stato} vai={vai} />
-
-      {/* Le cose da fare e le scadenze stanno in Oggi: qui resta il richiamo. */}
-      <button className="ca-card ca-oggi-strip" onClick={() => vai('oggi')}>
-        <span className={'ca-altro-i' + (daFare.length ? ' warn' : '')}><Icona nome={daFare.length ? 'campanella' : 'ok'} size={20} /></span>
-        <span className="ca-row-main">
-          <span className="ca-row-t">{daFare.length ? (daFare.length === 1 ? 'Una cosa da fare' : `${daFare.length} cose da fare`) : 'Niente da fare per ora'}</span>
-          <span className="ca-row-s">{prossime[0] ? <>Prossima scadenza: {prossime[0].titolo}, {dataBreve(prossime[0].data)}</> : 'Nessuna scadenza nei prossimi 45 giorni'}</span>
-        </span>
-        <span className="ca-link">Oggi <Icona nome="freccia" size={16} /></span>
-      </button>
       <section className="ca-dash-s" aria-labelledby="dash-costo">
-        <div className="ca-h2-row"><h2 className="ca-h2" id="dash-costo">Quanto costa la casa</h2></div>
+        <h1 className="ca-h2" id="dash-costo">Quanto costa la casa</h1>
         <div className="ca-card ca-costo">
           <div className="ca-costo-g">
           <CasaDisegno voci={costi.voci} mancanti={mancanti} titolo={stato.casa?.titolo} vai={vai} />
@@ -151,6 +130,8 @@ export default function Panoramica({ stato, vai }) {
           </div>
         </div>
       </section>
+
+      <Radar stato={stato} vai={vai} avvisi={avvisi} totMese={totMese} autoMese={autoMese} prossime={prossime} />
 
       <RegistroCasa stato={stato} vai={vai} />
 
@@ -187,6 +168,8 @@ export default function Panoramica({ stato, vai }) {
         </div>
       </section>
 
+      {salva}
+      <PrimiPassi stato={stato} vai={vai} />
       {mancanti.length > 0 && <Completa mancanti={mancanti} vai={vai} />}
     </section>
   );
@@ -223,7 +206,7 @@ function Completa({ mancanti, vai }) {
 // Il registro della casa in una riga per tipo: garanzie, manutenzioni, documenti, contatti.
 function RegistroCasa({ stato, vai }) {
   const r = riepilogoRegistro(stato);
-  const voci = [['garanzia', 'Garanzie', 'scudo'], ['manutenzione', 'Manutenzioni', 'chiaveinglese'], ['documento', 'Documenti', 'documento'], ['contatto', 'Contatti', 'telefono']];
+  const voci = [['garanzia', 'Apparecchi', 'scudo'], ['manutenzione', 'Manutenzioni', 'chiaveinglese'], ['documento', 'Contratti e documenti', 'documento'], ['contatto', 'Contatti', 'telefono']];
   return (
     <section className="ca-dash-s" aria-labelledby="dash-reg">
       <div className="ca-h2-row"><h2 className="ca-h2" id="dash-reg">Registro della casa</h2>{r.prossima && <span className="ca-muted small">{r.prossima.titolo}, {dataBreve(r.prossima.data)}</span>}</div>
@@ -235,6 +218,42 @@ function RegistroCasa({ stato, vai }) {
             <span className="ca-reg-cn num">{r.conta[k] || <span className="ca-muted">aggiungi</span>}</span>
           </button>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// Radar: i prossimi 30 giorni, al massimo tre azioni critiche e il semaforo delle anomalie.
+const ANOMALIE = /^(storico|prezzo|unit|cong|stima|cons)-/;
+function Radar({ stato, vai, avvisi, totMese, autoMese, prossime }) {
+  const critiche = avvisi.filter((a) => a.livello !== 'info').slice(0, 3);
+  const altre = avvisi.filter((a) => a.livello !== 'info').length - critiche.length;
+  const anomalie = avvisi.filter((a) => ANOMALIE.test(a.id));
+  return (
+    <section className="ca-dash-s ca-radar" aria-labelledby="dash-radar">
+      <div className="ca-h2-row"><h2 className="ca-h2" id="dash-radar">Prossimi 30 giorni</h2><button className="ca-link" onClick={() => vai('oggi')}>Tutto in Oggi →</button></div>
+      <p className="display ca-radar-t">
+        {totMese > 0 ? <>Escono <span className="num">{eur(totMese)}</span>{autoMese > 0 && <small> · {eur(autoMese)} con addebito automatico</small>}</> : <>Nessun pagamento in arrivo.</>}
+      </p>
+      {prossime[0] && <p className="ca-muted">Il prossimo: {prossime[0].titolo}, {dataBreve(prossime[0].data)}.</p>}
+      <div className="ca-radar-g">
+        <div>
+          <p className="ca-radar-k">Da fare {critiche.length > 0 && <span className="ca-count num">{critiche.length + altre}</span>}</p>
+          {critiche.length ? <div className="ca-avs">{critiche.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>
+            : <div className="ca-card ca-empty-s"><Icona nome="ok" size={20} /> Niente da fare per ora.</div>}
+          {altre > 0 && <button className="ca-link" onClick={() => vai('oggi')}>Altre {altre} in Oggi</button>}
+        </div>
+        <div>
+          <p className="ca-radar-k">Semaforo</p>
+          <div className={'ca-card ca-sem ' + (anomalie.length ? 'giallo' : 'verde')}>
+            <span className="ca-sem-l" aria-hidden="true" />
+            <div>
+              <p className="ca-sem-t">{anomalie.length ? (anomalie.length === 1 ? "Un'anomalia rispetto al solito" : `${anomalie.length} anomalie rispetto al solito`) : 'Tutto in linea con lo storico'}</p>
+              {anomalie.length ? <ul className="ca-sem-ul">{anomalie.slice(0, 3).map((a) => <li key={a.id}><button className="ca-link" onClick={() => a.azione?.href ? vai(a.azione.href.replace('#/', '')) : vai('oggi')}>{a.titolo}</button></li>)}</ul>
+                : <p className="ca-muted small">Confrontiamo consumi e addebiti con le tue bollette precedenti e con lo stesso periodo dell'anno prima.</p>}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

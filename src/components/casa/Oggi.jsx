@@ -109,6 +109,8 @@ const PRATICHE = [
   { r: '730', i: 'documento', t: 'Il tuo 730', d: 'Interessi del mutuo, affitto, lavori e documenti da avere pronti' },
   { r: 'prezzi', i: 'luce', t: 'Le tue scadenze di prezzo', d: 'Quando cambiano i contratti e quanto paghi rispetto al riferimento ARERA' },
   { r: 'trasloco', i: 'chiave', t: 'Trasloco', d: "Utenze, TARI, residenza e canone nell'ordine giusto" },
+  { r: 'lettere', i: 'documento', t: 'Lettere pronte', d: "Disdetta di una polizza, reclamo sulla bolletta, richiesta all'amministratore, garanzia" },
+  { r: 'registro/garanzia', i: 'scudo', t: 'Un apparecchio si è rotto', d: 'Modello, seriale e garanzia in una scheda da mandare al tecnico' },
   { r: 'quanto-costa', i: 'luce', t: 'Quanto costa davvero', d: 'Una doccia, la stufetta, il phon, il forno: il costo di ogni gesto' },
 ];
 const CAPIRE = [

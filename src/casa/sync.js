@@ -34,7 +34,7 @@ const COLONNE = {
   promemoria: ['id', 'titolo', 'data', 'categoria', 'fatto', 'creato_il', 'aggiornato_il'],
   conviventi: ['id', 'nome', 'account_id', 'attivo', 'creato_il', 'aggiornato_il'],
   registro: ['id', 'tipo', 'titolo', 'categoria', 'data', 'scadenza', 'ogni_mesi', 'importo', 'telefono', 'email',
-    'nota', 'creato_il', 'aggiornato_il'],
+    'nota', 'modello', 'seriale', 'preavviso_giorni', 'contatto_id', 'creato_il', 'aggiornato_il'],
   movimenti: ['id', 'tipo', 'descrizione', 'importo', 'data', 'pagato_da', 'a_chi', 'quote', 'modo', 'categoria',
     'documento_id', 'ricorrente_id', 'creato_il', 'aggiornato_il'],
 };
