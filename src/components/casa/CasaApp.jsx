@@ -14,6 +14,8 @@ import Dividi from './Dividi.jsx';
 import Dichiarazione730 from './Dichiarazione730.jsx';
 import { ScadenzePrezzo, Trasloco, AnnoCasa, QuantoCostaCasa } from './Pacchetti.jsx';
 import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
+import Registro from './Registro.jsx';
+import Lettere from './Lettere.jsx';
 import Oggi, { Pratiche, Sottonav, SOTTO_OGGI, SOTTO_CONTI } from './Oggi.jsx';
 import Accesso from './Accesso.jsx';
 
@@ -43,7 +45,7 @@ const TABS = [
   { r: 'oggi', l: 'Oggi', i: 'calendario', anche: ['scadenze'] },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
   { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi'] },
-  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa'] },
+  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa', 'lettere'] },
 ];
 
 export default function CasaApp() {
@@ -106,6 +108,8 @@ export default function CasaApp() {
   let vista;
   if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
   else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} />;
+  else if (percorso === 'registro' || percorso.startsWith('registro/')) vista = <Registro stato={stato} vai={vai} tipo={percorso.split('/')[1]} />;
+  else if (percorso === 'lettere' || percorso.startsWith('lettere/')) vista = <Lettere stato={stato} vai={vai} iniziale={percorso.split('/')[1]} key={percorso} />;
   else if (percorso === 'oggi') vista = <Oggi stato={stato} vai={vai} />;
   else if (percorso === 'scadenze') vista = <><Sottonav voci={SOTTO_OGGI} attiva="scadenze" vai={vai} /><Scadenze stato={stato} vai={vai} /></>;
   else if (percorso === 'archivio') vista = <><Sottonav voci={SOTTO_CONTI} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
@@ -119,7 +123,7 @@ export default function CasaApp() {
   else if (percorso === 'pratiche' || percorso === 'altro') vista = <Pratiche vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
 
-  const attiva = (t) => (t.r === '' ? percorso === '' || percorso.startsWith('voce/') : percorso === t.r || (t.anche || []).includes(percorso));
+  const attiva = (t) => (t.r === '' ? percorso === '' || percorso.startsWith('voce/') || percorso.startsWith('registro') : percorso === t.r || (t.anche || []).includes(percorso));
 
   return (
     <div className="ca">

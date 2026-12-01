@@ -5,8 +5,9 @@
 // ─────────────────────────────────────────────────────────────
 import {
   CATEGORIE, FREQUENZE, RIFERIMENTO_ARERA, oggiISO, giorniTra, addGiorni, parseISO,
-  dataDoc, consumoAnnuo, costoUnitarioPieno, num, dataBreve, eur,
+  dataDoc, consumoAnnuo, costoUnitarioPieno, num, dataBreve, eur, mesiCoperti,
 } from './model.js';
+import { scadenzeRegistro } from './registro.js';
 
 const ordineLivello = { urgente: 0, attenzione: 1, info: 2 };
 
@@ -83,6 +84,9 @@ export function calcolaScadenze(stato, orizzonteGiorni = 120) {
     }
   }
 
+  // Registro della casa: fine garanzie, manutenzioni, documenti in scadenza.
+  for (const s of scadenzeRegistro(stato, orizzonteGiorni, oggi)) if (s.data <= fine) out.push(s);
+
   return out.sort((a, b) => a.data.localeCompare(b.data));
 }
 
@@ -113,6 +117,30 @@ export function calcolaAvvisi(stato) {
         azione: { tipo: 'vai', href: '#/prezzi', label: 'Confronta il prezzo' },
       });
     }
+  }
+
+  // Registro: manutenzioni dovute e garanzie che stanno per finire.
+  for (const s of calcolaScadenze(stato, 30)) {
+    if (s.tipo !== 'registro') continue;
+    const g = giorniTra(oggi, s.data);
+    const garanzia = s.titolo.startsWith('Fine garanzia');
+    if (garanzia && g < 0) continue;
+    if (s.id.startsWith('dis-')) {
+      if (g < 0) continue;
+      av.push({
+        id: s.id + '-' + s.data, livello: g <= 10 ? 'urgente' : 'attenzione', categoria: 'altro',
+        titolo: g === 0 ? `${s.titolo}: è oggi` : `${s.titolo} tra ${g} giorni`,
+        testo: 'Se non vuoi il rinnovo, la disdetta deve arrivare entro questa data, nel modo previsto dal contratto (di solito raccomandata o PEC). Tra le lettere c\'è un modello da completare.',
+        azione: { tipo: 'vai', href: '#/lettere', label: 'Prepara la disdetta' },
+      });
+      continue;
+    }
+    av.push({
+      id: s.id + '-' + s.data, livello: g < 0 ? 'urgente' : 'attenzione', categoria: 'manutenzione',
+      titolo: garanzia ? `${s.titolo} tra ${g} giorni` : g < 0 ? `${s.titolo}: da fare da ${-g} giorni` : g === 0 ? `${s.titolo}: oggi` : `${s.titolo} tra ${g} giorni`,
+      testo: garanzia ? 'Se il prodotto ha un difetto, segnalalo al venditore prima di questa data.' : "Quando l'hai fatta, segna la data nel registro: calcoliamo la prossima.",
+      azione: { tipo: 'vai', href: '#/registro', label: 'Apri il registro' },
+    });
   }
 
   // Contratto di affitto in scadenza: i termini di disdetta sono lunghi
@@ -183,6 +211,46 @@ export function calcolaAvvisi(stato) {
         testo: `L'ultima che hai caricato copre fino al ${dataBreve(dataDoc(ultimo))}. Aggiungila per tenere aggiornati costi e avvisi.`,
         azione: { tipo: 'vai', href: '#/aggiungi', label: 'Carica bolletta' },
       });
+    }
+  }
+
+  // 4-bis. Anomalie rispetto allo storico della casa: stesso periodo dell'anno prima,
+  // oppure un addebito del condominio fuori dalla media delle rate precedenti.
+  for (const cat of ['luce', 'gas', 'acqua']) {
+    const docs = stato.documenti.filter((d) => d.categoria === cat && d.periodo_al && Number(d.consumo) > 0)
+      .sort((p, q) => q.periodo_al.localeCompare(p.periodo_al));
+    const x = docs[0];
+    if (!x) continue;
+    const target = addGiorni(x.periodo_al, -365);
+    const y = docs.find((d) => d !== x && Math.abs(giorniTra(d.periodo_al, target)) <= 45);
+    if (!y) continue;
+    const mx = Number(x.consumo) / mesiCoperti(x), my = Number(y.consumo) / mesiCoperti(y);
+    const delta = (mx - my) / my;
+    if (delta >= 0.25) {
+      const unita = CATEGORIE[cat].unita;
+      av.push({
+        id: `storico-${cat}-${x.id}`, livello: 'info', categoria: cat,
+        titolo: `${CATEGORIE[cat].label}: consumo +${num(delta * 100)}% sull'anno prima`,
+        testo: `Nell'ultima bolletta circa ${num(mx)} ${unita} al mese, contro ${num(my)} nello stesso periodo dell'anno prima. Se non è cambiato nulla in casa, controlla che i consumi non siano stimati e confronta la lettura del contatore.`,
+        azione: { tipo: 'vai', href: '#/voce/' + cat, label: 'Vedi le bollette' },
+      });
+    }
+  }
+  {
+    const cond = stato.documenti.filter((d) => d.categoria === 'condominio' && Number(d.importo) > 0 && dataDoc(d))
+      .sort((p, q) => dataDoc(q).localeCompare(dataDoc(p)));
+    if (cond.length >= 4) {
+      const [x, ...prima] = cond;
+      const media = prima.slice(0, 6).reduce((t, d) => t + Number(d.importo) / mesiCoperti(d), 0) / Math.min(6, prima.length);
+      const ora = Number(x.importo) / mesiCoperti(x);
+      if (media > 0 && ora / media >= 1.3) {
+        av.push({
+          id: `storico-condominio-${x.id}`, livello: 'info', categoria: 'condominio',
+          titolo: `Condominio: addebito del ${num((ora / media - 1) * 100)}% sopra la media`,
+          testo: `L'ultimo addebito vale circa ${eur(ora)} al mese, contro una media di ${eur(media)} nelle rate precedenti. Può essere una spesa straordinaria deliberata in assemblea: verifica il verbale o chiedi il dettaglio all'amministratore.`,
+          azione: { tipo: 'vai', href: '#/lettere', label: "Scrivi all'amministratore" },
+        });
+      }
     }
   }
 

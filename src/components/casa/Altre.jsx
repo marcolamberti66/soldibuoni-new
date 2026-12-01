@@ -31,7 +31,8 @@ export function Scadenze({ stato, vai }) {
   const apri = (s) => {
     if (s.tipo === 'promemoria') {
       if (confirm(`Segnare «${s.titolo}» come fatto?`)) azioni.salvaPromemoria({ id: s.promId, fatto: true });
-    } else vai('voce/' + s.categoria);
+    } else if (s.tipo === 'registro') vai('registro');
+    else vai('voce/' + s.categoria);
   };
 
   return (

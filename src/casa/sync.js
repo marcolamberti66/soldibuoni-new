@@ -33,6 +33,8 @@ const COLONNE = {
     'attiva', 'tasso', 'tipo_tasso', 'debito_residuo', 'prima_casa', 'creato_il', 'aggiornato_il'],
   promemoria: ['id', 'titolo', 'data', 'categoria', 'fatto', 'creato_il', 'aggiornato_il'],
   conviventi: ['id', 'nome', 'account_id', 'attivo', 'creato_il', 'aggiornato_il'],
+  registro: ['id', 'tipo', 'titolo', 'categoria', 'data', 'scadenza', 'ogni_mesi', 'importo', 'telefono', 'email',
+    'nota', 'modello', 'seriale', 'preavviso_giorni', 'contatto_id', 'creato_il', 'aggiornato_il'],
   movimenti: ['id', 'tipo', 'descrizione', 'importo', 'data', 'pagato_da', 'a_chi', 'quote', 'modo', 'categoria',
     'documento_id', 'ricorrente_id', 'creato_il', 'aggiornato_il'],
 };
@@ -79,7 +81,7 @@ export function useAccount() {
 //  · un elemento cancellato qui viene cancellato sul database (lista "eliminati");
 //  · un elemento che il database conosceva e ora non ha più è stato
 //    cancellato altrove (altro dispositivo o altra persona): sparisce anche qui.
-const TABELLE = ['documenti', 'ricorrenti', 'promemoria', 'conviventi', 'movimenti'];
+const TABELLE = ['documenti', 'ricorrenti', 'promemoria', 'conviventi', 'movimenti', 'registro'];
 const vuotoSync = () => ({ noti: Object.fromEntries(TABELLE.map((t) => [t, []])), eliminati: Object.fromEntries(TABELLE.map((t) => [t, []])) });
 const TABELLA_ASSENTE = /^(42P01|PGRST20[45])$/;
 const assenti = new Set();
@@ -159,11 +161,11 @@ async function sincronizza(uid) {
     // Il comune si salva sul database solo dopo la migrazione 5: fino ad allora resta quello del dispositivo.
     if (stessa && !casa.citta && s.casa.citta) casa = { ...casa, citta: s.casa.citta };
     unito = { casa };
-    for (const t of TABELLE) unito[t] = unisciLista(s[t], r[t], stessa ? sy.noti[t] || [] : [], sy.eliminati[t] || []);
+    for (const t of TABELLE) unito[t] = unisciLista(s[t] || [], r[t], stessa ? sy.noti[t] || [] : [], sy.eliminati[t] || []);
   } else {
     if (!s.casa) return; // niente da nessuna parte
     unito = { casa: { ...s.casa, proprietario: uid } };
-    for (const t of TABELLE) unito[t] = s[t];
+    for (const t of TABELLE) unito[t] = s[t] || [];
   }
 
   // Carica: casa, elementi, cancellazioni.
