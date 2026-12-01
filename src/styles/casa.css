@@ -787,3 +787,16 @@
 .ca-lett-pre { max-height: 480px; overflow: auto; }
 .ca-imp-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .ca-imp-btn:hover { border-color: var(--ink); }
+
+/* Casa di esempio: fascia fissa sopra la barra, mai sopra il disegno della casa */
+.ca-alert.info { background: var(--paper-2); color: var(--ink-2); }
+.ca-acc-es { display: grid; gap: 6px; margin: 0 0 22px; }
+.ca-acc-es .btn { justify-self: start; }
+.ca-acc-es span { font-size: 13.5px; color: var(--ink-3); }
+.ca-esempio { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 10px);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px;
+  background: var(--ink); color: var(--paper); border-radius: 14px; box-shadow: 0 8px 24px rgba(23, 21, 15, .18); }
+.ca-esempio p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.ca-esempio .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); white-space: nowrap; }
+.ca:has(.ca-esempio) .ca-main { padding-bottom: calc(var(--tab-h) + 130px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { .ca-esempio { left: auto; right: 24px; bottom: 20px; max-width: 460px; } }

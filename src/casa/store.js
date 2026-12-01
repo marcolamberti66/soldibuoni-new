@@ -38,7 +38,30 @@ function carica() {
 }
 
 function salva() {
+  if (esempio) return; // la casa di esempio vive solo in memoria
   try { localStorage.setItem(KEY, JSON.stringify(stato)); } catch { /* quota o privato */ }
+}
+
+// ── casa di esempio ──
+// Si apre dalla schermata d'ingresso: tutta l'app con dati inventati, mai salvati sul
+// dispositivo né sincronizzati. Uscendo si torna allo stato vero del browser.
+let esempio = false;
+const ascoltatoriEsempio = new Set();
+export const inEsempio = () => esempio;
+export function useEsempio() {
+  return useSyncExternalStore((f) => { ascoltatoriEsempio.add(f); return () => ascoltatoriEsempio.delete(f); }, () => esempio, () => false);
+}
+export function entraEsempio(dati) {
+  carica();
+  esempio = true;
+  stato = { ...vuoto(), ...dati };
+  ascoltatoriEsempio.forEach((f) => f()); emetti();
+}
+export function esciEsempio() {
+  if (!esempio) return;
+  esempio = false;
+  caricato = false; stato = vuoto(); carica();
+  ascoltatoriEsempio.forEach((f) => f()); emetti();
 }
 
 function emetti() { ascoltatori.forEach((f) => f()); }
@@ -53,7 +76,7 @@ export function aggiorna(fn) {
 
 export function subscribe(f) {
   ascoltatori.add(f);
-  const onStorage = (e) => { if (e.key === KEY) { caricato = false; carica(); emetti(); } };
+  const onStorage = (e) => { if (e.key === KEY && !esempio) { caricato = false; carica(); emetti(); } };
   window.addEventListener('storage', onStorage);
   return () => { ascoltatori.delete(f); window.removeEventListener('storage', onStorage); };
 }

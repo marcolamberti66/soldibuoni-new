@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa } from '../../casa/store.js';
+import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa, useEsempio, entraEsempio, esciEsempio } from '../../casa/store.js';
+import { casaEsempio } from '../../casa/esempio.js';
 import { conta } from '../../casa/dispositivo.js';
 import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudiAvvisoInvito, origineInvito, ricordaOrigineInvito } from '../../casa/sync.js';
 import { InvitoCasa } from './Condivisa.jsx';
@@ -54,12 +55,18 @@ export default function CasaApp() {
   const [pronto, setPronto] = useState(false);
   useApertura();
   const acc = useAccount();
+  const esempio = useEsempio();
   const [invito, setInvito] = useState(null);
   // Il titolo statico di /casa serve a chi legge la pagina senza JavaScript (motori di ricerca):
   // quando l'app parte ogni schermata ha il suo h1, quindi quello statico si toglie.
   useEffect(() => { document.getElementById('casa-h1')?.remove(); }, []);
+  // /casa?esempio apre direttamente la casa di esempio (link da condividere, pagine del sito).
+  useEffect(() => {
+    if (acc.verificato && !acc.utente && !stato.casa && new URLSearchParams(location.search).has('esempio')) apriEsempio();
+  }, [acc.verificato]);
   // Quali schermate si usano: una volta per sessione per ciascuna, senza altri dati.
   useEffect(() => {
+    if (esempio) return; // nella casa di esempio contiamo solo l'ingresso
     const nome = rotta.split('?')[0].split('/')[0] || 'casa';
     try {
       const viste = JSON.parse(sessionStorage.getItem('sb_schermate') || '[]');
@@ -67,7 +74,7 @@ export default function CasaApp() {
       sessionStorage.setItem('sb_schermate', JSON.stringify([...viste, nome]));
     } catch (_) { return; }
     conta('schermata', nome);
-  }, [rotta]);
+  }, [rotta, esempio]);
   useEffect(() => {
     // Link d'invito: /casa?invito=CODICE. Il codice resta in memoria anche se l'accesso
     // passa dal link nell'email, che riporta su /casa senza parametri.
@@ -99,6 +106,12 @@ export default function CasaApp() {
   const [percorso, query] = rotta.split('?');
   const parametri = new URLSearchParams(query || '');
   const vai = (r) => { location.hash = '#/' + r; };
+  function apriEsempio() {
+    entraEsempio(casaEsempio());
+    conta('schermata', 'esempio');
+    location.hash = '#/';
+    window.scrollTo(0, 0);
+  }
   const nAvvisi = useMemo(() => calcolaAvvisi(stato).filter((a) => a.livello !== 'info').length, [stato]);
 
   if (!pronto || !acc.verificato) return <div className="ca-boot" aria-busy="true" />;
@@ -115,7 +128,7 @@ export default function CasaApp() {
   }
   // Si entra con l'account. Chi ha già una casa solo su questo dispositivo (versione
   // precedente) continua a usarla: in panoramica trova l'invito a salvarla.
-  if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso /></div></div>;
+  if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso onEsempio={apriEsempio} /></div></div>;
   if (!stato.casa) return <div className="ca ca-solo"><div className="ca-main"><Benvenuto /></div></div>;
 
   let vista;
@@ -161,6 +174,14 @@ export default function CasaApp() {
         )}
         {vista}
       </div>
+      {esempio && (
+        <aside className="ca-esempio" role="status">
+          <p><b>Casa di esempio.</b> Numeri inventati per mostrarti l'app: non salviamo niente.</p>
+          <div>
+            <button className="btn ca-sm" onClick={() => { esciEsempio(); location.hash = '#/'; window.scrollTo(0, 0); }}>Crea la tua casa</button>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
