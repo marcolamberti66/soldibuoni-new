@@ -740,3 +740,24 @@
 .ca-oggi-tutte { display: inline-block; margin-top: 10px; }
 .ca-voce-avs { margin-bottom: 18px; }
 .ca-voce-qc { margin: -4px 0 18px; }
+
+/* ── Registro della casa ── */
+.ca-reg-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .ca-reg-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ca-reg-c { display: grid; gap: 6px; justify-items: start; text-align: left; cursor: pointer; padding: 16px; transition: border-color .2s var(--ease); color: var(--ink); }
+.ca-reg-c:hover { border-color: var(--ink); }
+.ca-reg-cl { font-size: 14px; color: var(--ink-3); }
+.ca-reg-cn { font-size: 22px; font-weight: 500; }
+.ca-reg-cn .ca-muted { font-size: 14px; font-weight: 400; }
+.ca-reg-r { display: flex; align-items: center; }
+.ca-reg-r .ca-row { flex: 1; min-width: 0; }
+.ca-reg-r + .ca-reg-r { border-top: 1px solid var(--line); }
+.ca-reg-tel { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); flex: none; }
+.ca-reg-add { margin-top: 14px; }
+.ca-reg-nota { margin-top: 16px; max-width: 640px; }
+.ca-reg-nota a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+.ca-reg-prop { margin-bottom: 4px; }
+.ca-reg-prop .ca-chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ca-reg-form { display: grid; gap: 16px; }
+.ca-reg-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--card); resize: vertical; }
+.ca-reg-act { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

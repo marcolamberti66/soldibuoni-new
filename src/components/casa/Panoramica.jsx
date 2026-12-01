@@ -9,6 +9,7 @@ import { useAccount } from '../../casa/sync.js';
 import { vociCosto, calendarioAnno, nomeMese } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
 import CasaDisegno from './CasaDisegno.jsx';
+import { riepilogoRegistro } from '../../casa/registro.js';
 
 export function Avviso({ a, vai }) {
   const ico = a.livello === 'info' ? 'info' : 'allerta';
@@ -151,6 +152,8 @@ export default function Panoramica({ stato, vai }) {
         </div>
       </section>
 
+      <RegistroCasa stato={stato} vai={vai} />
+
       <section className="ca-dash-s" aria-labelledby="dash-anno">
         <div className="ca-h2-row"><h2 className="ca-h2" id="dash-anno">Quando pesa</h2><span className="ca-muted small">prossimi 12 mesi</span></div>
         <div className="ca-card ca-cal">
@@ -214,5 +217,25 @@ function Completa({ mancanti, vai }) {
         </div>
       ))}
     </div>
+  );
+}
+
+// Il registro della casa in una riga per tipo: garanzie, manutenzioni, documenti, contatti.
+function RegistroCasa({ stato, vai }) {
+  const r = riepilogoRegistro(stato);
+  const voci = [['garanzia', 'Garanzie', 'scudo'], ['manutenzione', 'Manutenzioni', 'chiaveinglese'], ['documento', 'Documenti', 'documento'], ['contatto', 'Contatti', 'telefono']];
+  return (
+    <section className="ca-dash-s" aria-labelledby="dash-reg">
+      <div className="ca-h2-row"><h2 className="ca-h2" id="dash-reg">Registro della casa</h2>{r.prossima && <span className="ca-muted small">{r.prossima.titolo}, {dataBreve(r.prossima.data)}</span>}</div>
+      <div className="ca-reg-g">
+        {voci.map(([k, l, i]) => (
+          <button key={k} className="ca-card ca-reg-c" onClick={() => vai('registro/' + k)}>
+            <Icona nome={i} size={20} />
+            <span className="ca-reg-cl">{l}</span>
+            <span className="ca-reg-cn num">{r.conta[k] || <span className="ca-muted">aggiungi</span>}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

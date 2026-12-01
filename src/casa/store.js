@@ -18,9 +18,10 @@ const vuoto = () => ({
   promemoria: [],      // scadenze manuali
   conviventi: [],      // chi divide le spese: { id, nome, account_id?, attivo }
   movimenti: [],       // spese divise e rimborsi
+  registro: [],        // garanzie, manutenzioni, documenti della casa, contatti
   avvisi_letti: {},    // id avviso → data in cui è stato archiviato
   // Sincronizzazione: id già presenti sul database e cancellazioni da propagare.
-  _sync: { noti: { documenti: [], ricorrenti: [], promemoria: [], conviventi: [], movimenti: [] }, eliminati: { documenti: [], ricorrenti: [], promemoria: [], conviventi: [], movimenti: [] } },
+  _sync: { noti: { documenti: [], ricorrenti: [], promemoria: [], conviventi: [], movimenti: [], registro: [] }, eliminati: { documenti: [], ricorrenti: [], promemoria: [], conviventi: [], movimenti: [], registro: [] } },
 });
 
 let stato = vuoto();
@@ -147,6 +148,16 @@ export const azioni = {
   },
   eliminaMovimento(id) {
     aggiorna((s) => ({ movimenti: s.movimenti.filter((x) => x.id !== id), _sync: segnaEliminato(s, 'movimenti', id) }));
+  },
+  salvaRegistro(v) {
+    aggiorna((s) => {
+      const lista = s.registro || [];
+      if (v.id && lista.some((x) => x.id === v.id)) return { registro: lista.map((x) => (x.id === v.id ? { ...x, ...v, aggiornato_il: ora() } : x)) };
+      return { registro: [...lista, { id: uid(), creato_il: ora(), aggiornato_il: ora(), ...v }] };
+    });
+  },
+  eliminaRegistro(id) {
+    aggiorna((s) => ({ registro: (s.registro || []).filter((x) => x.id !== id), _sync: segnaEliminato(s, 'registro', id) }));
   },
   archiviaAvviso(id) {
     aggiorna((s) => ({ avvisi_letti: { ...s.avvisi_letti, [id]: ora() } }));

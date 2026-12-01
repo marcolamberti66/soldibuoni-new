@@ -7,6 +7,7 @@ import {
   CATEGORIE, FREQUENZE, RIFERIMENTO_ARERA, oggiISO, giorniTra, addGiorni, parseISO,
   dataDoc, consumoAnnuo, costoUnitarioPieno, num, dataBreve, eur,
 } from './model.js';
+import { scadenzeRegistro } from './registro.js';
 
 const ordineLivello = { urgente: 0, attenzione: 1, info: 2 };
 
@@ -83,6 +84,9 @@ export function calcolaScadenze(stato, orizzonteGiorni = 120) {
     }
   }
 
+  // Registro della casa: fine garanzie, manutenzioni, documenti in scadenza.
+  for (const s of scadenzeRegistro(stato, orizzonteGiorni, oggi)) if (s.data <= fine) out.push(s);
+
   return out.sort((a, b) => a.data.localeCompare(b.data));
 }
 
@@ -113,6 +117,20 @@ export function calcolaAvvisi(stato) {
         azione: { tipo: 'vai', href: '#/prezzi', label: 'Confronta il prezzo' },
       });
     }
+  }
+
+  // Registro: manutenzioni dovute e garanzie che stanno per finire.
+  for (const s of calcolaScadenze(stato, 30)) {
+    if (s.tipo !== 'registro') continue;
+    const g = giorniTra(oggi, s.data);
+    const garanzia = s.titolo.startsWith('Fine garanzia');
+    if (garanzia && g < 0) continue;
+    av.push({
+      id: s.id + '-' + s.data, livello: g < 0 ? 'urgente' : 'attenzione', categoria: 'manutenzione',
+      titolo: garanzia ? `${s.titolo} tra ${g} giorni` : g < 0 ? `${s.titolo}: da fare da ${-g} giorni` : g === 0 ? `${s.titolo}: oggi` : `${s.titolo} tra ${g} giorni`,
+      testo: garanzia ? 'Se il prodotto ha un difetto, segnalalo al venditore prima di questa data.' : "Quando l'hai fatta, segna la data nel registro: calcoliamo la prossima.",
+      azione: { tipo: 'vai', href: '#/registro', label: 'Apri il registro' },
+    });
   }
 
   // Contratto di affitto in scadenza: i termini di disdetta sono lunghi
