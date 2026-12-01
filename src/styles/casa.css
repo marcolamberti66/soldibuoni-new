@@ -726,3 +726,17 @@
 .ca-anno-l { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink); }
 .ca-anno-b { height: 8px; background: var(--paper-2); border-radius: 4px; margin-top: 6px; overflow: hidden; }
 .ca-anno-b span { display: block; height: 100%; background: var(--brass); border-radius: 4px; }
+
+/* ── Struttura: sottosezioni, Oggi, richiamo dalla casa ── */
+.ca-sub { display: flex; gap: 4px; padding: 4px; margin: 0 0 22px; background: var(--paper-2); border-radius: 999px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ca-sub button { flex: none; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 999px; background: none; color: var(--ink-3); font-size: 14px; font-weight: 500; cursor: pointer; }
+.ca-sub button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(23, 21, 15, .12); }
+.ca-week-casa { position: relative; padding-right: 48px; }
+.ca-week-imp { position: absolute; top: -6px; right: 0; }
+.ca-oggi-strip { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 8px; text-align: left; cursor: pointer; transition: border-color .2s var(--ease); }
+.ca-oggi-strip:hover { border-color: var(--ink); }
+.ca-oggi-strip .ca-link { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.ca-altro-i.warn { background: var(--warn-soft); color: var(--warn); }
+.ca-oggi-tutte { display: inline-block; margin-top: 10px; }
+.ca-voce-avs { margin-bottom: 18px; }
+.ca-voce-qc { margin: -4px 0 18px; }

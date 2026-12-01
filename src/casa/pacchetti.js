@@ -103,3 +103,22 @@ export function annoCasa(stato, anno) {
     documenti: (stato.documenti || []).filter((d) => (dataDoc(d) || '').startsWith(String(anno))).length,
   };
 }
+
+// ── 4. Pratiche del momento ─────────────────────────────────
+// Quale pratica proporre in Oggi, in base al periodo dell'anno e ai contratti in scadenza.
+// Periodo del 730: dal precompilato di fine aprile all'invio del 30 settembre (src/data/detrazioni.js).
+export function praticheDelMomento(stato, oggi = oggiISO()) {
+  const m = Number(oggi.slice(5, 7));
+  const out = [];
+  for (const v of scadenzePrezzo(stato, oggi)) {
+    if (v.giorni == null || v.giorni > 60 || v.giorni < -30) continue;
+    out.push({
+      id: 'prezzi-' + v.cat, href: 'prezzi', icona: v.cat,
+      t: v.giorni < 0 ? `${v.label}: le condizioni sono scadute` : v.giorni === 0 ? `${v.label}: le condizioni scadono oggi` : `${v.label}: le condizioni scadono tra ${v.giorni} giorni`,
+      d: 'Confronta quanto paghi con il prezzo di riferimento prima che cambi.',
+    });
+  }
+  if (m >= 4 && m <= 9) out.push({ id: '730', href: '730', icona: 'documento', t: 'È il periodo del 730', d: 'Interessi del mutuo, affitto e lavori da indicare, con i documenti da avere pronti.' });
+  if (m === 12 || m === 1) out.push({ id: 'anno', href: 'anno', icona: 'calendario', t: `Com'è andato il ${m === 12 ? oggi.slice(0, 4) : Number(oggi.slice(0, 4)) - 1}`, d: 'Quanto è costata la casa, voce per voce, e il confronto con l\'anno prima.' });
+  return out;
+}

@@ -2,11 +2,8 @@ import { useMemo, useState } from 'react';
 import { azioni } from '../../casa/store.js';
 import { CATEGORIE, ORDINE, GRUPPI, vociAttese, costoMensile, eur, num, dataBreve, giorniTra, oggiISO, addGiorni } from '../../casa/model.js';
 import { calcolaAvvisi, calcolaScadenze } from '../../casa/insights.js';
-import { consigliDelMese } from '../../casa/stagione.js';
-import { scaricaCalendario } from '../../casa/calendario.js';
 import { Icona, IconaCategoria } from './ui.jsx';
 import PrimiPassi, { primiPassiChiusi } from './PrimiPassi.jsx';
-import { RiepilogoConti } from './Dividi.jsx';
 import Account from './Account.jsx';
 import { useAccount } from '../../casa/sync.js';
 import { vociCosto, calendarioAnno, nomeMese } from '../../casa/cruscotto.js';
@@ -92,15 +89,14 @@ export default function Panoramica({ stato, vai }) {
   const autoMese = mese.filter((x) => x.automatico).reduce((t, x) => t + Number(x.importo), 0);
   const prossime = tutte.filter((x) => x.data >= oggi).slice(0, 5);
   const daFare = avvisi.filter((x) => x.livello !== 'info');
-  const daSapere = avvisi.filter((x) => x.livello === 'info');
-  const consigli = consigliDelMese(stato.casa);
   const picchi = cal.mesi.filter((m) => m.picco).sort((a, b) => b.totale - a.totale);
   const sel = meseSel ? cal.mesi.find((m) => m.chiave === meseSel) : null;
 
   return (
     <section className="ca-page ca-dash">
-      <header className="ca-week">
+      <header className="ca-week ca-week-casa">
         <p className="eyebrow">{nome}</p>
+        <button className="ca-icon-btn ca-week-imp" aria-label="Impostazioni della casa" onClick={() => vai('impostazioni')}><Icona nome="chiaveinglese" size={20} /></button>
         <h1 className="display ca-week-t">
           {totMese > 0
             ? <>Nei prossimi 30 giorni escono <span className="ca-week-n">{eur(totMese)}</span></>
@@ -115,6 +111,15 @@ export default function Panoramica({ stato, vai }) {
       {salva}
       <PrimiPassi stato={stato} vai={vai} />
 
+      {/* Le cose da fare e le scadenze stanno in Oggi: qui resta il richiamo. */}
+      <button className="ca-card ca-oggi-strip" onClick={() => vai('oggi')}>
+        <span className={'ca-altro-i' + (daFare.length ? ' warn' : '')}><Icona nome={daFare.length ? 'campanella' : 'ok'} size={20} /></span>
+        <span className="ca-row-main">
+          <span className="ca-row-t">{daFare.length ? (daFare.length === 1 ? 'Una cosa da fare' : `${daFare.length} cose da fare`) : 'Niente da fare per ora'}</span>
+          <span className="ca-row-s">{prossime[0] ? <>Prossima scadenza: {prossime[0].titolo}, {dataBreve(prossime[0].data)}</> : 'Nessuna scadenza nei prossimi 45 giorni'}</span>
+        </span>
+        <span className="ca-link">Oggi <Icona nome="freccia" size={16} /></span>
+      </button>
       <section className="ca-dash-s" aria-labelledby="dash-costo">
         <div className="ca-h2-row"><h2 className="ca-h2" id="dash-costo">Quanto costa la casa</h2></div>
         <div className="ca-card ca-costo">
@@ -179,39 +184,7 @@ export default function Panoramica({ stato, vai }) {
         </div>
       </section>
 
-      <div className="ca-cols">
-        <div>
-          <h2 className="ca-h2">Da fare {daFare.length > 0 && <span className="ca-count num">{daFare.length}</span>}</h2>
-          {daFare.length ? <div className="ca-avs">{daFare.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>
-            : <div className="ca-card ca-empty-s"><Icona nome="ok" size={20} /> Niente da fare per ora.</div>}
-
-          <div className="ca-h2-row">
-            <h2 className="ca-h2">Prossime scadenze</h2>
-            {prossime.length > 0 && <button className="ca-link" onClick={() => scaricaCalendario(stato)}>Aggiungi al calendario</button>}
-          </div>
-          {prossime.length ? <div className="ca-card flush ca-list">{prossime.map((x) => <RigaScadenza key={x.id} s={x} onApri={() => vai('scadenze')} />)}</div>
-            : <div className="ca-card ca-empty-s">Nessuna scadenza nei prossimi 45 giorni.</div>}
-          {daSapere.length > 0 && <>
-            <h2 className="ca-h2">Da sapere</h2>
-            <div className="ca-avs">{daSapere.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>
-          </>}
-        </div>
-        <div>
-          <RiepilogoConti stato={stato} vai={vai} />
-          {consigli.length > 0 && <>
-            <h2 className="ca-h2">Questo mese in casa</h2>
-            <div className="ca-tips">
-              {consigli.slice(0, 2).map((t) => (
-                <article className="ca-tip" key={t.id}>
-                  <IconaCategoria cat={t.categoria} size={34} />
-                  <div><h3>{t.titolo}</h3><p>{t.testo}</p>{t.link && <a className="ca-link ca-tip-l" href={t.link.href}>{t.link.t}</a>}</div>
-                </article>
-              ))}
-            </div>
-          </>}
-          {mancanti.length > 0 && <Completa mancanti={mancanti} vai={vai} />}
-        </div>
-      </div>
+      {mancanti.length > 0 && <Completa mancanti={mancanti} vai={vai} />}
     </section>
   );
 }

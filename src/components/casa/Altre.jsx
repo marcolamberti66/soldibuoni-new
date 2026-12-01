@@ -36,7 +36,7 @@ export function Scadenze({ stato, vai }) {
 
   return (
     <section className="ca-page">
-      <Testata titolo="Scadenze" sotto="Pagamenti, fine promozioni e rinnovi, in ordine." />
+      <Testata titolo="Calendario" sotto="Pagamenti, fine promozioni e rinnovi dei prossimi dodici mesi, in ordine." />
       <div className="ca-act-row">
         <button className="btn btn-ink ca-sm" onClick={() => scaricaCalendario(stato)}><Icona nome="calendario" size={16} /> Aggiungi al calendario</button>
         <button className="btn btn-line ca-sm" onClick={() => setNuovo(true)}><Icona nome="piu" size={16} /> Promemoria</button>
@@ -213,57 +213,8 @@ export function Casa({ stato, vai }) {
   const profilo = [TITOLO[casa.titolo], casa.persone ? (casa.persone >= 5 ? '5+' : casa.persone) + (casa.persone === 1 ? ' persona' : ' persone') : null].filter(Boolean).join(' · ');
   return (
     <section className="ca-page">
-      <Testata titolo="Altro" sotto="Strumenti, guide, notizie e impostazioni della casa." />
+      <Testata titolo="Impostazioni" sotto="Account, chi vive qui, telefono e profilo della casa." onIndietro={() => vai('pratiche')} />
 
-      <div className="ca-card flush ca-list ca-altro">
-        <button className="ca-row" onClick={() => vai('dividi')}>
-          <span className="ca-altro-i"><Icona nome="dividi" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Dividi le spese</span><span className="ca-row-s">{stato.conviventi.length ? 'Chi deve a chi in casa' : 'Con chi vive con te: chi deve a chi'}</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <a className="ca-row" href="/guida">
-          <span className="ca-altro-i"><Icona nome="libro" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Guide</span><span className="ca-row-s">TARI, IMU, bollette, condominio, 730</span></span>
-          <Icona nome="freccia" size={18} />
-        </a>
-        <button className="ca-row" onClick={() => vai('anno')}>
-          <span className="ca-altro-i"><Icona nome="calendario" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">La tua casa nell'anno</span><span className="ca-row-s">Quanto è costata, voce per voce, e il confronto con l'anno prima</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <button className="ca-row" onClick={() => vai('prezzi')}>
-          <span className="ca-altro-i"><Icona nome="luce" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Le tue scadenze di prezzo</span><span className="ca-row-s">Quando cambiano i contratti e quanto paghi rispetto al riferimento ARERA</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <button className="ca-row" onClick={() => vai('quanto-costa')}>
-          <span className="ca-altro-i"><Icona nome="luce" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Quanto costa davvero</span><span className="ca-row-s">Una doccia, la stufetta, il phon, il forno: il costo di ogni gesto</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <button className="ca-row" onClick={() => vai('730')}>
-          <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Il tuo 730</span><span className="ca-row-s">Interessi del mutuo, affitto, lavori e documenti da avere pronti</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <button className="ca-row" onClick={() => vai('trasloco')}>
-          <span className="ca-altro-i"><Icona nome="chiave" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Trasloco</span><span className="ca-row-s">Utenze, TARI, residenza e canone nell'ordine giusto</span></span>
-          <Icona nome="freccia" size={18} />
-        </button>
-        <a className="ca-row" href="/notizie">
-          <span className="ca-altro-i"><Icona nome="documento" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Notizie</span><span className="ca-row-s">Prezzi, scadenze e nuove regole del periodo</span></span>
-          <Icona nome="freccia" size={18} />
-        </a>
-        <a className="ca-row" href="/strumenti">
-          <span className="ca-altro-i"><Icona nome="strumenti" size={20} /></span>
-          <span className="ca-row-main"><span className="ca-row-t">Strumenti</span><span className="ca-row-s">Mutuo, affitto o mutuo, TARI della tua città</span></span>
-          <Icona nome="freccia" size={18} />
-        </a>
-      </div>
-
-      <h2 className="ca-h2">Impostazioni</h2>
 
       <Sezione titolo="Account e email del lunedì" stato={acc.utente ? acc.utente.email : 'Non attivo'}>
         <Account />
