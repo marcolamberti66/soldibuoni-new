@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SpeseCasa from '../../components/SpeseCasa.astro';
+import PiuCercate from '../../components/PiuCercate.astro';
+import { STIPENDI_EVIDENZA } from '../../data/evidenza.js';
 import { TASSI } from '../../data/tassi.js';
 import { ISTAT } from '../../data/energia.js';
 import { stipendioSenzaLuogo, calcolaStipendio as calcolaConLuogo } from '../../lib/stipendio.js';
@@ -67,6 +69,11 @@ const citta = [['Milano', 'Lombardia'], ['Roma', 'Lazio'], ['Napoli', 'Campania'
 // Calcolo stipendi vicini per la sezione "confronto"
 const calcPrev = prev ? calcolaStipendio(prev) : null;
 const calcNext = next ? calcolaStipendio(next) : null;
+
+// Le RAL più cercate, linkate dalle pagine della stessa fascia (da 20.000 a 30.000 €).
+const evidenza = ral >= 20000 && ral <= 30000
+  ? STIPENDI_EVIDENZA.filter((r) => r !== ral).map((r) => ({ href: `/calcolo-stipendio/${r}-euro-lordi`, t: `${fmt(r)} euro lordi quanti sono netti`, d: `circa ${fmt(calcolaStipendio(r).nettoMensile13)} € al mese con 13 mensilità` }))
+  : [];
 
 // SEO meta
 const ralFmt = fmt(ral);
@@ -323,6 +330,10 @@ const faqJsonLd = {
           )}
         </div>
       </div>
+    )}
+
+    {evidenza.length > 0 && (
+      <PiuCercate titolo="Stipendi vicini più cercati" links={evidenza} colore={color} />
     )}
 
     <!-- FAQ section -->

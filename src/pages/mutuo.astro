@@ -1,6 +1,8 @@
 ---
 import ElencoPagine from '../components/ElencoPagine.astro';
-import { IMPORTI_MUTUO } from '../lib/mutuo.js';
+import PiuCercate from '../components/PiuCercate.astro';
+import { MUTUI_EVIDENZA } from '../data/evidenza.js';
+import { IMPORTI_MUTUO, rata as rataMutuo, eur as eurMutuo } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
 import { TASSI, fmtPerc, irsPer } from '../data/tassi.js';
 import { QUOTA_REDDITO } from '../lib/mutuo.js';
@@ -12,6 +14,7 @@ const eur = (n) => Math.round(n).toLocaleString('it-IT');
 const diffSpread = (rata(200000, TASSI.fisso + 0.5, 30) - rata(200000, TASSI.fisso, 30)) * 360;
 const topic = { color: '#17150f' };
 const pct = Math.round(QUOTA_REDDITO * 100);
+const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutuo/${importo}-euro-${durata}-anni`, t: `Mutuo ${eurMutuo(importo)} € in ${durata} anni: la rata`, d: `circa ${eurMutuo(rataMutuo(importo, durata, TASSI.fisso))} € al mese al tasso fisso medio del ${fmtPerc(TASSI.fisso)}` }));
 ---
 
 <Layout schema={[{ '@type': 'WebApplication', name: 'Simulatore rata mutuo', url: 'https://soldibuoni.it/mutuo', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'it-IT', description: 'Calcola la rata mensile del mutuo a tasso fisso o variabile con i tassi medi del mese, gli interessi totali e il piano di ammortamento.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } }, { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Come si calcola la rata del mutuo?', acceptedAnswer: { '@type': 'Answer', text: "Con la formula dell'ammortamento alla francese: rata = capitale × tasso mensile / (1 − (1 + tasso mensile) elevato a − numero di rate). Il simulatore la calcola per importo, durata e tasso." } }, { '@type': 'Question', name: 'Meglio tasso fisso o variabile?', acceptedAnswer: { '@type': 'Answer', text: "Il fisso dà una rata che non cambia mai; il variabile segue l'Euribor e può scendere o salire. Conviene il fisso se un aumento della rata ti metterebbe in difficoltà." } }] }]} title="Calcola la rata del mutuo: simulatore gratuito | SoldiBuoni" description="Simula la rata del mutuo casa. Confronta durate e tassi, visualizza il piano di ammortamento e scopri quanto paghi davvero di interessi.">
@@ -126,6 +129,7 @@ const pct = Math.round(QUOTA_REDDITO * 100);
       <p style="font-size: 11px; color: #8f897c; margin-top: 14px; font-style: italic; text-align: center;">
         Simulazione indicativa. Il TAEG reale comprende anche istruttoria, perizia e assicurazioni obbligatorie.
       </p>
+      <PiuCercate titolo="Le rate più cercate" testo="Rata, interessi e piano anno per anno per gli importi e le durate che si cercano di più." links={mutuiCercati} colore="#17150f" />
     </div>
 
     <div id="tab-capire" class="tab-content" style="display: none;">

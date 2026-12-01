@@ -9,13 +9,13 @@ const TUTTI = [
     id: 'imu-saldo', mesi: [11, 12], quando: (c) => c.titolo !== 'affitto',
     titolo: 'IMU: saldo entro il 16 dicembre',
     testo: 'Riguarda seconde case, immobili non abitativi e abitazioni principali di lusso (A/1, A/8, A/9). Sulla prima casa ordinaria non è dovuta.',
-    categoria: 'imu',
+    categoria: 'imu', link: { href: '/guida/imu#calcola', t: 'Calcola il saldo' },
   },
   {
     id: 'imu-acconto', mesi: [5, 6], quando: (c) => c.titolo !== 'affitto',
     titolo: 'IMU: acconto entro il 16 giugno',
     testo: 'Vale per seconde case e immobili non abitativi. Se hai solo la prima casa ordinaria non devi nulla.',
-    categoria: 'imu',
+    categoria: 'imu', link: { href: '/guida/imu#calcola', t: 'Come si calcola' },
   },
   {
     id: 'autolettura-inverno', mesi: [11, 12, 1, 2, 3], quando: (c) => c.riscaldamento === 'gas_autonomo',

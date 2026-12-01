@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CasaStima from '../components/CasaStima.jsx';
+import Scadenza from '../components/Scadenza.astro';
 import { LUCE_TRIMESTRI } from '../data/stima-casa.js';
 import { FONTE_TARI } from '../data/tari-2025.js';
 import { TASSI, fmtPerc } from '../data/tassi.js';
@@ -35,6 +36,8 @@ const schemaHome = [{
       <CasaStima client:load />
     </div>
   </section>
+
+  <Scadenza />
 
   <section class="numeri" aria-labelledby="numeri-t">
     <div class="wrap">
