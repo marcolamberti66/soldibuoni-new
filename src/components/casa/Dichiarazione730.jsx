@@ -34,7 +34,7 @@ export default function Dichiarazione730({ stato, vai }) {
 
   return (
     <section className="ca-page ca-730">
-      <Testata titolo="Il tuo 730" sotto={`Le spese della casa pagate nel ${anno}, da indicare nel 730 del ${anno + 1}.`} onIndietro={() => vai('altro')} />
+      <Testata titolo="Il tuo 730" sotto={`Le spese della casa pagate nel ${anno}, da indicare nel 730 del ${anno + 1}.`} onIndietro={() => vai('pratiche')} />
 
       <div className="ca-730-anni" role="group" aria-label="Anno delle spese">
         {anni.map((a) => <button key={a} type="button" className={'ca-chip' + (a === anno ? ' on' : '')} aria-pressed={a === anno} onClick={() => setAnno(a)}>Spese {a}</button>)}

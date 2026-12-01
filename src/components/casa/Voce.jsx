@@ -1,4 +1,6 @@
-import { prossimaRicorrenza } from '../../casa/insights.js';
+import { prossimaRicorrenza, calcolaAvvisi, calcolaScadenze } from '../../casa/insights.js';
+import { scadenzePrezzo } from '../../casa/pacchetti.js';
+import { Avviso, RigaScadenza } from './Panoramica.jsx';
 import { useMemo, useState } from 'react';
 import { azioni } from '../../casa/store.js';
 import {
@@ -29,6 +31,10 @@ export default function Voce({ cat, stato, vai }) {
   }));
 
   const doc = aperto && stato.documenti.find((d) => d.id === aperto);
+  // Tutto quello che riguarda questa voce, in un posto: avvisi, prossime scadenze, prezzo.
+  const avvisi = useMemo(() => calcolaAvvisi(stato).filter((a) => a.categoria === cat), [stato, cat]);
+  const scad = useMemo(() => calcolaScadenze(stato, 120).filter((s) => s.categoria === cat && s.data >= oggiISO()).slice(0, 3), [stato, cat]);
+  const prezzo = useMemo(() => (cat === 'luce' || cat === 'gas' ? scadenzePrezzo(stato).find((v) => v.cat === cat) : null), [stato, cat]);
 
   return (
     <section className="ca-page">
@@ -45,6 +51,27 @@ export default function Voce({ cat, stato, vai }) {
         {c.unita && consumo && <div className="ca-kpi"><span className="ca-kpi-l">{consumo.affidabile ? 'Consumo annuo' : 'Ritmo annuo'}</span><span className="ca-kpi-v num">{consumo ? num(consumo.annuo) : '—'}<small> {c.unita}</small></span>{consumo && <span className="ca-kpi-s">{consumo.fonte}</span>}</div>}
         {unitPieno && <div className="ca-kpi"><span className="ca-kpi-l">Costo pieno per {c.unita}</span><span className="ca-kpi-v num">{num(unitPieno, 3)} €</span><span className="ca-kpi-s">tutto incluso, ultima bolletta</span></div>}
       </div>
+
+      {avvisi.length > 0 && <div className="ca-avs ca-voce-avs">{avvisi.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>}
+
+      {scad.length > 0 && (<>
+        <h2 className="ca-h2">Prossime scadenze</h2>
+        <div className="ca-card flush ca-list">{scad.map((x) => <RigaScadenza key={x.id} s={x} onApri={() => vai('scadenze')} />)}</div>
+      </>)}
+
+      {prezzo?.tuo != null && (
+        <div className="ca-card">
+          <h2 className="ca-h3">Quanto paghi rispetto al riferimento</h2>
+          <dl className="ca-dl">
+            <div><dt>Paghi, tutto compreso</dt><dd className="num">{num(prezzo.tuo, 3)} €/{prezzo.unita}</dd></div>
+            <div><dt>Riferimento ARERA</dt><dd className="num">{num(prezzo.riferimento.prezzo, 3)} €/{prezzo.unita}</dd></div>
+          </dl>
+          {prezzo.differenzaAnno != null && Math.abs(prezzo.differenzaAnno) >= 10 && <p>Con il tuo consumo sono circa <strong className="num">{eur(Math.abs(prezzo.differenzaAnno))}</strong> l'anno {prezzo.differenzaAnno > 0 ? 'in più' : 'in meno'} (nostro calcolo).</p>}
+          <p className="ca-muted small">Il riferimento è il prezzo per i clienti vulnerabili di {prezzo.riferimento.periodo}: un termine di confronto pubblico, non un'offerta per tutti.</p>
+          <div className="ca-av-act"><button className="ca-link" onClick={() => vai('prezzi')}>Scadenze di prezzo</button><button className="ca-link muted" onClick={() => vai('quanto-costa')}>Quanto costa ogni gesto</button></div>
+        </div>
+      )}
+      {cat === 'acqua' && <p className="ca-muted small ca-voce-qc"><button className="ca-link" onClick={() => vai('quanto-costa')}>Quanto costa una doccia, un bucato, un bagno →</button></p>}
 
       {cat === 'mutuo' && ric[0] && <PannelloMutuo r={ric[0]} onModifica={() => setRicAperta(ric[0])}  vai={vai} />}
       {cat === 'affitto' && ric[0] && (

@@ -14,6 +14,7 @@ import Dividi from './Dividi.jsx';
 import Dichiarazione730 from './Dichiarazione730.jsx';
 import { ScadenzePrezzo, Trasloco, AnnoCasa, QuantoCostaCasa } from './Pacchetti.jsx';
 import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
+import Oggi, { Pratiche, Sottonav, SOTTO_OGGI, SOTTO_CONTI } from './Oggi.jsx';
 import Accesso from './Accesso.jsx';
 
 function useRotta() {
@@ -35,12 +36,14 @@ function useRotta() {
   return r;
 }
 
+// La casa con il disegno resta la schermata iniziale. Oggi raccoglie cosa fare, Conti le spese,
+// Pratiche le procedure guidate. I vecchi indirizzi (#/altro, #/casa) portano ancora a destinazione.
 const TABS = [
   { r: '', l: 'Casa', i: 'casa' },
-  { r: 'scadenze', l: 'Scadenze', i: 'calendario' },
+  { r: 'oggi', l: 'Oggi', i: 'calendario', anche: ['scadenze'] },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
-  { r: 'archivio', l: 'Spese', i: 'archivio' },
-  { r: 'altro', l: 'Altro', i: 'menu', anche: ['casa', 'dividi', '730', 'prezzi', 'trasloco', 'anno', 'quanto-costa'] },
+  { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi'] },
+  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa'] },
 ];
 
 export default function CasaApp() {
@@ -103,15 +106,17 @@ export default function CasaApp() {
   let vista;
   if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
   else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} />;
-  else if (percorso === 'scadenze') vista = <Scadenze stato={stato} vai={vai} />;
-  else if (percorso === 'archivio') vista = <Archivio stato={stato} vai={vai} />;
-  else if (percorso === 'dividi') vista = <Dividi stato={stato} vai={vai} />;
+  else if (percorso === 'oggi') vista = <Oggi stato={stato} vai={vai} />;
+  else if (percorso === 'scadenze') vista = <><Sottonav voci={SOTTO_OGGI} attiva="scadenze" vai={vai} /><Scadenze stato={stato} vai={vai} /></>;
+  else if (percorso === 'archivio') vista = <><Sottonav voci={SOTTO_CONTI} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
+  else if (percorso === 'dividi') vista = <><Sottonav voci={SOTTO_CONTI} attiva="dividi" vai={vai} /><Dividi stato={stato} vai={vai} /></>;
   else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
   else if (percorso.startsWith('quanto-costa')) vista = <QuantoCostaCasa stato={stato} vai={vai} />;
   else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
   else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
-  else if (percorso === 'anno') vista = <AnnoCasa stato={stato} vai={vai} />;
-  else if (percorso === 'casa' || percorso === 'altro') vista = <Casa stato={stato} vai={vai} />;
+  else if (percorso === 'anno') vista = <><Sottonav voci={SOTTO_CONTI} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
+  else if (percorso === 'impostazioni' || percorso === 'casa') vista = <Casa stato={stato} vai={vai} />;
+  else if (percorso === 'pratiche' || percorso === 'altro') vista = <Pratiche vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
 
   const attiva = (t) => (t.r === '' ? percorso === '' || percorso.startsWith('voce/') : percorso === t.r || (t.anche || []).includes(percorso));
@@ -123,7 +128,7 @@ export default function CasaApp() {
           <a key={t.r} href={'#/' + t.r} className={'ca-tab' + (attiva(t) ? ' on' : '') + (t.primario ? ' prim' : '')} aria-current={attiva(t) ? 'page' : undefined}>
             <span className="ca-tab-i">
               <Icona nome={t.i} size={t.primario ? 22 : 21} />
-              {t.r === 'scadenze' && nAvvisi > 0 && <b className="ca-dot" aria-label={`${nAvvisi} avvisi`} />}
+              {t.r === 'oggi' && nAvvisi > 0 && <b className="ca-dot" aria-label={`${nAvvisi} avvisi`} />}
             </span>
             <span className="ca-tab-l">{t.l}</span>
           </a>
