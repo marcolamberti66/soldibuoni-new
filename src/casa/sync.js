@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { createClient } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { getStato, aggiorna, subscribe as subscribeStato } from './store.js';
+import { getStato, aggiorna, subscribe as subscribeStato, inEsempio, esciEsempio } from './store.js';
 
 // Chiave pubblicabile: è fatta per stare nel codice del sito; i dati sono
 // protetti dalle regole Row Level Security del database.
@@ -215,7 +215,7 @@ async function sincronizza(uid) {
 let timer = null, avviato = false, inCorso = null, ancora = false;
 
 async function salva() {
-  if (!info.utente) return;
+  if (!info.utente || inEsempio()) return;
   if (inCorso) { ancora = true; return inCorso; }
   set({ stato: 'salvataggio' });
   inCorso = (async () => {
@@ -267,6 +267,7 @@ export async function usaInvito(codice) {
 }
 
 async function accesso(utente) {
+  esciEsempio(); // i dati della casa di esempio non devono mai finire nell'account
   set({ utente, stato: 'salvataggio' });
   try {
     await applicaInvito();
