@@ -14,7 +14,7 @@ const docciaGas = base('doccia', 'caldaia'), docciaBoiler = base('doccia', 'boil
 const stufa = base('stufetta'), phon = base('phon'), forno = base('forno'), friggi = base('friggitrice'), standby = base('standby');
 
 const faq = [
-  ['Quanto costa una doccia?', `Con 8 minuti a 9 litri al minuto e acqua scaldata dalla caldaia a gas, circa ${cent(docciaGas)} tra gas e acqua. Con un boiler elettrico la stessa doccia costa circa ${cent(docciaBoiler)}, con una pompa di calore circa ${cent(docciaPdc)}. Sono valori di esempio con i prezzi di riferimento: nel calcolatore puoi mettere i tuoi minuti, il tuo flusso e i tuoi prezzi.`],
+  ['Quanto costa una doccia?', `Con 8 minuti a 9 litri al minuto e acqua scaldata dalla caldaia a gas, circa ${cent(docciaGas)} tra gas e acqua. Con un boiler elettrico la stessa doccia costa circa ${cent(docciaBoiler)}, con una pompa di calore circa ${cent(docciaPdc)}. Minuti e flusso sono una nostra stima, i prezzi sono quelli di riferimento: nel calcolatore puoi mettere i tuoi minuti, il tuo flusso e i tuoi prezzi.`],
   ['Quanto consuma una stufetta elettrica?', `Una stufetta da 2000 W consuma 2 kWh ogni ora in cui la resistenza resta accesa. Due ore costano circa ${cent(stufa)} al prezzo di riferimento della luce. Con il termostato si spegne e si riaccende, quindi il conto reale è più basso.`],
   ['Quanto costa asciugarsi i capelli con il phon?', `Un phon da 2000 W usato 10 minuti consuma circa 0,33 kWh: circa ${cent(phon)}.`],
   ['Costa di più il forno elettrico o la friggitrice ad aria?', `Con i nostri valori di esempio, 40 minuti di forno da 2200 W con 10 di preriscaldamento costano circa ${cent(forno)}, 20 minuti di friggitrice da 1500 W circa ${cent(friggi)}. La differenza dipende soprattutto da quanto resta accesa la resistenza, che varia da apparecchio ad apparecchio.`],
@@ -34,7 +34,7 @@ const schema = [
   <section class="wrap qcp">
     <p class="eyebrow">Strumento gratuito</p>
     <h1 class="display qcp-t">Quanto costa<br /><em>davvero.</em></h1>
-    <p class="qcp-s">Una doccia, un'ora di stufetta, il forno con il grill, il bucato. Scegli un gesto di tutti i giorni, metti i tuoi minuti e i dati del tuo apparecchio: vedi quanto costa ogni volta, al mese e all'anno.</p>
+    <p class="qcp-s">Una doccia, un'ora di stufetta, il forno con il grill, il bucato. Scegli un gesto di tutti i giorni, metti i tuoi minuti e i dati del tuo apparecchio: vedi quanto costa un singolo utilizzo, a settimana, al mese e all'anno. I campi partono da valori standard che puoi cambiare.</p>
     <div class="qcp-tool">
       <QuantoCosta client:load />
     </div>

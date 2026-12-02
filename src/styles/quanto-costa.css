@@ -12,9 +12,10 @@
 .qc-big { font-size: clamp(56px, 9vw, 104px); line-height: .95; margin-top: 10px; color: var(--ink); }
 .qc-big .num { font-family: var(--f-display); letter-spacing: -0.03em; }
 .qc-unit { color: var(--ink-3); margin-top: 4px; }
-.qc-tot { display: flex; gap: 32px; margin-top: 20px; }
-.qc-tot dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-.qc-tot dd { font-size: 26px; color: var(--ink); font-weight: 500; }
+.qc-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin-top: 20px; }
+.qc-tot dt { white-space: nowrap; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.qc-tot dd { font-size: clamp(20px, 5.4vw, 26px); white-space: nowrap; color: var(--ink); font-weight: 500; }
+@media (max-width: 480px) { .qc-tot { gap: 12px 14px; } .qc-tot dt { font-size: 11px; letter-spacing: .06em; } }
 .qc-cosa { margin-top: 12px; font-size: 14px; color: var(--ink-3); min-height: 1.6em; }
 
 .qc-freq { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
