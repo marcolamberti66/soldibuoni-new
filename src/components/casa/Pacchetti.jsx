@@ -156,7 +156,7 @@ export function QuantoCostaCasa({ stato, vai }) {
   }, [stato]);
   return (
     <section className="ca-page ca-pac">
-      <Testata titolo="Quanto costa davvero" sotto="Una doccia, la stufetta, il forno, il bucato: quanto costa ogni volta, al mese e all'anno." onIndietro={() => vai('pratiche')} />
+      <Testata titolo="Quanto costa davvero" sotto="Una doccia, la stufetta, il forno, il bucato: quanto costa ogni volta, a settimana, al mese e all'anno." onIndietro={() => vai('pratiche')} />
       <QuantoCosta prezziUtente={prezzi} />
     </section>
   );

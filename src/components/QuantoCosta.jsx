@@ -9,12 +9,13 @@ const contaCaso = (id) => { if (!contati.has(id)) { contati.add(id); conta('quan
 // Lo stile si importa anche dalla pagina: nelle isole client:only Vite non lo inserisce da solo.
 import '../styles/quanto-costa.css';
 
-// "Quanto costa davvero": costo di un uso, al mese e all'anno, per gesti di casa.
+// "Quanto costa davvero": costo di un singolo utilizzo, a settimana, al mese e all'anno, per gesti di casa.
 // Funziona uguale sul sito e nell'app; nell'app i prezzi possono arrivare dalle bollette dell'utente.
 
 const fmt = (n, d = 2) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
 const euro = (n) => (n < 0.005 ? 'meno di 1 cent' : n < 1 ? `${Math.round(n * 100)} cent` : `${fmt(n)} €`);
 const euroPieno = (n) => (n >= 100 ? `${fmt(n, 0)} €` : `${fmt(n)} €`);
+const USI_SETT = { g: 7, s: 1, a: 7 };
 const USI_MESE = { g: 365 / 12, s: 52 / 12, a: 365 / 12 };
 const USI_ANNO = { g: 365, s: 52, a: 365 };
 
@@ -81,6 +82,7 @@ export default function QuantoCosta({ prezziUtente = null, iniziale = 'doccia' }
   const f = freq[caso.id] ?? caso.f.n;
   const sempre = caso.f.u === 'a';
   const r = costoUso(caso, p, prezzi, scalda);
+  const sett = r.totale * (sempre ? USI_SETT.a : f * USI_SETT[caso.f.u]);
   const mese = r.totale * (sempre ? USI_MESE.a : f * USI_MESE[caso.f.u]);
   const anno = r.totale * (sempre ? USI_ANNO.a : f * USI_ANNO[caso.f.u]);
   const caldo = Boolean(caso.calc(p).calore);
@@ -111,8 +113,9 @@ export default function QuantoCosta({ prezziUtente = null, iniziale = 'doccia' }
         <header className="qc-ris">
           <p className="eyebrow">{caso.l}</p>
           <p className="display qc-big"><span className="num">{euro(r.totale)}</span></p>
-          <p className="qc-unit">{sempre ? 'al giorno' : 'ogni volta'}</p>
+          <p className="qc-unit">{sempre ? 'al giorno, sempre acceso' : 'un singolo utilizzo'}</p>
           <dl className="qc-tot">
+            <div><dt>A settimana</dt><dd className="num">{euroPieno(sett)}</dd></div>
             <div><dt>Al mese</dt><dd className="num">{euroPieno(mese)}</dd></div>
             <div><dt>All'anno</dt><dd className="num">{euroPieno(anno)}</dd></div>
           </dl>
@@ -157,7 +160,7 @@ export default function QuantoCosta({ prezziUtente = null, iniziale = 'doccia' }
           {caso.campi.map((c) => <Campo key={caso.id + c.k} c={c} valore={p[c.k]} onChange={(v) => imposta(c.k, v)} />)}
         </div>
         {caso.nota && <p className="qc-aiuto">{caso.nota}</p>}
-        <p className="qc-aiuto">I valori di partenza sono esempi: cambiali con quelli della targhetta o dell'etichetta energetica del tuo apparecchio.</p>
+        <p className="qc-aiuto">Tutti i campi partono da valori standard che puoi cambiare. Potenze, consumi, tempi, temperature e volte a settimana sono stime SoldiBuoni per un apparecchio e un uso comuni, non medie statistiche: metti quelli della targhetta o dell'etichetta energetica del tuo apparecchio e le tue abitudini. Settimana, mese e anno moltiplicano il costo di un utilizzo per le volte che indichi.</p>
 
         <details className="qc-prezzi" open={aperti} onToggle={(e) => setAperti(e.currentTarget.open)}>
           <summary>Prezzi usati: luce {fmt(prezzi.luce, 3)} €/kWh, gas {fmt(prezzi.gas, 3)} €/Smc, acqua {fmt(prezzi.acqua)} €/m³</summary>

@@ -1,12 +1,14 @@
 ---
 import ElencoPagine from '../components/ElencoPagine.astro';
+import PiuCercate from '../components/PiuCercate.astro';
+import { STIPENDI_EVIDENZA } from '../data/evidenza.js';
 import { RAL_PAGINE } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
 import { CalcolatoreStipendio } from '../components/CalcolatoreStipendio.jsx';
 import { calcolaStipendio, stipendioSenzaLuogo, addizionaleRegionale, addizionaleComunale } from '../lib/stipendio.js';
 
 // Esempi nel testo: calcolati con lo stesso motore del calcolatore, così restano coerenti.
-const f = (n) => Math.round(n).toLocaleString('it-IT');
+const f = (n) => Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' });
 const netto30 = stipendioSenzaLuogo(30000).netto / 13;
 const mi40 = calcolaStipendio({ ral: 40000, regione: 'Lombardia', comune: 'Milano' });
 const mi42 = calcolaStipendio({ ral: 42000, regione: 'Lombardia', comune: 'Milano' });
@@ -17,6 +19,7 @@ const addMilano = addizionaleRegionale('Lombardia', 50000) + addizionaleComunale
 const addVeneto = addizionaleRegionale('Veneto', 50000);
 
 const color = '#2c5a43';
+const piuCercati = STIPENDI_EVIDENZA.map((r) => ({ href: `/calcolo-stipendio/${r}-euro-lordi`, t: `${f(r)} euro lordi quanti sono netti`, d: `circa ${f(stipendioSenzaLuogo(r).netto / 13)} € al mese con 13 mensilità` }));
 ---
 
 <Layout schema={[{ '@type': 'WebApplication', name: 'Calcolo stipendio netto 2026', url: 'https://soldibuoni.it/calcolo-stipendio', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'it-IT', description: 'Calcola lo stipendio netto mensile dal lordo annuo con IRPEF, INPS, addizionali, detrazioni e taglio del cuneo fiscale 2026.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } }, { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Come si calcola lo stipendio netto dal lordo?', acceptedAnswer: { '@type': 'Answer', text: "Dal lordo annuo si tolgono i contributi INPS (circa il 9,19%), poi l'IRPEF a scaglioni (23%, 33%, 43%) al netto delle detrazioni da lavoro dipendente e le addizionali regionale e comunale. Si aggiungono le somme esenti del taglio del cuneo fiscale e l'eventuale trattamento integrativo. Il risultato si divide per 13 o 14 mensilità." } }, { '@type': 'Question', name: 'Quanto sono netti 30.000 euro lordi?', acceptedAnswer: { '@type': 'Answer', text: `Circa ${f(netto30)} euro al mese su 13 mensilità, con addizionali nella media delle regioni.` + ' Il valore esatto dipende da regione, comune e familiari a carico: il calcolatore lo dà per il tuo caso.' } }, { '@type': 'Question', name: "Cos'è il taglio del cuneo fiscale nel 2026?", acceptedAnswer: { '@type': 'Answer', text: 'Fino a 20.000 euro di reddito è una somma esente in busta paga pari al 7,1%, 5,3% o 4,8% del reddito; tra 20.000 e 40.000 euro è una detrazione aggiuntiva fino a 1.000 euro, che si riduce tra 32.000 e 40.000 euro.' } }] }]} title="Calcolo Stipendio Netto 2026: dal Lordo al Netto | SoldiBuoni" description="Calcola lo stipendio netto 2026 dal lordo: IRPEF 23/33/43%, INPS, addizionali, detrazioni e taglio del cuneo fiscale. Netto mensile su 13 e 14.">
@@ -37,6 +40,7 @@ const color = '#2c5a43';
 
     <div id="tab-calcolo" class="tab-content" style="display: block;">
       <CalcolatoreStipendio client:only="react" color={color} />
+      <PiuCercate titolo="Gli stipendi più cercati" testo="Il netto al mese, voce per voce, per le retribuzioni lorde che si cercano di più." links={piuCercati} colore={color} />
     </div>
 
     <div id="tab-capire" class="tab-content" style="display: none;">

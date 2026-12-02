@@ -4,6 +4,7 @@ import netlify from '@astrojs/netlify';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync, readdirSync } from 'node:fs';
+import { TASSI } from './src/data/tassi.js';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
 const DATE = { '/': '2026-12-01', '/casa': '2026-12-01', '/controlla-bolletta': '2026-11-27', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
@@ -19,7 +20,14 @@ for (const f of readdirSync('./src/pages/notizie')) {
 }
 // L'indice delle notizie cambia con l'ultima notizia pubblicata.
 DATE['/notizie'] = Object.entries(DATE).filter(([p]) => p.startsWith('/notizie/')).map(([, d]) => d).sort().pop();
-const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27' : /^\/affitto-vs-mutuo\//.test(p) ? '2026-12-01' : /^\/(mutuo|calcolo-stipendio)\//.test(p) ? '2026-11-30' : undefined);
+// Le pagine che mostrano i tassi del mese cambiano davvero quando cambia TASSI: la data è la più
+// recente tra l'ultima modifica del testo e l'aggiornamento dei tassi.
+const piuRecente = (...d) => d.filter(Boolean).sort().pop();
+for (const p of ['/', '/mutuo', '/affitto-vs-mutuo']) DATE[p] = piuRecente(DATE[p], TASSI.aggiornato);
+const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27'
+  : /^\/affitto-vs-mutuo\//.test(p) ? piuRecente('2026-12-01', TASSI.aggiornato)
+  : /^\/mutuo\//.test(p) ? piuRecente('2026-11-30', TASSI.aggiornato)
+  : /^\/calcolo-stipendio\//.test(p) ? '2026-11-30' : undefined);
 
 // Su Netlify usa l'adapter Netlify; in locale/StackBlitz l'adapter Node.
 const isNetlify = process.env.NETLIFY;

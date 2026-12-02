@@ -1,0 +1,123 @@
+---
+// Calcolo del saldo IMU con le regole spiegate nella guida (/guida/imu): rendita rivalutata del 5%,
+// coefficiente 160 per abitazioni e pertinenze C/2, C/6, C/7, aliquota del Comune, quota e mesi di
+// possesso, riduzioni per comodato (base al 50%) e canone concordato (imposta al 75%).
+// Il calcolo gira nel browser; senza JavaScript resta il metodo scritto nella guida.
+---
+<form class="imu" id="calcolo-imu" novalidate aria-describedby="imu-nota">
+  <div class="imu-g">
+    <label class="imu-f">
+      <span>Rendita catastale</span>
+      <span class="imu-in"><input name="rendita" inputmode="decimal" autocomplete="off" value="800" /><i>€</i></span>
+      <small>È nella visura catastale.</small>
+    </label>
+    <label class="imu-f">
+      <span>Aliquota IMU 2026 del Comune</span>
+      <span class="imu-in"><input name="aliquota" inputmode="decimal" autocomplete="off" value="1,06" /><i>%</i></span>
+      <small>Nel prospetto del Comune sul portale delle Finanze. 1,06% è solo un esempio.</small>
+    </label>
+    <label class="imu-f">
+      <span>Quota di proprietà</span>
+      <span class="imu-in"><input name="quota" inputmode="decimal" autocomplete="off" value="100" /><i>%</i></span>
+    </label>
+    <label class="imu-f">
+      <span>Mesi di possesso nel 2026</span>
+      <span class="imu-in"><input name="mesi" inputmode="numeric" autocomplete="off" value="12" /><i>mesi</i></span>
+    </label>
+    <label class="imu-f imu-w">
+      <span>Come è usata la casa</span>
+      <select name="uso">
+        <option value="altro">Seconda casa, casa sfitta o affittata a canone libero</option>
+        <option value="comodato">In comodato registrato a figli o genitori (base ridotta del 50%)</option>
+        <option value="concordato">Affittata a canone concordato (imposta ridotta al 75%)</option>
+      </select>
+    </label>
+    <label class="imu-f imu-w">
+      <span>Acconto versato a giugno</span>
+      <span class="imu-in"><input name="acconto" inputmode="decimal" autocomplete="off" placeholder="lascia vuoto se non lo sai" /><i>€</i></span>
+      <small>Vuoto: consideriamo un acconto pari a metà dell'imposta dell'anno, come se il Comune non avesse cambiato l'aliquota.</small>
+    </label>
+  </div>
+  <div class="imu-r" aria-live="polite">
+    <p class="imu-rk">Saldo da pagare entro il 16 dicembre</p>
+    <p class="imu-rv"><output name="saldo">712,32 €</output></p>
+    <dl class="imu-dl">
+      <div><dt>Base imponibile</dt><dd><output name="base">134.400,00 €</output></dd></div>
+      <div><dt>IMU di tutto il 2026</dt><dd><output name="anno">1.424,64 €</output></dd></div>
+      <div><dt>Acconto di giugno</dt><dd><output name="acc">712,32 €</output></dd></div>
+    </dl>
+    <p class="imu-msg" data-msg hidden></p>
+  </div>
+  <p class="imu-nota" id="imu-nota">Nostro calcolo con il metodo spiegato più sotto, per abitazioni e pertinenze (coefficiente 160). Non vale per negozi, uffici e capannoni, che hanno coefficienti diversi, né per l'abitazione principale A/1, A/8 e A/9, che ha la detrazione di 200 euro. Nell'F24: codice 3918 per la seconda casa, casella "Saldo", anno 2026.</p>
+</form>
+<script>
+  const f = document.getElementById('calcolo-imu') as HTMLFormElement | null;
+  if (f) {
+    // Accetta 1.200,50 e 1200.50: la virgola è il decimale; senza virgola il punto è decimale, salvo 1.200 o 12.345.678.
+    const num = (v: string) => {
+      let s = String(v).trim().replace(/\s|€|%/g, '');
+      if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      const n = s === '' ? NaN : Number(s);
+      return isFinite(n) ? n : NaN;
+    };
+    const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: true }) + ' €';
+    const out = (name: string) => f.elements.namedItem(name) as HTMLOutputElement;
+    const msg = f.querySelector('[data-msg]') as HTMLElement;
+    const calcola = () => {
+      const el = f.elements as any;
+      const rendita = num(el.rendita.value), aliquota = num(el.aliquota.value);
+      const quota = Math.min(100, Math.max(0, num(el.quota.value)));
+      const mesi = Math.min(12, Math.max(0, Math.round(num(el.mesi.value))));
+      const uso = el.uso.value;
+      if (!(rendita > 0) || !(aliquota >= 0) || isNaN(quota) || isNaN(mesi)) {
+        ['saldo', 'base', 'anno', 'acc'].forEach((n) => (out(n).value = '—'));
+        msg.hidden = false; msg.textContent = 'Inserisci rendita, aliquota, quota e mesi in numeri.';
+        return;
+      }
+      let base = rendita * 1.05 * 160;
+      if (uso === 'comodato') base *= 0.5;
+      let anno = base * (aliquota / 100) * (quota / 100) * (mesi / 12);
+      if (uso === 'concordato') anno *= 0.75;
+      const accVal = String(el.acconto.value).trim();
+      const acconto = accVal === '' ? anno / 2 : num(accVal);
+      const saldo = anno - (isNaN(acconto) ? 0 : acconto);
+      out('base').value = eur(base);
+      out('anno').value = eur(anno);
+      out('acc').value = isNaN(acconto) ? '—' : eur(acconto);
+      out('saldo').value = eur(Math.max(0, saldo));
+      if (saldo < 0) { msg.hidden = false; msg.textContent = `Hai versato ${eur(-saldo)} più dell'imposta dell'anno: a dicembre non c'è nulla da pagare. Per la differenza chiedi al tuo Comune.`; }
+      else if (isNaN(acconto)) { msg.hidden = false; msg.textContent = 'L\'acconto non è un numero: il saldo è calcolato come imposta intera.'; }
+      else msg.hidden = true;
+    };
+    f.addEventListener('input', calcola);
+    f.addEventListener('change', calcola);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    calcola();
+  }
+</script>
+<style>
+  .imu { background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-lg); padding: 24px; margin: 20px 0 28px; }
+  .imu-g { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .imu-f { min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .imu-w { grid-column: 1 / -1; }
+  .imu-f small { font-weight: 400; font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+  .imu-in { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--white); }
+  .imu-in:focus-within, .imu select:focus { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .imu-in input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 12px; font: inherit; font-weight: 500; font-size: 16px; color: var(--ink); outline: none; }
+  .imu-in i { font-style: normal; font-weight: 400; color: var(--ink-3); padding-right: 12px; font-size: 14px; }
+  .imu select { font: inherit; font-weight: 500; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--white); color: var(--ink); width: 100%; max-width: 100%; text-overflow: ellipsis; }
+  .imu-r { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .imu-rk { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+  .imu-rv { font-family: var(--f-display); font-size: clamp(36px, 5vw, 52px); line-height: 1.05; margin: 4px 0 14px; color: var(--ink); }
+  .imu-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .imu-dl dt { font-size: 12.5px; color: var(--ink-3); }
+  .imu-dl dd { margin: 2px 0 0; font-weight: 600; font-size: 15px; color: var(--ink); }
+  .imu-msg { margin: 12px 0 0; font-size: 14px; color: var(--warn); }
+  .imu-nota { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+  @media (max-width: 640px) {
+    .imu { padding: 18px; }
+    .imu-g { grid-template-columns: 1fr; }
+    .imu-dl { grid-template-columns: 1fr; }
+  }
+</style>

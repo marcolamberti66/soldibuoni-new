@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 1° dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 2 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -110,6 +110,7 @@ Note operative:
 | 28 | Pubblicata il 1° dicembre. Casa come sistema operativo: schermata Casa con il disegno in cima, poi Radar (prossimi 30 giorni, massimo 3 azioni critiche, semaforo delle anomalie rispetto allo storico: consumo sullo stesso periodo dell'anno prima, addebito condominiale sopra la media). Registro della casa (`#/registro/<tipo>`): apparecchi con modello, seriale e garanzia legale 24 mesi (art. 133 Codice del consumo), manutenzioni periodiche, contratti e documenti con preavviso di disdetta (avviso in Oggi), contatti collegati agli apparecchi; scheda per il tecnico via WhatsApp. Lettere pronte (`#/lettere`): disdetta, reclamo bolletta, amministratore, garanzia. Tabella `registro`: `supabase/migrazione-7-registro.sql`, eseguita il 1° dicembre (RLS attiva, anonimi bloccati: verificato). Non fatti, per costi o licenze: casella email per casa, open banking, invio PEC, prezzi orari GME. |
 | 29 | Pubblicata il 1° dicembre. /casa ha sotto l'app un blocco statico, indicizzabile, con le ultime notizie, tutte le guide e i link a strumenti; nella schermata Casa il pulsante "Impostazioni" sostituisce l'icona in alto a destra. |
 | 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
+| 33, 34 | Pubblicate il 2 dicembre con un solo deploy (la 34 contiene la 33). 33: calcolo del saldo IMU in cima alla guida, link a IMU, stipendi da 22 a 28k e mutuo 80k, lastmod della sitemap legato a TASSI. 34: "Quanto costa davvero" mostra il costo di un singolo utilizzo e poi settimana, mese e anno (sito e app); i valori di partenza dei campi sono dichiarati come stime SoldiBuoni |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 

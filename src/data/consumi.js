@@ -1,6 +1,7 @@
 // "Quanto costa davvero": i dati fissi del calcolatore.
-// Le costanti fisiche e i prezzi hanno una fonte; i valori dei singoli apparecchi sono
-// esempi da modificare con quelli della targhetta o dell'etichetta energetica, e la pagina lo dice.
+// Le costanti fisiche e i prezzi hanno una fonte. I valori di partenza dei campi (potenze, consumi,
+// tempi, temperature, frequenze) sono stime SoldiBuoni per un apparecchio e un uso comuni, non medie
+// statistiche: l'utente li modifica e la pagina lo dichiara.
 import { LUCE, GAS } from './energia.js';
 
 // Energia per scaldare un litro d'acqua di un grado: 4,186 kJ, cioè 1,163 Wh (calore specifico dell'acqua).
