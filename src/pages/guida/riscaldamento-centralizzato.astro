@@ -1,0 +1,87 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const NORM = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:';
+---
+<Articolo
+  slug="riscaldamento-centralizzato"
+  title="Riscaldamento centralizzato: come si dividono le spese e cosa sono i contabilizzatori | SoldiBuoni"
+  description="Riscaldamento centralizzato in condominio: almeno il 50% della spesa si divide in base ai consumi letti dai contabilizzatori, il resto per millesimi. Esempio di calcolo, lettura da remoto entro il 1° gennaio 2027, distacco, inquilino e proprietario."
+  eyebrow="Riscaldamento centralizzato"
+  titolo="Riscaldamento centralizzato:<br /><em>come si divide la spesa</em>"
+  lead="Con il riscaldamento centralizzato la spesa del condominio si divide in due quote: almeno il 50% in base al calore che ogni appartamento preleva, misurato dai contabilizzatori, e il resto con un criterio scelto dal condominio, per esempio millesimi, superficie, volume o potenza installata. Lo stabilisce l'art. 9, comma 5, lettera d), del decreto legislativo 102/2014."
+  aggiornato="2026-12-03"
+  pubblicato="2026-12-03"
+  fonti={[
+    { t: 'Decreto legislativo 4 luglio 2014, n. 102, art. 9 (testo vigente su Normattiva, ultimo aggiornamento dell\'atto 31 luglio 2026, consultato il 3 dicembre 2026)', url: NORM + 'decreto.legislativo:2014-07-04;102~art9', nota: 'Comma 5, lettere b) e c): obbligo di contabilizzatori; lettera d): quota di almeno il 50% sui prelievi volontari; comma 5-bis: lettura da remoto entro il 1° gennaio 2027' },
+    { t: 'Decreto legislativo 4 luglio 2014, n. 102, art. 16, commi 6, 7 e 8 (sanzioni)', url: NORM + 'decreto.legislativo:2014-07-04;102~art16' },
+    { t: 'Codice civile, art. 1118, quarto comma (distacco dall\'impianto centralizzato), nel testo sostituito dalla legge 11 dicembre 2012, n. 220, art. 3', url: NORM + 'legge:2012-12-11;220~art3' },
+    { t: 'Legge 9 gennaio 1991, n. 10, art. 26, comma 5 (delibere su termoregolazione e contabilizzazione)', url: NORM + 'legge:1991-01-09;10~art26' },
+    { t: 'Legge 27 luglio 1978, n. 392, art. 9 (oneri accessori a carico dell\'inquilino)', url: NORM + 'legge:1978-07-27;392~art9' },
+  ]}
+>
+  <h2>Le due quote della spesa</h2>
+  <p>La legge divide le spese legate al consumo di calore: il riscaldamento degli appartamenti e delle parti comuni e l'acqua calda, se è prodotta dalla centrale. Le parti sono due.</p>
+  <ul>
+    <li><strong>Quota a consumo</strong> (prelievi volontari): il calore che il tuo appartamento usa quando i termosifoni sono aperti. È misurata dai contabilizzatori e vale <strong>almeno il 50%</strong> della spesa totale.</li>
+    <li><strong>Quota fissa</strong> (prelievi involontari): copre i consumi che non dipendono da te, per esempio le dispersioni dell'impianto, e si paga anche se tieni tutto chiuso. Si divide secondo un criterio scelto dal condominio, per esempio i millesimi, i metri quadri, i metri cubi o la potenza dei termosifoni installati.</li>
+  </ul>
+  <p>La percentuale esatta tra le due quote la decide il condominio, purché la quota a consumo non scenda sotto il 50%. La trovi nel riparto o nel verbale dell'assemblea che l'ha approvata.</p>
+  <p>Due eccezioni previste dalla stessa norma: nella prima stagione dopo l'installazione dei contabilizzatori la spesa si può dividere solo per millesimi di proprietà; nei condomini che avevano già installato i dispositivi e diviso le spese prima che la regola entrasse in vigore, la regola di ripartizione della lettera d), compresa la quota minima del 50%, è facoltativa.</p>
+
+  <h2>Cosa sono i contabilizzatori</h2>
+  <p>I contabilizzatori sono i dispositivi che misurano il calore usato da ogni appartamento. Sono di due tipi, a seconda di come è fatto l'impianto.</p>
+  <table>
+    <thead><tr><th>Dispositivo</th><th>Dove si usa di solito</th><th>Cosa misura</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Sotto-contatore di calore</strong></td><td>Impianti in cui ogni appartamento ha un solo ingresso dell'acqua calda</td><td>Il calore che entra nell'appartamento</td></tr>
+      <tr><td><strong>Ripartitore sul termosifone</strong></td><td>Impianti a colonne, in cui ogni termosifone è collegato a tubi verticali comuni</td><td>Il calore ceduto da ogni termosifone, per dividere la spesa tra gli appartamenti</td></tr>
+    </tbody>
+  </table>
+  <p>La legge chiede prima il sotto-contatore. Se non è tecnicamente possibile o non conviene rispetto al risparmio atteso, si installano i ripartitori su ogni termosifone insieme a un sistema di <strong>termoregolazione</strong>, per esempio le valvole termostatiche, che ti permette di scegliere la temperatura stanza per stanza. L'impossibilità o la mancata convenienza vanno scritte in una relazione tecnica di un progettista o di un tecnico abilitato.</p>
+  <p>Installare i dispositivi spetta al proprietario dell'appartamento (art. 9, comma 5, del d.lgs. 102/2014), che risponde della sanzione se mancano. In assemblea la delibera su termoregolazione e contabilizzazione si prende con la maggioranza prevista dall'art. 1120, secondo comma, del Codice civile (art. 26, comma 5, della legge 10/1991).</p>
+
+  <h2>Un esempio di calcolo</h2>
+  <p>Un condominio spende 30.000 euro in una stagione e ha deciso di dividere il 70% a consumo e il 30% come quota fissa per millesimi. Il tuo appartamento ha 40 millesimi e i contabilizzatori attribuiscono a te il 5% del calore prelevato da tutti gli appartamenti (nostro calcolo, valori di esempio).</p>
+  <table>
+    <thead><tr><th>Quota</th><th>Calcolo</th><th>Importo</th></tr></thead>
+    <tbody>
+      <tr><td>Quota fissa</td><td>30.000 × 30% × 40/1.000</td><td class="num">360 €</td></tr>
+      <tr><td>Quota a consumo</td><td>30.000 × 70% × 5%</td><td class="num">1.050 €</td></tr>
+      <tr><td><strong>Totale</strong></td><td></td><td class="num"><strong>1.410 €</strong></td></tr>
+    </tbody>
+  </table>
+  <p>Se tenessi i termosifoni sempre chiusi pagheresti comunque la quota fissa, 360 euro nell'esempio. Se riducessi il tuo prelievo dal 5% al 4% del totale, la quota a consumo scenderebbe a 840 euro.</p>
+
+  <h2>Dal 1° gennaio 2027 la lettura da remoto</h2>
+  <p>I contabilizzatori installati dopo il 25 ottobre 2020 devono essere leggibili da remoto. Entro il <strong>1° gennaio 2027</strong> devono esserlo tutti, anche quelli installati prima (art. 9, comma 5-bis, del d.lgs. 102/2014), sempre che sia tecnicamente possibile e conveniente. L'art. 16 dello stesso decreto non prevede una sanzione specifica per questo obbligo. Se nel tuo palazzo i ripartitori si leggono ancora passando casa per casa, chiedi all'amministratore come il condominio intende adeguarli.</p>
+
+  <h2>Se il condominio non si adegua</h2>
+  <p>L'art. 16 del d.lgs. 102/2014 prevede sanzioni amministrative da 500 a 2.500 euro:</p>
+  <ul>
+    <li>per ogni appartamento, a carico del proprietario che non installa sotto-contatori o ripartitori quando sono obbligatori;</li>
+    <li>a carico del condominio che non divide la spesa secondo la lettera d), per esempio senza la quota minima del 50% sui consumi.</li>
+  </ul>
+  <p>La sanzione sull'installazione non si applica se una relazione tecnica di un progettista o di un tecnico abilitato dimostra che il sotto-contatore non si può installare o non conviene, oppure che i ripartitori non convengono. Nei condomini di nuova costruzione questa esenzione non vale.</p>
+
+  <h2>Staccarsi dal centralizzato</h2>
+  <p>Il Codice civile ti permette di rinunciare al riscaldamento centralizzato solo se il tuo distacco non provoca <strong>notevoli squilibri</strong> di funzionamento dell'impianto o <strong>aggravi di spesa</strong> per gli altri condòmini (art. 1118, quarto comma). Prima di staccarti informa l'amministratore e controlla il regolamento di condominio; se ci sono contestazioni, senti un tecnico o un legale.</p>
+  <p>Anche dopo il distacco continui a pagare le spese di manutenzione straordinaria dell'impianto, la sua conservazione e la messa a norma. Le altre spese dell'impianto, come il combustibile, non sono più a tuo carico, perché la legge ti lascia solo queste voci.</p>
+
+  <h2>Inquilino o proprietario</h2>
+  <p>Se sei in affitto, la spesa del riscaldamento è a tuo carico, salvo patto diverso nel contratto (art. 9 della legge 392/1978). Prima di pagare hai diritto di ricevere l'indicazione delle spese con i criteri di ripartizione e di vedere i documenti che le giustificano. Il pagamento va fatto entro due mesi dalla richiesta. Le spese che l'art. 9 non elenca, come l'installazione dei contabilizzatori o la sostituzione della caldaia, non sono a carico dell'inquilino: le regole generali sono nella guida sulle <a href="/guida/spese-condominiali">spese condominiali</a>.</p>
+
+  <h2>Come leggere la tua quota nel riparto</h2>
+  <p>Nel riparto del riscaldamento cerca tre righe: la <strong>quota fissa</strong> (o involontaria) con i tuoi millesimi, la <strong>quota a consumo</strong> (o volontaria) con le unità lette dai tuoi contabilizzatori, e il <strong>totale delle unità</strong> del palazzo. Dividendo le tue unità per il totale ottieni la tua percentuale di consumo, da confrontare con la stagione prima. Se la tua percentuale cambia molto rispetto alla stagione prima e le tue abitudini sono le stesse, chiedi all'amministratore il dettaglio delle letture.</p>
+  <p class="note">In <a href="/casa">La tua casa</a> puoi caricare il riparto del condominio: leggiamo le rate della tua unità e le mettiamo in calendario, insieme alle altre spese fisse.</p>
+  <p>Quando si può accendere l'impianto, e per quante ore, lo spiega la guida su <a href="/guida/riscaldamento-accensione">quando si accendono i termosifoni</a>. Con il centralizzato nella <a href="/guida/bolletta-gas">bolletta del gas</a> resta di solito solo il gas della cucina.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>Se tengo i termosifoni spenti pago lo stesso?</h3>
+    <p>Paghi la quota fissa, che copre le dispersioni dell'impianto e il riscaldamento delle parti comuni. La quota a consumo dipende da quanto calore registrano i tuoi contabilizzatori.</p>
+    <h3>Chi decide la percentuale tra quota fissa e quota a consumo?</h3>
+    <p>Il condominio, con una delibera dell'assemblea. La legge fissa solo il minimo: almeno il 50% della spesa va diviso in base ai consumi.</p>
+    <h3>I contabilizzatori sono obbligatori anche nel mio palazzo?</h3>
+    <p>Sì, in tutti i condomini con riscaldamento centralizzato, salvo che una relazione tecnica dimostri che l'installazione non è possibile o non conviene. Nei palazzi nuovi non ci sono eccezioni.</p>
+  </div>
+</Articolo>

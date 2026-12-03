@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 2 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 3 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -111,6 +111,7 @@ Note operative:
 | 29 | Pubblicata il 1° dicembre. /casa ha sotto l'app un blocco statico, indicizzabile, con le ultime notizie, tutte le guide e i link a strumenti; nella schermata Casa il pulsante "Impostazioni" sostituisce l'icona in alto a destra. |
 | 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
 | 33, 34 | Pubblicate il 2 dicembre con un solo deploy (la 34 contiene la 33). 33: calcolo del saldo IMU in cima alla guida, link a IMU, stipendi da 22 a 28k e mutuo 80k, lastmod della sitemap legato a TASSI. 34: "Quanto costa davvero" mostra il costo di un singolo utilizzo e poi settimana, mese e anno (sito e app); i valori di partenza dei campi sono dichiarati come stime SoldiBuoni |
+| agenti 3 dicembre | Aperta, da approvare (etichetta `legale-bloccante` finché non si decide sull'informativa). Guida riscaldamento centralizzato, notizia e dato del gas di novembre, correzioni dei termini e del testo della garanzia nel registro |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -119,7 +120,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Dato | Valore | Fonte | Prossimo aggiornamento |
 | --- | --- | --- | --- |
 | Luce, clienti vulnerabili | 0,4343 €/kWh, ottobre a dicembre 2026 | ARERA | fine dicembre 2026 per il primo trimestre 2027 |
-| Gas, clienti vulnerabili | 1,768 €/Smc, ottobre 2026 | ARERA | primi giorni di dicembre (dato di novembre) |
+| Gas, clienti vulnerabili | 1,7901 €/Smc, novembre 2026 | ARERA, 2 dicembre 2026 | primi giorni di gennaio 2027 (dato di dicembre) |
 | Cliente tipo ARERA | 2.000 kWh e 3 kW; 1.100 Smc | ARERA | |
 | Tassi mutui | fisso 3,06%, variabile 2,75% | Facile.it, 17 novembre 2026, media di quattro offerte simulate (160.000 € in 30 anni) | metà dicembre |
 | Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
@@ -228,7 +229,7 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Leggere il rapporto di giovedì 3 dicembre e, se va bene, scrivere "pubblica la PR degli agenti".
+- Leggere il rapporto di giovedì 3 dicembre; decidere sul punto bloccante dell'informativa (base giuridica dei contatti del registro, testo pronto in `ops/registro.md`), poi scrivere "pubblica la PR degli agenti".
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).

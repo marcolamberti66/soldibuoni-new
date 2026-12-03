@@ -7,7 +7,7 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 
 | Voce | File | Valore attuale | Prossimo dato atteso | Dove |
 | --- | --- | --- | --- | --- |
-| Gas, prezzo vulnerabili | `src/data/energia.js` (GAS) | ottobre 2026, 1,768 €/Smc | novembre 2026, nei primi giorni lavorativi di dicembre | comunicati stampa ARERA |
+| Gas, prezzo vulnerabili | `src/data/energia.js` (GAS) | novembre 2026, 1,7901 €/Smc (comunicato del 2 dicembre 2026) | dicembre 2026, entro i primi 2 giorni lavorativi di gennaio 2027 | comunicati stampa ARERA |
 | Luce, prezzo vulnerabili | `src/data/energia.js` (LUCE) e `src/data/stima-casa.js` (LUCE_TRIMESTRI) | ottobre a dicembre 2026, 0,4343 €/kWh | gennaio a marzo 2027, fine dicembre 2026 | comunicati stampa ARERA |
 | Tassi medi mutui | `src/data/tassi.js` | Facile.it, 17 novembre 2026 | metà dicembre 2026 | news mutui Facile.it |
 | Euribor e Eurirs | `src/data/tassi.js` | fixing 10 e 11 novembre 2026 | con i tassi medi | pagine Euribor ed Eurirs |
@@ -20,7 +20,7 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 ## Notizie: da scrivere
 
 Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e toglie.
-- Gas, prezzo vulnerabili di novembre 2026 (ARERA, primi giorni lavorativi di dicembre).
+- Gas, prezzo vulnerabili di dicembre 2026 (ARERA, entro il 5 gennaio 2027).
 - BCE, decisione del 17 dicembre 2026 (seguito di `bce-tassi-fermi-ottobre-2026`).
 - Luce, prezzo vulnerabili da gennaio a marzo 2027 (ARERA, fine dicembre 2026).
 - Legge di bilancio 2027: cosa cambia per bonus casa, detrazioni e casa (Gazzetta Ufficiale, entro il 31 dicembre 2026).
@@ -30,22 +30,22 @@ Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e togli
 ## Notizie: pubblicate
 
 - 2026-11-30: cambio fornitore luce in un giorno; saldo IMU 16 dicembre; BCE tassi fermi il 29 ottobre; prezzo luce da ottobre a dicembre 2026.
+- 2026-12-03: gas, prezzo di riferimento di novembre 2026 (179,01 c€/Smc, più 1,2%).
 
 ## Contenuti: coda
 
 Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna l'elenco.
 Scritte il 30 novembre 2026: bonus sociale, bolletta dell'acqua, reclamo bolletta, accensione del
-riscaldamento, canone RAI.
-1. Riscaldamento centralizzato: come si dividono le spese e cosa sono i contabilizzatori
-2. Spese di manutenzione tra inquilino e proprietario
-3. Assicurazione casa: quando è obbligatoria e cosa copre
-4. Voltura e subentro di luce e gas: costi e tempi
-5. Potenza del contatore della luce: quando aumentarla e quanto costa
-6. Riscaldamento: zone climatiche dei capoluoghi (serve la tabella del DPR 412/1993 da fonte primaria)
+riscaldamento, canone RAI. Scritta il 3 dicembre 2026: riscaldamento centralizzato (`/guida/riscaldamento-centralizzato`).
+1. Spese di manutenzione tra inquilino e proprietario
+2. Assicurazione casa: quando è obbligatoria e cosa copre
+3. Voltura e subentro di luce e gas: costi e tempi
+4. Potenza del contatore della luce: quando aumentarla e quanto costa
+5. Riscaldamento: zone climatiche dei capoluoghi (serve la tabella del DPR 412/1993 da fonte primaria)
 
 ## Legale
 
-- Ultimo commit controllato: nessuno (primo controllo: tutto il sito, a rotazione)
+- Ultimo commit controllato: c28de1c (main al 2 dicembre 2026, PR da 26 a 34 controllate il 3 dicembre)
 - Rotazione delle pagine esistenti (due a settimana, in quest'ordine): privacy, termini, chi-siamo,
   tari (classifica e pagine città), affitto-vs-mutuo, mutuo, calcolo-stipendio, controlla-bolletta,
   poi le guide in ordine alfabetico
@@ -53,6 +53,12 @@ riscaldamento, canone RAI.
   - Titolare del trattamento non identificato nell'informativa (GDPR art. 13): decisione del proprietario. Verificato il 30 novembre: resta aperto anche se i DPA dei fornitori non richiedono firma.
   - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: richiesta di permesso preparata il 30 novembre, da inviare dal proprietario. Finché non c'è risposta resta "da sistemare", non bloccante.
   - Procedura per le violazioni dei dati: scritta il 30 novembre in `ops/VIOLAZIONI.md`.
+  - Rotazione: privacy e termini controllati il 3 dicembre 2026; prossime chi-siamo e tari (classifica e pagine città).
+  - BLOCCANTE dal 3 dicembre (etichetta `legale-bloccante` sulla PR): `src/pages/privacy.astro`, §4 base giuridica, non copre i contatti di terzi salvati nel registro della casa (GDPR art. 13, par. 1, lett. c). Testo proposto: dopo «limitati a quanto serve a tenere i conti comuni» aggiungere «, e per i contatti di lavoro salvati nel registro della casa, limitati a quanto serve a gestire la casa». Decide il proprietario (con un legale, se vuole).
+  - Da sistemare: periodo di conservazione dei log di Netlify nell'informativa (§2.10), da ricavare dal DPA di Netlify.
+  - Da sistemare (non bloccante): nessuna dichiarazione sui testi preparati con l'IA; l'esenzione dell'AI Act (art. 50, par. 4) richiede un responsabile editoriale identificato, quindi dipende dal titolare. Testo da AI Act da riverificare su EUR-Lex (non raggiunto il 3 dicembre).
+  - Titolare: oltre al GDPR, anche il d.lgs. 70/2003, art. 7 chiede nome, indirizzo ed email del prestatore nei termini.
+  - Codice del consumo, art. 133, c. 1-bis (d.lgs. 176/2026, contratti dal 31 luglio 2026): dopo una riparazione la responsabilità del venditore si estende una volta di 12 mesi. Verificato su Normattiva il 3 dicembre; testo del registro della casa aggiornato.
 
 ## Search Console (letto dal proprietario o in sessione con browser; gli agenti cloud non vi accedono)
 
@@ -90,3 +96,4 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 - 2026-11-30: prezzi casa passati da idealista alle quotazioni OMI dell'Agenzia delle Entrate (licenza CC-BY 4.0, scaricabili senza credenziali dal servizio pubblico GEOPOI). Rimesse online le 12 città ritirate, ora 20. Script in `scripts/omi/`, dati grezzi in `ops/omi/`.
 - 2026-11-30 (sessione con il proprietario): guide e notizie separate. Le 15 guide esistenti erano tutte formative e restano agli stessi URL (nessun redirect); nuova sezione `/notizie` con 4 notizie; 5 guide nuove (bonus sociale, bolletta acqua, reclamo bolletta, accensione riscaldamento, canone RAI); regole e agente Notizie in `ops/AGENTI.md`.
 - 2026-12-01 (sessione con il proprietario, audit): 9 deploy di produzione in 18 ore tra il 30 novembre e il 1° dicembre (135 crediti), raggruppabili in 3; da ora al massimo un deploy al giorno. Guide e notizie erano sparite dall'app con la PR 27 (seconda volta): aggiunto `scripts/controllo-seo.mjs` alla build. Il branch `agenti/setup` della PR 15 già pubblicata faceva leggere file vecchi: cancellato, regola in `ops/AGENTI.md` cambiata (conta la PR aperta, non il branch). /mutuo pubblicava testi del vecchio sito senza fonti (`src/data.js`, eliminato). Limite di deducibilità della previdenza complementare 5.300 € dal 2026 (d.lgs. 252/2005, art. 8, c. 4, verificato su Normattiva). Codice del consumo art. 133 verificato su Normattiva: nel testo in vigore non c'è più il termine di due mesi per la denuncia del difetto; prescrizione 26 mesi (c. 3). Il punto "prezzi idealista di ottobre" è superato dalle quotazioni OMI.
+- 2026-12-03 (giovedì): Contenuti: guida nuova sul riscaldamento centralizzato (d.lgs. 102/2014 art. 9 e 16, art. 1118 c.c., l. 10/1991, l. 392/1978, tutti letti su Normattiva), link da spese condominiali, bolletta gas, accensione riscaldamento e dagli hub. Notizie: gas di novembre (ARERA, 2 dicembre), con GAS aggiornato in `src/data/energia.js`. Revisione indipendente: numeri confermati, 11 formulazioni corrette. Legale: PR 26 a 34 e rotazione privacy e termini; un bloccante (base giuridica dei contatti del registro), corretti termini (funzioni nuove, lettere, disdette), diritto di limitazione nell'informativa, testo della garanzia nel registro.

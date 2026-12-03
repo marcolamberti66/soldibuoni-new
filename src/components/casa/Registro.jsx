@@ -44,7 +44,7 @@ function Scheda({ iniziale, onSalva, onElimina, stato }) {
           <Campo label={t.data}><input type="date" value={v.data || ''} onChange={set('data')} /></Campo>
           {v.tipo === 'manutenzione'
             ? <Campo label="Ogni quanti mesi"><input inputMode="numeric" value={v.ogni_mesi || ''} onChange={set('ogni_mesi')} placeholder="12" /></Campo>
-            : <Campo label={t.scadenza} hint={v.tipo === 'garanzia' ? 'Se la lasci vuota: due anni dalla consegna, la garanzia legale.' : null}><input type="date" value={v.scadenza || ''} onChange={set('scadenza')} /></Campo>}
+            : <Campo label={t.scadenza} hint={v.tipo === 'garanzia' ? 'Se la lasci vuota: due anni dalla consegna, la garanzia legale per chi compra come consumatore. Per un bene usato il venditore può averla ridotta a un anno; per gli acquisti dal 31 luglio 2026, dopo una riparazione in garanzia si allunga di un anno: in questi casi indica tu la data.' : null}><input type="date" value={v.scadenza || ''} onChange={set('scadenza')} /></Campo>}
         </div>
       )}
       {v.tipo === 'garanzia' && (
