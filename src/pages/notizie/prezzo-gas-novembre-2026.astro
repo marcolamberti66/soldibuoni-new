@@ -1,0 +1,44 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const COM = 'https://www.arera.it/comunicati-stampa/dettaglio/gas-arera-comunica-il-valore-della-materia-prima-del-servizio-di-tutela-della-vulnerabilita-per-novembre-2026';
+const PDF = 'https://www.arera.it/fileadmin/allegati/com_stampa/26/26.12.02_Nota_CMEM_vulnerabili_gas_novembre_2026.pdf';
+// Notizia datata: i valori sono quelli del comunicato del 2 dicembre 2026 e non seguono src/data.
+---
+<Articolo
+  sezione="notizie"
+  slug="prezzo-gas-novembre-2026"
+  title="Prezzo gas di novembre 2026: 179,01 centesimi al metro cubo, più 1,2% | SoldiBuoni"
+  description="Per novembre 2026 il prezzo di riferimento ARERA del gas per i clienti vulnerabili è 179,01 centesimi al metro cubo tasse incluse, l'1,2% in più di ottobre. Le voci della bolletta e cosa significa per chi paga."
+  eyebrow="Gas"
+  titolo="Gas, 179,01 centesimi<br /><em>al metro cubo a novembre</em>"
+  lead="Per novembre 2026 il prezzo di riferimento del gas per i clienti vulnerabili è di 179,01 centesimi di euro al metro cubo, tasse incluse, l'1,2% in più di ottobre. Lo ha comunicato ARERA il 2 dicembre 2026."
+  aggiornato="2026-12-03"
+  pubblicato="2026-12-03"
+  fonti={[
+    { t: 'ARERA, comunicato del 2 dicembre 2026 sul gas di novembre 2026', url: COM, nota: 'Variazione della spesa del cliente tipo, materia prima a 90,12 €/MWh, numero di clienti' },
+    { t: 'ARERA, nota allegata al comunicato del 2 dicembre 2026 (PDF)', url: PDF, nota: 'Prezzo di 179,01 c€/Smc e sua composizione per il nuovo cliente tipo da 1.100 Smc l\'anno' },
+  ]}
+>
+  <h2>Le voci del prezzo</h2>
+  <p>ARERA scrive che a novembre i prezzi all'ingrosso sono rimasti quasi invariati. La materia prima, calcolata come media mensile del prezzo all'ingrosso italiano (PSV), vale 90,12 euro al MWh, cioè 96,43 centesimi al metro cubo.</p>
+  <table>
+    <thead><tr><th>Voce</th><th>c€/Smc</th><th>Quota della bolletta</th></tr></thead>
+    <tbody>
+      <tr><td>Approvvigionamento del gas e attività connesse</td><td class="num">98,96</td><td class="num">55,28%</td></tr>
+      <tr><td>Vendita al dettaglio</td><td class="num">5,83</td><td class="num">3,26%</td></tr>
+      <tr><td>Trasporto e gestione del contatore</td><td class="num">27,25</td><td class="num">15,22%</td></tr>
+      <tr><td>Oneri di sistema</td><td class="num">4,98</td><td class="num">2,78%</td></tr>
+      <tr><td>Imposte</td><td class="num">41,99</td><td class="num">23,46%</td></tr>
+      <tr><td><strong>Totale</strong></td><td class="num"><strong>179,01</strong></td><td class="num">100%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Quanto pesa in bolletta</h2>
+  <p>Per il cliente tipo di ARERA, che consuma 1.100 metri cubi l'anno, il prezzo di novembre corrisponde a circa 1.969 euro l'anno se restasse invariato per dodici mesi (nostro calcolo). Il consumo però non è uniforme: con il riscaldamento autonomo si concentra tra novembre e marzo, quindi le bollette invernali pesano più della media.</p>
+
+  <h2>A chi si applica</h2>
+  <p>Il prezzo vale per i circa 2,3 milioni di clienti ancora nel Servizio di tutela della vulnerabilità. Chi è sul mercato libero paga il prezzo del proprio contratto: con un'offerta a prezzo variabile segue l'andamento del PSV, con un prezzo fisso resta quello firmato fino alla scadenza. Il prezzo ARERA serve come termine di confronto pubblico.</p>
+
+  <h2>Cosa fare</h2>
+  <p>Dividi il totale della tua ultima bolletta per i metri cubi fatturati e confronta il risultato con 179,01 centesimi: dove trovare i due numeri è spiegato nella guida su <a href="/guida/bolletta-gas">come leggere la bolletta del gas</a>, e il <a href="/controlla-bolletta">controllo bolletta</a> fa il calcolo per te. Se il riscaldamento è centralizzato, il gas lo paghi nelle spese di condominio: la guida sul <a href="/guida/riscaldamento-centralizzato">riscaldamento centralizzato</a> spiega come si divide. ARERA pubblica il valore di dicembre entro i primi due giorni lavorativi di gennaio 2027.</p>
+</Articolo>
