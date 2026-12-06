@@ -24,13 +24,16 @@ export default function Statistiche() {
   const [stato, setStato] = useState('carico');
   const [righe, setRighe] = useState([]);
   const [totali, setTotali] = useState({});
+  const [visite, setVisite] = useState(null);
 
   useEffect(() => {
     (async () => {
       const { data: s } = await sb().auth.getSession();
       if (!s.session) return setStato('anonimo');
-      const [ev, tot] = await Promise.all([sb().rpc('statistiche', { giorni: 120 }), sb().rpc('statistiche_totali')]);
+      const [ev, tot, vis] = await Promise.all([sb().rpc('statistiche', { giorni: 120 }), sb().rpc('statistiche_totali'), sb().rpc('statistiche_visite', { giorni: 120 })]);
       if (ev.error || tot.error) return setStato('errore');
+      // Le visite arrivano con la migrazione 9: se non è ancora eseguita, il resto della pagina funziona.
+      setVisite(vis.error ? false : vis.data || []);
       if (!tot.data?.length) return setStato('negato');
       setRighe(ev.data || []);
       setTotali(Object.fromEntries(tot.data.map((r) => [r.voce, Number(r.n)])));
@@ -102,6 +105,29 @@ export default function Statistiche() {
     };
   }, [righe]);
 
+  const pv = useMemo(() => {
+    if (!visite) return null;
+    const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+    const da = (g) => new Date(Date.now() - g * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+    const somma = (filtro) => visite.filter(filtro).reduce((t, r) => t + Number(r.n), 0);
+    const classifica = (campo, g, quante) => {
+      const m = new Map();
+      for (const r of visite) if (r.giorno > da(g)) m.set(r[campo], (m.get(r[campo]) || 0) + Number(r.n));
+      return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, quante);
+    };
+    const giorni = [];
+    for (let i = 0; i < 14; i++) { const g = da(i); giorni.push([g, somma((r) => r.giorno === g)]); }
+    return {
+      oggi: somma((r) => r.giorno === oggi),
+      g7: somma((r) => r.giorno > da(7)),
+      g30: somma((r) => r.giorno > da(30)),
+      esterne30: somma((r) => r.giorno > da(30) && r.fonte !== 'interno'),
+      giorni, maxGiorno: Math.max(1, ...giorni.map((g) => g[1])),
+      pagine: classifica('pagina', 30, 15),
+      fonti: classifica('fonte', 30, 10),
+    };
+  }, [visite]);
+
   if (stato === 'carico') return <div className="st-vuoto" aria-busy="true">Carico…</div>;
   if (stato === 'anonimo') return <div className="st-vuoto"><p>Accedi prima da <a href="/casa#/casa">La tua casa</a> con l'account del proprietario, poi torna qui.</p></div>;
   if (stato === 'negato') return <div className="st-vuoto"><p>Questo account non è abilitato a vedere le statistiche.</p></div>;
@@ -116,6 +142,43 @@ export default function Statistiche() {
         <div><span>Bollette lette, 30 giorni</span><b className="num">{n0(c.bollette30)}</b><small>{c.errori30 ? (c.errori30 === 1 ? '1 lettura fallita' : `${n0(c.errori30)} letture fallite`) : 'nessuna lettura fallita'}</small></div>
         <div><span>Account in totale</span><b className="num">{n0(totali.account)}</b><small>{n0(totali.case)} case sincronizzate</small></div>
       </div>
+
+      <section className="st-vis">
+        <h2 className="st-h">Pagine viste <small>sito e app, tutte le visite, senza cookie</small></h2>
+        {pv ? (
+          <>
+            <div className="st-kpi">
+              <div><span>Oggi</span><b className="num">{n0(pv.oggi)}</b><small>dalla mezzanotte, ora italiana</small></div>
+              <div><span>7 giorni</span><b className="num">{n0(pv.g7)}</b><small>pagine viste</small></div>
+              <div><span>30 giorni</span><b className="num">{n0(pv.g30)}</b><small>pagine viste</small></div>
+              <div><span>Ingressi, 30 giorni</span><b className="num">{n0(pv.esterne30)}</b><small>arrivi da fuori o diretti, non da un'altra pagina del sito</small></div>
+            </div>
+            <div className="st-due">
+              <section>
+                <h3 className="st-h">Ultimi 14 giorni</h3>
+                <ul className="st-barre">
+                  {pv.giorni.map(([g, v]) => (
+                    <li key={g}><span>{dataBreve(g)}</span><i><em style={{ width: (v / pv.maxGiorno) * 100 + '%' }} /></i><b className="num">{n0(v)}</b></li>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <h3 className="st-h">Da dove arrivano <small>ultimi 30 giorni</small></h3>
+                <ul className="st-barre st-diff-l">
+                  {pv.fonti.length ? pv.fonti.map(([f, v]) => <li key={f}><span>{f}</span><b className="num">{n0(v)}</b></li>) : <li><span>Ancora nessuna visita registrata.</span></li>}
+                </ul>
+                <h3 className="st-h st-h-sotto">Pagine più viste <small>ultimi 30 giorni</small></h3>
+                <ul className="st-barre st-diff-l">
+                  {pv.pagine.map(([p, v]) => <li key={p}><span><a href={p}>{p}</a></span><b className="num">{n0(v)}</b></li>)}
+                </ul>
+              </section>
+            </div>
+            <p className="st-nota">Ogni riga è una pagina aperta, non una persona: chi apre tre pagine conta tre volte. "Diretto" vuol dire senza sito di provenienza (link digitato, preferiti, app, alcune app di messaggistica); "interno" è il passaggio da una pagina all'altra di SoldiBuoni. Crawler, test automatici e deploy di prova non sono contati.</p>
+          </>
+        ) : (
+          <p className="st-nota">Il conteggio delle pagine viste parte dopo la migrazione 9 su Supabase (supabase/migrazione-9-visite.sql).</p>
+        )}
+      </section>
 
       <div className="st-due">
         <section>

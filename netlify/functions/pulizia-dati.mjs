@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Una volta al mese applica i tempi di conservazione dichiarati
 // nell'informativa privacy (punto 5):
-// · eventi anonimi d'uso: cancellati dopo 24 mesi.
+// · eventi anonimi d'uso e pagine viste: cancellati dopo 24 mesi.
 // Richiede su Netlify SUPABASE_SERVICE_ROLE_KEY; se manca, non fa nulla.
 // ─────────────────────────────────────────────────────────────
 import { createClient } from '@supabase/supabase-js';
@@ -20,6 +20,10 @@ export default async () => {
   const { error, count } = await db.from('eventi').delete({ count: 'exact' }).lt('giorno', giorno);
   if (error) { console.error('pulizia-dati eventi', error.message); return new Response('errore', { status: 500 }); }
   console.log(`pulizia-dati: eventi anteriori al ${giorno} cancellati: ${count ?? 0}`);
+  // Pagine viste (migrazione 9): se la tabella non esiste ancora, l'errore si registra e basta.
+  const vis = await db.from('visite').delete({ count: 'exact' }).lt('giorno', giorno);
+  if (vis.error) console.error('pulizia-dati visite', vis.error.message);
+  else console.log(`pulizia-dati: visite anteriori al ${giorno} cancellate: ${vis.count ?? 0}`);
   return new Response('ok', { status: 200 });
 };
 
