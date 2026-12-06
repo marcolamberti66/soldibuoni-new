@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { azioni, prendiInAttesa, ciSonoInAttesa } from '../../casa/store.js';
+import { azioni, prendiInAttesa, ciSonoInAttesa, elencoCase } from '../../casa/store.js';
 import { CATEGORIE, ORDINE, RISCALDAMENTO, FREQUENZE, TITOLO, parseNumero, dataDoc, eur, dataBreve, oggiISO, addGiorni } from '../../casa/model.js';
 import { calcolaAvvisi, calcolaScadenze, prossimaRicorrenza } from '../../casa/insights.js';
 import { scaricaCalendario } from '../../casa/calendario.js';
@@ -13,6 +13,7 @@ import { SchedaCondivisa } from './Condivisa.jsx';
 import { useAccount, eliminaCasaRemota } from '../../casa/sync.js';
 import { conta } from '../../casa/dispositivo.js';
 import { TARI } from '../../data/tari-2025.js';
+import { USI } from '../../data/affitti.js';
 
 // ── Scadenze ────────────────────────────────────────────────
 export function Scadenze({ stato, vai }) {
@@ -183,17 +184,19 @@ export function Archivio({ stato, vai }) {
 function CancellaTutto() {
   const acc = useAccount();
   const [occupato, setOccupato] = useState(false);
+  // Con più case si elimina solo quella aperta: le altre restano e si apre la prossima.
+  const piu = elencoCase().length > 1;
   return (
     <button className="btn btn-line danger" disabled={occupato} onClick={async () => {
       const testo = acc.utente
-        ? 'Cancellare la casa da questo dispositivo e dal tuo account? Se la casa è condivisa e l\'hai creata tu, sparisce anche per gli altri. Non si può annullare.'
-        : 'Cancellare tutti i dati della casa da questo dispositivo?';
+        ? 'Cancellare questa casa da questo dispositivo e dal tuo account? Se la casa è condivisa e l\'hai creata tu, sparisce anche per gli altri. Le altre case restano. Non si può annullare.'
+        : piu ? 'Cancellare questa casa e i suoi dati da questo dispositivo? Le altre case restano.' : 'Cancellare tutti i dati della casa da questo dispositivo?';
       if (!confirm(testo)) return;
       setOccupato(true);
       try { if (acc.utente) await eliminaCasaRemota(); azioni.azzera(); }
       catch (e) { alert(e.message); }
       finally { setOccupato(false); }
-    }}>{occupato ? 'Cancello…' : 'Cancella tutto'}</button>
+    }}>{occupato ? 'Cancello…' : piu ? 'Elimina questa casa' : 'Cancella tutto'}</button>
   );
 }
 
@@ -263,19 +266,28 @@ export function Casa({ stato, vai }) {
 // Risposte date nella stima in home: l'onboarding parte già compilato.
 const stimaSalvata = () => { try { return JSON.parse(localStorage.getItem('sb_stima')) || {}; } catch { return {}; } };
 
-export function Benvenuto() {
-  const [st0] = useState(stimaSalvata);
+export function Benvenuto({ nuova = false, vai: vaiA }) {
+  const [st0] = useState(() => (nuova ? {} : stimaSalvata()));
+  const [uso, setUso] = useState(nuova ? null : 'principale');
+  const [nome, setNome] = useState('');
   const [titolo, setTitolo] = useState(st0.titolo || null);
   const [rata, setRata] = useState('');
   const [persone, setPersone] = useState(st0.persone || null);
   const [risc, setRisc] = useState(st0.riscaldamento || null);
   const [citta, setCitta] = useState(st0.citta || '');
-  const pronto = titolo && persone && risc;
+  const pronto = uso && titolo && persone && risc;
   const conRata = titolo === 'proprieta_mutuo' || titolo === 'affitto';
+  const affittata = uso === 'breve' || uso === 'lungo';
 
   const vai = () => {
-    azioni.creaCasa({ titolo, persone, riscaldamento: risc, citta: citta.trim() || null });
-    conta('onboarding', titolo);
+    const dati = { titolo, persone, riscaldamento: risc, citta: citta.trim() || null };
+    if (nuova) {
+      azioni.nuovaCasa({ ...dati, uso, nome: nome.trim().slice(0, 40) || null, ...(affittata ? { regime: 'cedolare' } : {}) });
+      conta('casa_aggiunta', uso);
+    } else {
+      azioni.creaCasa(dati);
+      conta('onboarding', titolo);
+    }
     const importo = parseNumero(rata) || 0;
     if (conRata && importo > 0) {
       const oggi = new Date();
@@ -287,26 +299,46 @@ export function Benvenuto() {
       });
     }
     try { localStorage.setItem('sb_benvenuto', '1'); } catch {}
+    if (nuova) {
+      location.hash = uso === 'breve' ? '#/soggiorni/importa' : uso === 'lungo' ? '#/rendimento?modifica=1' : '#/aggiungi?primo=1';
+      window.scrollTo(0, 0);
+      return;
+    }
     // Arriva da "Controlla la tua bolletta": la bolletta è già letta, si va dritti alla panoramica.
     const attesa = prendiInAttesa();
     if (attesa.length) { azioni.aggiungiDocumenti(attesa); conta('controllo_casa', attesa.length); location.hash = '#/'; }
     else location.hash = '#/aggiungi?primo=1';
   };
-  const risposte = [!!titolo, !!persone, !!risc].filter(Boolean).length;
+  const risposte = [!!uso, !!titolo, !!persone, !!risc].filter(Boolean).length;
+  const mancano = 4 - risposte;
   const ok = (v) => v ? <span className="ca-onb-ok" aria-label="risposta data"><Icona nome="ok" size={14} /></span> : null;
 
   return (
     <section className="ca-page ca-onb">
-      <Percorso passo={0} />
-      <h1 className="display ca-onb-t">La tua casa,<br /><em>in quattro risposte.</em></h1>
-      <p className="ca-onb-s">Un minuto. Poi carichi un documento (o lo fai dopo) e si apre la <strong>tua casa</strong>: quanto costa, cosa esce questo mese, nei mesi in cui pesa.</p>
+      {nuova ? <button type="button" className="ca-link muted" onClick={() => vaiA?.('')}><Icona nome="indietro" size={16} /> Torna alla casa aperta</button> : <Percorso passo={0} />}
+      {nuova
+        ? <h1 className="display ca-onb-t">Un'altra casa,<br /><em>con i suoi conti.</em></h1>
+        : <h1 className="display ca-onb-t">La tua casa,<br /><em>in quattro risposte.</em></h1>}
+      <p className="ca-onb-s">{nuova
+        ? <>Ogni casa ha spese, scadenze e persone sue. Per una casa che affitti l'app conta anche incassi, commissioni, imposte e quanto rende.</>
+        : <>Un minuto. Poi carichi un documento (o lo fai dopo) e si apre la <strong>tua casa</strong>: quanto costa, cosa esce questo mese, nei mesi in cui pesa.</>}</p>
 
+      {nuova && (
+        <div className="ca-onb-q">
+          <p className="ca-onb-l"><span className="ca-onb-n">0</span> Che casa è? {ok(uso)}</p>
+          <Scelta nome="Uso" valore={uso} onChange={setUso} colonne={2} opzioni={Object.entries(USI).map(([v, u]) => ({ v, l: u.l, sub: u.sub, icona: u.icona }))} />
+          <label className="ca-onb-rata">
+            <span>Un nome per riconoscerla <span className="ca-muted">facoltativo</span></span>
+            <input className="ca-onb-citta" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} placeholder={uso === 'breve' ? 'Es. Bilocale al mare' : 'Es. Casa dei nonni'} />
+          </label>
+        </div>
+      )}
       <div className="ca-onb-q">
         <p className="ca-onb-l"><span className="ca-onb-n">I</span> La casa è {ok(titolo)}</p>
-        <Scelta nome="Titolo" valore={titolo} onChange={setTitolo} colonne={3} opzioni={[
+        <Scelta nome="Titolo" valore={titolo} onChange={setTitolo} colonne={affittata ? 2 : 3} opzioni={[
           { v: 'proprieta_mutuo', l: 'Di proprietà', sub: 'con mutuo', icona: 'mutuo' },
           { v: 'proprieta', l: 'Di proprietà', sub: 'senza mutuo', icona: 'casa' },
-          { v: 'affitto', l: 'In affitto', sub: 'canone mensile', icona: 'chiave' },
+          ...(affittata ? [] : [{ v: 'affitto', l: 'In affitto', sub: 'canone mensile', icona: 'chiave' }]),
         ]} />
         {conRata && (
           <label className="ca-onb-rata">
@@ -316,7 +348,7 @@ export function Benvenuto() {
         )}
       </div>
       <div className="ca-onb-q">
-        <p className="ca-onb-l"><span className="ca-onb-n">II</span> Quante persone ci vivono? {ok(persone)}</p>
+        <p className="ca-onb-l"><span className="ca-onb-n">II</span> {affittata ? 'Quante persone ospita di solito?' : 'Quante persone ci vivono?'} {ok(persone)}</p>
         <Scelta nome="Persone" valore={persone} onChange={setPersone} opzioni={[1, 2, 3, 4, 5].map((n) => ({ v: n, l: n === 5 ? '5+' : String(n) }))} colonne={5} />
       </div>
       <div className="ca-onb-q">
@@ -336,9 +368,11 @@ export function Benvenuto() {
 
       <div className="ca-onb-fine">
         <button className="btn btn-ink ca-onb-go" disabled={!pronto} onClick={vai}>
-          {pronto ? <>Crea la mia casa <Icona nome="freccia" size={18} /></> : `Rispondi ancora a ${3 - risposte} ${3 - risposte === 1 ? 'domanda' : 'domande'}`}
+          {pronto ? <>{nuova ? 'Aggiungi la casa' : 'Crea la mia casa'} <Icona nome="freccia" size={18} /></> : `Rispondi ancora a ${mancano} ${mancano === 1 ? 'domanda' : 'domande'}`}
         </button>
-        <p className="ca-onb-dopo">{pronto ? 'Poi ti chiedo una bolletta da leggere. Puoi anche saltare.' : 'Le domande I, II e III sono obbligatorie, il resto no.'}</p>
+        <p className="ca-onb-dopo">{pronto
+          ? (uso === 'breve' ? 'Poi carichi il file dei guadagni della piattaforma, o inserisci i soggiorni a mano.' : uso === 'lungo' ? 'Poi inserisci il canone e il regime fiscale.' : 'Poi ti chiedo una bolletta da leggere. Puoi anche saltare.')
+          : nuova ? 'Le domande 0, I, II e III sono obbligatorie, il resto no.' : 'Le domande I, II e III sono obbligatorie, il resto no.'}</p>
       </div>
       <p className="ca-privacy"><Icona nome="lucchetto" size={16} /> I dati della casa sono visibili solo a te e a chi inviti. Server in Unione Europea.</p>
     </section>

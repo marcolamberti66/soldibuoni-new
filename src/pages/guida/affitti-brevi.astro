@@ -1,0 +1,53 @@
+---
+import Articolo from '../../components/Articolo.astro';
+import SimulatoreAffitti from '../../components/SimulatoreAffitti.jsx';
+import { FISCO_AFFITTI as F, FONTI_AFFITTI } from '../../data/affitti.js';
+import { FONTE_OMI } from '../../data/prezzi-casa.js';
+import '../../styles/simulatore-affitti.css';
+---
+<Articolo
+  slug="affitti-brevi"
+  title={`Tasse sugli affitti brevi 2026: cedolare ${F.breve.ridotta}% o ${F.breve.aliquota}%, ritenuta e limite di due case | SoldiBuoni`}
+  description={`Affitti brevi e Airbnb nel 2026: cedolare secca al ${F.breve.ridotta}% su una sola casa e al ${F.breve.aliquota}% sulle altre, calcolata sul lordo con le commissioni, ritenuta del ${F.breve.ritenuta}% e attività d'impresa dal terzo appartamento. Con il simulatore contro l'affitto lungo.`}
+  eyebrow="Affitti brevi"
+  titolo="Affitti brevi:<br /><em>tasse e quanto rendono</em>"
+  lead={`Nel 2026 chi affitta casa per meno di 30 giorni può pagare la cedolare secca: ${F.breve.ridotta}% su una sola casa a scelta, ${F.breve.aliquota}% sulle altre, calcolata sull'intero importo pagato dall'ospite. Con più di ${F.breve.maxAppartamenti} appartamenti l'attività si presume d'impresa.`}
+  pubblicato="2026-12-06"
+  aggiornato="2026-12-06"
+  fonti={[
+    ...FONTI_AFFITTI,
+    { t: `${FONTE_OMI.nome}, quotazioni immobiliari ${FONTE_OMI.periodo} (licenza ${FONTE_OMI.licenza}); canone per superficie: nostro calcolo`, url: FONTE_OMI.url },
+  ]}
+>
+  <h2 id="simulatore">Affitto breve o affitto lungo: il conto in un anno</h2>
+  <p>Inserisci prezzo a notte, notti occupate e spese: il simulatore calcola il netto dell'affitto breve con la cedolare e lo confronta con il canone medio dell'Osservatorio del mercato immobiliare (OMI) dell'Agenzia delle Entrate per la stessa superficie. I valori di partenza sono esempi da cambiare.</p>
+  <SimulatoreAffitti client:visible />
+
+  <h2>Quanto si paga di cedolare secca</h2>
+  <p>Dal 1° gennaio 2024 la cedolare sulle locazioni brevi è al <strong>{F.breve.aliquota}%</strong>. Scende al <strong>{F.breve.ridotta}%</strong> per una sola casa all'anno, scelta da te e indicata nella dichiarazione dei redditi. La cedolare sostituisce IRPEF e addizionali: in alternativa il reddito entra nell'IRPEF con la tua aliquota.</p>
+  <table>
+    <thead><tr><th>Casa</th><th>Cedolare</th></tr></thead>
+    <tbody>
+      <tr><td>La casa scelta in dichiarazione</td><td class="num">{F.breve.ridotta}%</td></tr>
+      <tr><td>La seconda casa in affitto breve</td><td class="num">{F.breve.aliquota}%</td></tr>
+      <tr><td>Dalla terza in poi</td><td>attività d'impresa, regole diverse</td></tr>
+    </tbody>
+  </table>
+  <p>Con due case conviene in genere tenere il {F.breve.ridotta}% su quella che incassa di più: la differenza vale il {F.breve.aliquota - F.breve.ridotta}% del suo lordo. È un nostro calcolo sulle aliquote; la scelta resta tua.</p>
+
+  <h2>Su quale importo: il lordo, commissioni comprese</h2>
+  <p>La cedolare si calcola sull'<strong>intero canone</strong> pagato dall'ospite, senza l'abbattimento del 5% del regime ordinario. Le commissioni della piattaforma non si tolgono: se Airbnb ti versa 850 euro dopo aver trattenuto 150 euro di commissione, la base è 1.000 euro. Le spese per servizi accessori restano fuori solo se le paga direttamente l'ospite o se le riaddebiti al costo effettivo.</p>
+
+  <h2>La ritenuta del {F.breve.ritenuta}% delle piattaforme</h2>
+  <p>Gli intermediari che incassano il pagamento trattengono il <strong>{F.breve.ritenuta}%</strong> e lo versano al fisco. È un <strong>acconto</strong>, in qualunque regime: in dichiarazione calcoli l'imposta dovuta e sottrai le ritenute già subite. Con la cedolare al {F.breve.ridotta}% la ritenuta di solito copre tutto; con il {F.breve.aliquota}% resta da versare la differenza.</p>
+
+  <h2>Più di due appartamenti: attività d'impresa</h2>
+  <p>Dal 2026 il regime delle locazioni brevi vale solo se destini a questo uso <strong>non più di {F.breve.maxAppartamenti} appartamenti</strong> per anno. Oltre, l'attività si presume svolta in forma d'impresa, con partita IVA e regole proprie. Fino al 31 dicembre 2025 il limite era di quattro appartamenti. La regola è nella legge di bilancio 2026 (legge 199/2025, art. 1, comma 17).</p>
+
+  <h2>Il codice identificativo nazionale (CIN)</h2>
+  <p>Ogni alloggio in locazione breve o turistica ha un codice identificativo nazionale, previsto dall'articolo 13-ter del decreto legge 145/2023. Gli intermediari lo comunicano all'Agenzia delle Entrate insieme ai dati del contratto.</p>
+
+  <h2>Tenere il conto casa per casa</h2>
+  <p>In <a href="/casa">La tua casa</a> puoi aggiungere le case che affitti accanto a quella in cui vivi. Carichi il file CSV dei guadagni esportato dalla piattaforma: l'app calcola occupazione, prezzo medio a notte, commissioni, cedolare e netto, con le bollette e le spese fisse di ogni casa. Il file si legge sul tuo dispositivo e i nomi degli ospiti non vengono salvati.</p>
+  <p>Per le altre imposte sulla casa leggi la guida all'<a href="/guida/imu">IMU</a>, che sulle case date in affitto si paga, e quella sul <a href="/guida/730-casa">730 di chi ha una casa</a>. Per il confronto tra comprare e affittare c'è <a href="/affitto-vs-mutuo">affitto o mutuo</a>.</p>
+</Articolo>

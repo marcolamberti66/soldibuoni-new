@@ -6,6 +6,7 @@ export const GUIDE = [
   { slug: 'costi-casa', eb: 'Casa', t: 'Tutte le spese fisse di una casa', d: 'Le sette spese fisse con la loro cadenza e come riportarle a un costo mensile.', tema: 'casa', hub: 'costi-casa' },
   { slug: 'spese-condominiali', eb: 'Condominio', t: 'Spese condominiali: come si dividono', d: 'Millesimi, spese ordinarie e straordinarie, cosa paga l\'inquilino e cosa il proprietario.', tema: 'casa', hub: 'costi-casa' },
   { slug: 'imu', eb: 'Tributi', t: 'IMU: chi la paga, quando e quanto', d: 'Prima casa, seconda casa, scadenze del 16 giugno e 16 dicembre, come si calcola.', tema: 'casa', hub: 'tasse-casa' },
+  { slug: 'affitti-brevi', eb: 'Affitti brevi', t: 'Affitti brevi: tasse e quanto rendono', d: 'Cedolare al 21% su una casa e al 26% sulle altre, sul lordo con le commissioni; ritenuta del 21%, limite di due appartamenti e simulatore contro l\'affitto lungo.', tema: 'casa', hub: 'tasse-casa' },
   { slug: 'detrazione-interessi-mutuo', eb: 'Mutuo', t: 'Detrazione degli interessi del mutuo', d: 'Il 19% fino a 4.000 euro di interessi l\'anno: requisiti, spese detraibili, cointestatari.', tema: 'mutuo', hub: 'tasse-casa' },
   { slug: 'bolletta-luce', eb: 'Luce', t: 'Come leggere la bolletta della luce', d: 'Le quattro voci del totale, prezzo fisso o variabile, fasce orarie, cosa controllare.', tema: 'bollette', hub: 'bollette' },
   { slug: 'bolletta-gas', eb: 'Gas', t: 'Come leggere la bolletta del gas', d: 'Smc, scaglioni IVA, riscaldamento autonomo o centralizzato, letture stimate.', tema: 'bollette', hub: 'bollette' },

@@ -89,7 +89,7 @@ export default function Account({ variante } = {}) {
       <button className="ca-link danger ca-acc-del" disabled={occupato} onClick={async () => {
         if (!confirm('Cancellare l\'account ' + acc.utente.email + '?\n\nSpariscono per sempre l\'account, le case che hai creato (anche per chi le condivide con te), documenti, spese, scadenze e notifiche. Da questo dispositivo vengono tolti anche i dati locali. Non si può annullare.')) return;
         setMsg(null); setOccupato(true);
-        try { await eliminaAccount(); azioni.azzera(); setMsg('Account cancellato.'); }
+        try { await eliminaAccount(); azioni.azzeraTutto(); setMsg('Account cancellato.'); }
         catch (e) { setMsg(e.message); }
         finally { setOccupato(false); }
       }}>Cancella l'account</button>

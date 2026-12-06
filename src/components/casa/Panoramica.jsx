@@ -10,6 +10,7 @@ import { vociCosto, calendarioAnno, nomeMese } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
 import CasaDisegno from './CasaDisegno.jsx';
 import { riepilogoRegistro } from '../../casa/registro.js';
+import { SelettoreCasa, RiquadroRendimento } from './Case.jsx';
 
 export function Avviso({ a, vai }) {
   const ico = a.livello === 'info' ? 'info' : 'allerta';
@@ -64,6 +65,10 @@ export default function Panoramica({ stato, vai }) {
     const st = stimaCasa({ citta: stato.casa?.citta, persone: stato.casa?.persone, riscaldamento: stato.casa?.riscaldamento });
     return (
       <section className="ca-page">
+        <header className="ca-casa-hd">
+          <SelettoreCasa stato={stato} vai={vai} />
+          <button className="ca-imp-btn" onClick={() => vai('impostazioni')}><Icona nome="menu" size={16} /> Impostazioni</button>
+        </header>
         <div className="ca-card ca-stima">
           <p className="ca-dash-k">Intanto, una stima</p>
           <p className="ca-stima-n"><span className="num">{eur(st.mese)}</span> al mese di luce, gas e TARI</p>
@@ -74,6 +79,7 @@ export default function Panoramica({ stato, vai }) {
               mancanti={vociAttese(stato.casa).filter((c) => !st.voci.find((v) => v.cat === c))} />
           </div>
         </div>
+        <RiquadroRendimento stato={stato} vai={vai} />
         {salva}
         <PrimiPassi stato={stato} vai={vai} vuota />
         <Completa mancanti={vociAttese(stato.casa)} vai={vai} />
@@ -97,7 +103,7 @@ export default function Panoramica({ stato, vai }) {
     <section className="ca-page ca-dash">
       {/* La casa disegnata è la prima cosa che si vede: tutto il resto viene dopo. */}
       <header className="ca-casa-hd">
-        <p className="eyebrow">{nome}</p>
+        <SelettoreCasa stato={stato} vai={vai} />
         <button className="ca-imp-btn" onClick={() => vai('impostazioni')}><Icona nome="menu" size={16} /> Impostazioni</button>
       </header>
       <section className="ca-dash-s" aria-labelledby="dash-costo">
@@ -130,6 +136,8 @@ export default function Panoramica({ stato, vai }) {
           </div>
         </div>
       </section>
+
+      <RiquadroRendimento stato={stato} vai={vai} />
 
       <Radar stato={stato} vai={vai} avvisi={avvisi} totMese={totMese} autoMese={autoMese} prossime={prossime} />
 
