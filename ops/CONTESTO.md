@@ -43,7 +43,7 @@ anonimato della persona dietro il sito (comunicazioni esterne firmate "la redazi
 | Database e accesso | Supabase, progetto wudxegrfbjxwzuzadykh, in UE. Accesso con codice via email. Regole di sicurezza per riga su tutte le tabelle |
 | Email | Brevo (UE): solo l'email del lunedì dell'app. Newsletter e promemoria auto del vecchio sito chiusi il 30 novembre 2026: 4 contatti esterni cancellati, funzioni rimosse (PR 17). Su Brevo manca l'autenticazione a due fattori (da attivare, proprietario) |
 | Lettura documenti | API Anthropic via `/api/casa/estrai`; PDF lunghi (oltre 4 pagine) letti con il modello più capace. Il file non viene salvato; esclusi dati personali dall'estrazione |
-| Analytics | Google Analytics solo dopo consenso; statistiche anonime d'uso dell'app in Supabase (tabella eventi) |
+| Analytics | Google Analytics solo dopo consenso (conta solo chi accetta, quindi sottostima molto); statistiche anonime d'uso dell'app in Supabase (tabella eventi); pagine viste di sito e app senza cookie in Supabase (tabella visite, migrazione 9), lette in /statistiche |
 | Search Console | Proprietà attiva; tag `google-site-verification` in `src/layouts/Layout.astro`, da non rimuovere |
 | Contatto pubblico | l'indirizzo già pubblicato in `Layout.astro` e `Articolo.astro` |
 
@@ -233,6 +233,7 @@ Spetta al proprietario:
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).
 - Eseguire `supabase/migrazione-8-funzioni.sql` nell'editor SQL di Supabase: comprende anche gli eventi della migrazione 6 (PR 19), quindi basta questa.
+- Dopo il deploy del contatore delle pagine viste: eseguire `supabase/migrazione-9-visite.sql` nell'editor SQL di Supabase. Prima della migrazione il sito manda i conteggi e Supabase li rifiuta, senza effetti per chi visita.
 - Attivare l'autenticazione a due fattori su Brevo.
 - Chiedere a Netlify il rimborso della fattura Personal da 9 $ del 25 novembre (testo già preparato).
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
