@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 2 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 6 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -111,7 +111,7 @@ Note operative:
 | 29 | Pubblicata il 1° dicembre. /casa ha sotto l'app un blocco statico, indicizzabile, con le ultime notizie, tutte le guide e i link a strumenti; nella schermata Casa il pulsante "Impostazioni" sostituisce l'icona in alto a destra. |
 | 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
 | 33, 34 | Pubblicate il 2 dicembre con un solo deploy (la 34 contiene la 33). 33: calcolo del saldo IMU in cima alla guida, link a IMU, stipendi da 22 a 28k e mutuo 80k, lastmod della sitemap legato a TASSI. 34: "Quanto costa davvero" mostra il costo di un singolo utilizzo e poi settimana, mese e anno (sito e app); i valori di partenza dei campi sono dichiarati come stime SoldiBuoni |
-| 36 | Da pubblicare. Contatore anonimo delle pagine viste di sito e app (tabella `visite`, migrazione Supabase 9 da eseguire dopo il deploy), sezione "Pagine viste" in /statistiche |
+| 36, 37 | Pubblicate il 6 dicembre con un solo deploy (la 37 contiene la 36). PR 36: contatore anonimo delle pagine viste di sito e app (tabella `visite`, migrazione 9), sezione "Pagine viste" in /statistiche. PR 37: più case per account e case in affitto. Casa aperta in `sb_casa_v1`, altre in `sb_casa_v1:<id>`, elenco in `sb_case_v1`; `case.uso` (principale, seconda, breve, lungo); tabella `soggiorni` senza dati degli ospiti; schermate Le tue case (`#/case`), Rendimento, Soggiorni e import CSV Airbnb/Booking; guida `/guida/affitti-brevi` con simulatore. Regole fiscali in `src/data/affitti.js` (verificate il 6 dicembre 2026), motore in `src/lib/rendimento.js`. Migrazioni 9 e 10 eseguite il 6 dicembre prima del deploy (RLS e permessi verificati); la 10 cambia `accetta_invito`, che prima fondeva e cancellava le altre case |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -233,8 +233,6 @@ Spetta al proprietario:
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).
-- Eseguire `supabase/migrazione-8-funzioni.sql` nell'editor SQL di Supabase: comprende anche gli eventi della migrazione 6 (PR 19), quindi basta questa.
-- Dopo il deploy del contatore delle pagine viste: eseguire `supabase/migrazione-9-visite.sql` nell'editor SQL di Supabase. Prima della migrazione il sito manda i conteggi e Supabase li rifiuta, senza effetti per chi visita.
 - Attivare l'autenticazione a due fattori su Brevo.
 - Chiedere a Netlify il rimborso della fattura Personal da 9 $ del 25 novembre (testo già preparato).
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
