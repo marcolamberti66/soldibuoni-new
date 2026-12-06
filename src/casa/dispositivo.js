@@ -146,7 +146,9 @@ const EVENTI = new Set(['apertura', 'onboarding', 'bolletta_letta', 'bolletta_er
   'dividi_attivato', 'spesa_divisa', 'rimborso', 'sollecito',
   'immagine_condivisa', 'dividi_link', 'dividi_link_aperto', 'widget_tari',
   // Migrazione 8: letture confermate di documenti diversi dalle bollette, schermate e funzioni nuove.
-  'spesa_letta', 'schermata', 'registro_voce', 'lettera', 'quanto_costa']);
+  'spesa_letta', 'schermata', 'registro_voce', 'lettera', 'quanto_costa',
+  // Migrazione 10: più case e affitti.
+  'casa_aggiunta', 'soggiorno', 'soggiorni_importati', 'simulatore_affitti']);
 
 if (finestra) window.sbConta = (n, d) => conta(n, d);
 

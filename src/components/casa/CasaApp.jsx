@@ -19,6 +19,9 @@ import Registro from './Registro.jsx';
 import Lettere from './Lettere.jsx';
 import Oggi, { Pratiche, Sottonav, SOTTO_OGGI, SOTTO_CONTI } from './Oggi.jsx';
 import Accesso from './Accesso.jsx';
+import { LeTueCase } from './Case.jsx';
+import { Rendimento, Soggiorni, ImportaSoggiorni, SOTTO_AFFITTO } from './Rendimento.jsx';
+import { rende } from '../../data/affitti.js';
 
 function useRotta() {
   const leggi = () => (typeof location === 'undefined' ? '' : location.hash.replace(/^#\/?/, ''));
@@ -45,7 +48,7 @@ const TABS = [
   { r: '', l: 'Casa', i: 'casa' },
   { r: 'oggi', l: 'Oggi', i: 'calendario', anche: ['scadenze'] },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
-  { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi'] },
+  { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi', 'rendimento', 'soggiorni', 'soggiorni/importa', 'case'] },
   { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa', 'lettere'] },
 ];
 
@@ -130,6 +133,8 @@ export default function CasaApp() {
   // precedente) continua a usarla: in panoramica trova l'invito a salvarla.
   if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso onEsempio={apriEsempio} /></div></div>;
   if (!stato.casa) return <div className="ca ca-solo"><div className="ca-main"><Benvenuto /></div></div>;
+  // Conti di una casa in affitto: rendimento e soggiorni accanto a spese, anno e Dividi.
+  const sottoConti = rende(stato.casa) ? [...SOTTO_AFFITTO, ...SOTTO_CONTI] : SOTTO_CONTI;
 
   let vista;
   if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
@@ -138,13 +143,18 @@ export default function CasaApp() {
   else if (percorso === 'lettere' || percorso.startsWith('lettere/')) vista = <Lettere stato={stato} vai={vai} iniziale={percorso.split('/')[1]} key={percorso} />;
   else if (percorso === 'oggi') vista = <Oggi stato={stato} vai={vai} />;
   else if (percorso === 'scadenze') vista = <><Sottonav voci={SOTTO_OGGI} attiva="scadenze" vai={vai} /><Scadenze stato={stato} vai={vai} /></>;
-  else if (percorso === 'archivio') vista = <><Sottonav voci={SOTTO_CONTI} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
-  else if (percorso === 'dividi') vista = <><Sottonav voci={SOTTO_CONTI} attiva="dividi" vai={vai} /><Dividi stato={stato} vai={vai} /></>;
+  else if (percorso === 'nuova-casa') vista = <Benvenuto nuova vai={vai} key="nuova" />;
+  else if (percorso === 'case') vista = <LeTueCase stato={stato} vai={vai} />;
+  else if (percorso === 'rendimento') vista = <><Sottonav voci={sottoConti} attiva="rendimento" vai={vai} /><Rendimento stato={stato} vai={vai} parametri={parametri} key={stato.casa.id} /></>;
+  else if (percorso === 'soggiorni/importa') vista = <ImportaSoggiorni stato={stato} vai={vai} />;
+  else if (percorso === 'soggiorni') vista = <><Sottonav voci={sottoConti} attiva="soggiorni" vai={vai} /><Soggiorni stato={stato} vai={vai} /></>;
+  else if (percorso === 'archivio') vista = <><Sottonav voci={sottoConti} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
+  else if (percorso === 'dividi') vista = <><Sottonav voci={sottoConti} attiva="dividi" vai={vai} /><Dividi stato={stato} vai={vai} /></>;
   else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
   else if (percorso.startsWith('quanto-costa')) vista = <QuantoCostaCasa stato={stato} vai={vai} />;
   else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
   else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
-  else if (percorso === 'anno') vista = <><Sottonav voci={SOTTO_CONTI} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
+  else if (percorso === 'anno') vista = <><Sottonav voci={sottoConti} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
   else if (percorso === 'impostazioni' || percorso === 'casa') vista = <Casa stato={stato} vai={vai} />;
   else if (percorso === 'pratiche' || percorso === 'altro') vista = <Pratiche vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
