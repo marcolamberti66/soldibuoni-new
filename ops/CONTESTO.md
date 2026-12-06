@@ -111,6 +111,7 @@ Note operative:
 | 29 | Pubblicata il 1° dicembre. /casa ha sotto l'app un blocco statico, indicizzabile, con le ultime notizie, tutte le guide e i link a strumenti; nella schermata Casa il pulsante "Impostazioni" sostituisce l'icona in alto a destra. |
 | 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
 | 33, 34 | Pubblicate il 2 dicembre con un solo deploy (la 34 contiene la 33). 33: calcolo del saldo IMU in cima alla guida, link a IMU, stipendi da 22 a 28k e mutuo 80k, lastmod della sitemap legato a TASSI. 34: "Quanto costa davvero" mostra il costo di un singolo utilizzo e poi settimana, mese e anno (sito e app); i valori di partenza dei campi sono dichiarati come stime SoldiBuoni |
+| 36 | Da pubblicare. Contatore anonimo delle pagine viste di sito e app (tabella `visite`, migrazione Supabase 9 da eseguire dopo il deploy), sezione "Pagine viste" in /statistiche |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
