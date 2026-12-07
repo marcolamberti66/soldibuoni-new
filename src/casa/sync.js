@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { createClient } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { getStato, aggiorna, subscribe as subscribeStato, inEsempio, esciEsempio } from './store.js';
+import { getStato, aggiorna, subscribe as subscribeStato, inEsempio, esciEsempio, registraCaseRemote, cambiaCasa, togliCasa, casaVuota, elencoCase } from './store.js';
 
 // Chiave pubblicabile: è fatta per stare nel codice del sito; i dati sono
 // protetti dalle regole Row Level Security del database.
@@ -24,7 +24,9 @@ export function sb() {
 }
 
 const COLONNE = {
-  case: ['id', 'nome', 'cap', 'citta', 'persone', 'mq', 'riscaldamento', 'titolo', 'creato_il', 'aggiornato_il'],
+  case: ['id', 'nome', 'cap', 'citta', 'persone', 'mq', 'riscaldamento', 'titolo', 'creato_il', 'aggiornato_il',
+    // migrazione 10: uso della casa e dati per il rendimento
+    'uso', 'valore', 'regime', 'cedolare_ridotta', 'canone', 'concordato', 'gestione_pct', 'aliquota_irpef', 'disponibile_dal', 'notti_bloccate'],
   documenti: ['id', 'categoria', 'fornitore', 'offerta', 'periodo_dal', 'periodo_al', 'data_emissione', 'scadenza_pagamento',
     'fine_condizioni', 'importo', 'consumo', 'unita', 'consumo_annuo_dichiarato', 'prezzo_materia', 'quota_fissa_mese',
     'canone_mensile', 'tipo_prezzo', 'potenza_kw', 'consumi_stimati', 'conguaglio', 'domiciliazione', 'pagato', 'fonte',
@@ -35,6 +37,8 @@ const COLONNE = {
   conviventi: ['id', 'nome', 'account_id', 'attivo', 'creato_il', 'aggiornato_il'],
   registro: ['id', 'tipo', 'titolo', 'categoria', 'data', 'scadenza', 'ogni_mesi', 'importo', 'telefono', 'email',
     'nota', 'modello', 'seriale', 'preavviso_giorni', 'contatto_id', 'creato_il', 'aggiornato_il'],
+  soggiorni: ['id', 'canale', 'arrivo', 'partenza', 'ospiti', 'lordo', 'pulizie', 'commissione', 'ritenuta', 'tassa_soggiorno',
+    'costi', 'stato', 'fonte', 'rif', 'annuncio', 'creato_il', 'aggiornato_il'],
   movimenti: ['id', 'tipo', 'descrizione', 'importo', 'data', 'pagato_da', 'a_chi', 'quote', 'modo', 'categoria',
     'documento_id', 'ricorrente_id', 'creato_il', 'aggiornato_il'],
 };
@@ -43,6 +47,10 @@ const VALORI_AMMESSI = {
   fonte: ['ai', 'manuale'],
   riscaldamento: ['gas_autonomo', 'centralizzato', 'pompa_calore', 'altro'],
   titolo: ['proprieta_mutuo', 'proprieta', 'affitto'],
+  uso: ['principale', 'seconda', 'breve', 'lungo'],
+  regime: ['cedolare', 'ordinario'],
+  canale: ['airbnb', 'booking', 'vrbo', 'diretto', 'altro'],
+  stato: ['confermata', 'cancellata'],
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,6 +63,7 @@ function versoDb(obj, tabella, extra = {}) {
     if (v != null && VALORI_AMMESSI[k] && !VALORI_AMMESSI[k].includes(v)) v = null;
     if (k === 'cap' && v != null && !/^\d{5}$/.test(String(v))) v = null;
     if (k === 'persone' && v != null) v = Math.min(20, Math.max(1, Number(v)));
+    if (tabella === 'soggiorni' && k === 'fonte' && v != null && !['csv', 'manuale'].includes(v)) v = 'manuale';
     out[k] = v;
   }
   return out;
@@ -81,26 +90,31 @@ export function useAccount() {
 //  · un elemento cancellato qui viene cancellato sul database (lista "eliminati");
 //  · un elemento che il database conosceva e ora non ha più è stato
 //    cancellato altrove (altro dispositivo o altra persona): sparisce anche qui.
-const TABELLE = ['documenti', 'ricorrenti', 'promemoria', 'conviventi', 'movimenti', 'registro'];
+const TABELLE = ['documenti', 'ricorrenti', 'promemoria', 'conviventi', 'movimenti', 'registro', 'soggiorni'];
 const vuotoSync = () => ({ noti: Object.fromEntries(TABELLE.map((t) => [t, []])), eliminati: Object.fromEntries(TABELLE.map((t) => [t, []])) });
 const TABELLA_ASSENTE = /^(42P01|PGRST20[45])$/;
 const assenti = new Set();
-let senzaCitta = false;
+// Colonne di "case" non ancora create sul database (migrazioni 5 e 10 da eseguire):
+// quei campi restano sul dispositivo finché la migrazione non c'è.
+const colonneAssenti = new Set();
 const quando = (x) => Date.parse(x?.aggiornato_il || x?.creato_il || '') || 0;
 
-async function casaRemota(uid) {
-  const c = sb();
-  const { data: membro, error: e0 } = await c.from('case_membri').select('casa_id').eq('user_id', uid).limit(1);
-  if (e0 && e0.code !== '42P01') throw e0; // tabella assente: migrazione non ancora eseguita
-  if (membro?.[0]) {
-    const { data, error } = await c.from('case').select('*').eq('id', membro[0].casa_id).maybeSingle();
-    if (error) throw error;
-    if (data) return data;
-  }
-  const { data, error } = await c.from('case').select('*').eq('user_id', uid).order('creato_il').limit(1);
+/** Tutte le case che l'account vede: sue e condivise con lui (le regole RLS fanno il filtro). */
+async function caseRemote() {
+  const { data, error } = await sb().from('case').select('*').order('creato_il');
   if (error) throw error;
-  return data[0] || null;
+  return data || [];
 }
+
+/** La casa da aprire su un dispositivo nuovo: quella condivisa in cui vivi, poi la principale, poi la più vecchia. */
+function casaPreferita(lista, uid) {
+  const principale = (c) => !c.uso || c.uso === 'principale';
+  return lista.find((c) => c.user_id !== uid && principale(c))
+    || lista.find((c) => c.user_id === uid && principale(c))
+    || lista[0] || null;
+}
+
+const giaSalvata = (s) => !!s.casa?.proprietario || TABELLE.some((t) => (s._sync?.noti?.[t] || []).length);
 
 async function scaricaCasa(casaRiga) {
   const c = sb();
@@ -147,19 +161,33 @@ async function idValidi() {
 async function sincronizza(uid) {
   await idValidi();
   const c = sb();
-  const riga = await casaRemota(uid);
+  const lista = await caseRemote();
+  registraCaseRemote(lista);
   const s = getStato();
+  let riga = s.casa ? lista.find((x) => x.id === s.casa.id) || null : null;
+  if (!riga && lista.length) {
+    // Primo accesso da un dispositivo con una casa creata prima di entrare: confluisce nella
+    // casa dell'account, come prima. Una casa aggiunta qui con "Aggiungi casa" invece si carica.
+    const soloQuesta = elencoCase().filter((x) => !x.remota).length <= 1;
+    if (!s.casa || (!s.casa._nuova && !giaSalvata(s) && soloQuesta)) riga = casaPreferita(lista, uid);
+  }
+  if (s.casa?._remota && !riga) {
+    // Casa che non è più sull'account (eliminata o non più condivisa): sparisce da qui.
+    togliCasa(s.casa.id);
+    return;
+  }
   const sy = s._sync || vuotoSync();
 
   let unito;
   if (riga) {
     const r = await scaricaCasa(riga);
-    // Se la casa locale è un'altra (prima volta, o casa appena condivisa), i dati
-    // locali non ancora salvati confluiscono nella casa del database.
+    // Se la casa locale è un'altra (prima volta), i dati locali non ancora salvati
+    // confluiscono nella casa del database.
     const stessa = s.casa && s.casa.id === r.casa.id;
     let casa = stessa && quando(s.casa) > quando(r.casa) ? { ...r.casa, ...s.casa, proprietario: r.casa.proprietario } : r.casa;
-    // Il comune si salva sul database solo dopo la migrazione 5: fino ad allora resta quello del dispositivo.
-    if (stessa && !casa.citta && s.casa.citta) casa = { ...casa, citta: s.casa.citta };
+    // Campi che il database non ha ancora (migrazione da eseguire): restano quelli del dispositivo.
+    if (stessa) for (const k of colonneAssenti) if (casa[k] == null && s.casa[k] != null) casa = { ...casa, [k]: s.casa[k] };
+    delete casa._remota; delete casa._nuova;
     unito = { casa };
     for (const t of TABELLE) unito[t] = unisciLista(s[t] || [], r[t], stessa ? sy.noti[t] || [] : [], sy.eliminati[t] || []);
   } else {
@@ -170,14 +198,15 @@ async function sincronizza(uid) {
 
   // Carica: casa, elementi, cancellazioni.
   const casaId = unito.casa.id;
-  let rigaCasa = versoDb(unito.casa, 'case', { user_id: unito.casa.proprietario || uid });
-  if (senzaCitta) { const { citta, ...r } = rigaCasa; rigaCasa = r; }
-  let { error: e1 } = await c.from('case').upsert(rigaCasa);
-  if (e1 && /citta/.test(e1.message || '')) {
-    // Colonna "citta" non ancora creata (migrazione 5): salviamo il resto.
-    senzaCitta = true;
-    const { citta, ...r } = rigaCasa;
-    ({ error: e1 } = await c.from('case').upsert(r));
+  const rigaCasa = versoDb(unito.casa, 'case', { user_id: unito.casa.proprietario || uid });
+  const senza = () => Object.fromEntries(Object.entries(rigaCasa).filter(([k]) => !colonneAssenti.has(k)));
+  let { error: e1 } = await c.from('case').upsert(senza());
+  // Colonna non ancora creata (migrazioni 5 e 10): la si salta e si salva il resto.
+  for (let i = 0; e1 && i < 12; i++) {
+    const col = /'([a-z_]+)' column/.exec(e1.message || '')?.[1] || (/citta/.test(e1.message || '') ? 'citta' : null);
+    if (!col || !(col in rigaCasa) || colonneAssenti.has(col)) break;
+    colonneAssenti.add(col);
+    ({ error: e1 } = await c.from('case').upsert(senza()));
   }
   if (e1) throw e1;
   for (const t of TABELLE) {
@@ -209,6 +238,8 @@ async function sincronizza(uid) {
     applicando = true;
     try { aggiorna(() => prossimo); } finally { applicando = false; }
   }
+  // La casa locale è confluita in quella dell'account: il suo posto nell'elenco non serve più.
+  if (s.casa && s.casa.id !== unito.casa.id) togliCasa(s.casa.id);
 }
 
 // ── ciclo di vita ────────────────────────────────────────────
@@ -243,7 +274,7 @@ export function ricordaOrigineInvito(da) { try { da ? localStorage.setItem(INVIT
 async function applicaInvito() {
   const codice = invitoInAttesa();
   if (!codice) return;
-  const { error } = await sb().rpc('accetta_invito', { p_codice: codice });
+  const { data: casaId, error } = await sb().rpc('accetta_invito', { p_codice: codice });
   ricordaInvito(null);
   if (error) {
     const m = error.message || '';
@@ -252,8 +283,13 @@ async function applicaInvito() {
   }
   set({ invito: { ok: true } });
   import('./dispositivo.js').then((m) => m.conta('invito_accettato', origineInvito() || 'casa')).catch(() => {});
-  // I dati locali confluiscono nella casa condivisa: la casa locale lascia il posto a quella del database.
-  aggiorna(() => ({ _sync: vuotoSync(), casa: null }));
+  // La casa condivisa si aggiunge alle tue e si apre. Quella aperta prima resta, a meno che
+  // fosse vuota (chi arriva da un invito di solito non ha ancora inserito niente).
+  const prima = getStato();
+  if (typeof casaId === 'string' && casaId !== prima.casa?.id) {
+    cambiaCasa(casaId);
+    if (prima.casa && casaVuota(prima)) togliCasa(prima.casa.id);
+  }
 }
 
 /** Da chiamare quando si apre un link d'invito: se sei già dentro, entra subito. */

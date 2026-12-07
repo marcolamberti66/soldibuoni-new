@@ -1,0 +1,68 @@
+/* Più case e case in affitto (selettore, rendimento, soggiorni, import). */
+
+.ca-casa-sel { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px 6px 0; border: 0; background: none; border-radius: 999px; color: var(--ink); min-height: 44px; min-width: 0; cursor: pointer; }
+.ca-casa-sel:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ca-casa-sel .eyebrow { margin: 0; }
+.ca-casa-sel:hover .eyebrow, .ca-casa-sel:focus-visible .eyebrow { text-decoration: underline; text-underline-offset: 3px; }
+.ca-casa-sel-i { transform: rotate(90deg); color: var(--ink-3); }
+.ca-uso-chip { white-space: nowrap; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--brass-soft); color: var(--brass); letter-spacing: .01em; }
+
+.ca-casa-r.on { background: var(--paper); }
+.ca-casa-ico { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--paper-2); color: var(--ink-2); flex: none; }
+.ca-casa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+
+.ca-rend-mini-b { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px; align-items: end; text-align: left; color: var(--ink); }
+.ca-rend-mini-b > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ca-rend-mini-b b { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+@media (max-width: 640px) { .ca-rend-mini-b { grid-template-columns: 1fr 1fr; } .ca-rend-mini-b > svg { display: none; } }
+
+.ca-rend-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 4px; }
+.ca-rend-kpi > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ca-rend-kpi b { font-size: clamp(22px, 3vw, 28px); font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+.ca-rend-kpi small { color: var(--ink-3); font-size: 12.5px; }
+@media (max-width: 720px) { .ca-rend-kpi { grid-template-columns: 1fr 1fr; } }
+
+/* Grafico mese per mese: barre impilate che sommano il lordo. */
+.ca-rgraf { margin: 0; }
+.ca-rgraf-barre { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding-bottom: 4px; }
+.ca-rgraf-col { flex: 1 0 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ca-rgraf-v { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.ca-rgraf-track { height: 150px; width: 100%; max-width: 40px; display: flex; align-items: flex-end; }
+.ca-rgraf-pila { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 2px 2px; overflow: hidden; min-height: 2px; gap: 1px; }
+.ca-rgraf-pila i { display: block; min-height: 0; }
+.ca-rgraf-l { font-size: 12px; color: var(--ink-2); }
+.ca-rgraf-n { font-size: 11px; color: var(--ink-3); }
+.s-netto { background: var(--ok); }
+.s-tasse { background: var(--brass); }
+.s-costi { background: var(--line-strong); }
+.ca-rgraf-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 12.5px; color: var(--ink-2); }
+.ca-rgraf-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* Dal lordo al netto. */
+.ca-cascata { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.ca-cascata li { display: grid; grid-template-columns: minmax(130px, 1.2fr) 2fr auto; gap: 12px; align-items: center; font-size: 14.5px; }
+.ca-cascata-l { color: var(--ink-2); }
+.ca-cascata-b { height: 10px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+.ca-cascata-b i { display: block; height: 100%; border-radius: 999px; background: var(--line-strong); }
+.ca-cascata li.tot .ca-cascata-b i { background: var(--ink); }
+.ca-cascata li.netto { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 600; color: var(--ink); }
+.ca-cascata li.netto .ca-cascata-b i { background: var(--ok); }
+.ca-cascata li.netto.neg .ca-cascata-b i { background: var(--warn); }
+.ca-cascata .num { text-align: right; min-width: 92px; }
+@media (max-width: 520px) { .ca-cascata li { grid-template-columns: 1fr auto; } .ca-cascata-b { grid-column: 1 / -1; order: 3; } }
+.ca-rend-cassa { margin: 4px 0 10px; }
+
+.ca-rend-dett dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; margin: 0 0 14px; }
+.ca-rend-dett dt { font-size: 12.5px; color: var(--ink-3); }
+.ca-rend-dett dd { margin: 2px 0 0; font-size: 18px; color: var(--ink); }
+.ca-rend-canali { display: flex; gap: 2px; border-radius: 10px; overflow: hidden; font-size: 12.5px; margin-bottom: 10px; }
+.ca-rend-canali span { background: var(--paper-2); padding: 8px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ca-rend-canali span:first-child { background: var(--ink); color: var(--paper); }
+.ca-rend-fonti { margin-top: 28px; }
+
+.ca-sogg-canc .ca-row-t, .ca-sogg-canc .ca-row-v { text-decoration: line-through; color: var(--ink-3); }
+
+.ca-import-passi { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); font-size: 14.5px; }
+.ca-import-mappa { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; }
+
+.ca-rend-per { margin: 18px 0 0; }
