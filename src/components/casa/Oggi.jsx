@@ -114,6 +114,7 @@ const PRATICHE = [
   { r: 'quanto-costa', i: 'luce', t: 'Quanto costa davvero', d: 'Una doccia, la stufetta, il phon, il forno: il costo di ogni gesto' },
 ];
 const CAPIRE = [
+  { href: '/scadenze-casa', i: 'calendario', t: 'Scadenze della casa 2027', d: 'IMU, 730, canone TV e riscaldamento, con le fonti: da aggiungere al telefono' },
   { href: '/guida', i: 'libro', t: 'Guide', d: 'TARI, IMU, bollette, condominio, 730' },
   { href: '/notizie', i: 'documento', t: 'Notizie', d: 'Prezzi, scadenze e nuove regole del periodo' },
   { href: '/strumenti', i: 'strumenti', t: 'Strumenti', d: 'Mutuo, affitto o mutuo, TARI della tua città' },

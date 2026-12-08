@@ -62,6 +62,37 @@ function osservazioni(d) {
   return out;
 }
 
+// Ponte verso il Portale Offerte di ARERA e Acquirente Unico: il portale non accetta dati
+// precompilati, quindi mostriamo i valori della bolletta che chiede, con un tasto per copiarli.
+function Copia({ v }) {
+  const [ok, setOk] = useState(false);
+  async function copia() {
+    try { await navigator.clipboard.writeText(String(v)); setOk(true); setTimeout(() => setOk(false), 1600); } catch { /* copia non disponibile */ }
+  }
+  return <button type="button" className="cb-po-c" onClick={copia} aria-label={`Copia ${v}`}>{ok ? 'Copiato' : 'Copia'}</button>;
+}
+
+function PortaleOfferte({ d }) {
+  const u = d.unita || (d.categoria === 'gas' ? 'Smc' : 'kWh');
+  const righe = [];
+  if (Number(d.consumo_annuo_dichiarato) > 0) righe.push(['Consumo annuo', `${num(d.consumo_annuo_dichiarato)} ${u}`, Math.round(Number(d.consumo_annuo_dichiarato))]);
+  if (d.categoria === 'luce' && Number(d.potenza_kw) > 0) righe.push(['Potenza impegnata', `${String(d.potenza_kw).replace('.', ',')} kW`, String(d.potenza_kw).replace('.', ',')]);
+  return (
+    <aside className="cb-po" aria-labelledby="cb-po-t">
+      <p className="cb-po-k">Confronta tutte le offerte</p>
+      <h3 className="cb-po-t" id="cb-po-t">Il Portale Offerte pubblico di ARERA</h3>
+      <p className="cb-po-s">Elenca le offerte di tutti i venditori ed è gestito da Acquirente Unico per conto di ARERA. Non si precompila: ti chiederà questi dati della tua bolletta.</p>
+      {righe.length > 0 && (
+        <dl className="cb-po-l">
+          {righe.map(([k, t, v]) => (<div key={k}><dt>{k}</dt><dd><span className="num">{t}</span><Copia v={v} /></dd></div>))}
+        </dl>
+      )}
+      <p className="cb-po-n">{righe.length ? 'Ti chiederà anche' : 'Ti chiederà'} il CAP{righe.length ? '' : ', il consumo annuo (lo trovi in bolletta, alla voce consumo annuo)'} e se nella casa hai la residenza{d.categoria === 'luce' ? ', che cambia gli oneri' : ''}.</p>
+      <a className="btn btn-line" href="https://www.ilportaleofferte.it/" rel="noopener" target="_blank">Apri il Portale Offerte ↗</a>
+    </aside>
+  );
+}
+
 function Referto({ d }) {
   const cat = CATEGORIE[d.categoria] || CATEGORIE.altro;
   const pieno = costoUnitarioPieno(d);
@@ -104,6 +135,8 @@ function Referto({ d }) {
           ))}
         </ul>
       )}
+
+      {energia(d) && <PortaleOfferte d={d} />}
     </article>
   );
 }

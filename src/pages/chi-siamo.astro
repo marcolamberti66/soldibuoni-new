@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-const schema = [{ '@type': 'AboutPage', name: 'Chi siamo e come lavoriamo', url: 'https://soldibuoni.it/chi-siamo', about: { '@id': 'https://soldibuoni.it/#org' }, inLanguage: 'it-IT', dateModified: '2026-11-27' }];
+const schema = [{ '@type': 'AboutPage', name: 'Chi siamo e come lavoriamo', url: 'https://soldibuoni.it/chi-siamo', about: { '@id': 'https://soldibuoni.it/#org' }, inLanguage: 'it-IT', dateModified: '2026-12-08' }];
 const fonti = [
   ['ARERA', 'prezzi di riferimento di luce e gas, regole delle bollette', 'https://www.arera.it/'],
   ['ISTAT', 'spesa delle famiglie, affitti e rate medie', 'https://www.istat.it/'],
@@ -35,16 +35,10 @@ const fonti = [
       <p>Quando un numero è un nostro calcolo (per esempio una spesa annua divisa per dodici, o il prezzo di un trimestre moltiplicato per un consumo tipo) lo scriviamo. Quando una media nazionale affidabile non esiste, come per le spese condominiali, non la inventiamo.</p>
 
       <h2>Come aggiorniamo</h2>
-      <ul>
-        <li>Tassi dei mutui: ogni mese.</li>
-        <li>Prezzi di riferimento ARERA: a ogni aggiornamento (trimestrale per la luce, mensile per il gas).</li>
-        <li>TARI per città, spesa delle famiglie: quando escono i nuovi rapporti annuali.</li>
-        <li>Calcolo dello stipendio, IMU, detrazioni: quando cambiano le regole.</li>
-      </ul>
-      <p>Ogni pagina mostra la data dell'ultimo aggiornamento. I contenuti sono informativi e non sostituiscono la consulenza di un professionista sul tuo caso specifico.</p>
+      <p>Tassi dei mutui ogni mese, prezzi ARERA a ogni aggiornamento, TARI e spesa delle famiglie quando escono i rapporti annuali, stipendio e tasse quando cambiano le regole. Le formule di ogni strumento e la data di ogni archivio sono nella pagina <a href="/metodo">Metodo e fonti</a>. I contenuti sono informativi e non sostituiscono la consulenza di un professionista sul tuo caso specifico.</p>
 
       <h2>Errori e segnalazioni</h2>
-      <p>Se trovi un numero sbagliato, una regola cambiata o un calcolo che non torna, scrivici a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>. Correggiamo e aggiorniamo la data della pagina.</p>
+      <p>Se trovi un numero sbagliato, una regola cambiata o un calcolo che non torna, scrivici a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>. Correggiamo, aggiorniamo la data della pagina e annotiamo gli errori sostanziali nel <a href="/metodo#correzioni">registro delle correzioni</a>.</p>
     </div>
   </section>
 </Layout>

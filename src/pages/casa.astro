@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CasaApp from '../components/casa/CasaApp.jsx';
-import Scadenza from '../components/Scadenza.astro';
+import Settimana from '../components/Settimana.astro';
 import '../styles/casa.css';
 import '../styles/quanto-costa.css';
 import '../styles/casa-affitti.css';
@@ -17,10 +17,10 @@ const notizie = NOTIZIE.slice(0, 4);
   app
 >
   <h1 id="casa-h1" class="casa-h1-statico">La tua casa: scadenzario gratuito delle spese di casa</h1>
-  <CasaApp client:only="react" />
+  <div class="casa-slot"><CasaApp client:only="react" /></div>
   <noscript><div class="wrap" style="padding:64px 0">Per usare “La tua casa” serve JavaScript attivo.</div></noscript>
   <aside class="casa-leggi" aria-label="Guide e notizie">
-    <div class="casa-leggi-scad"><Scadenza variante="app" /></div>
+    <div class="casa-leggi-scad"><Settimana variante="app" /></div>
     <div class="casa-leggi-in">
       <div>
         <h2 class="casa-leggi-h"><a href="/notizie">Notizie</a></h2>
@@ -40,6 +40,7 @@ const notizie = NOTIZIE.slice(0, 4);
   </aside>
 </Layout>
 <style>
+  .casa-slot { min-height: 100vh; min-height: 100svh; }
   .casa-h1-statico { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .casa-leggi { border-top: 1px solid var(--line); background: var(--paper-2); padding: 40px clamp(20px, 4vw, 40px) calc(var(--tab-h, 72px) + 40px); }
   @media (min-width: 900px) { .casa-leggi { padding: 48px 40px 56px calc(220px + 40px); } }
