@@ -4,6 +4,7 @@ import PiuCercate from '../components/PiuCercate.astro';
 import { MUTUI_EVIDENZA } from '../data/evidenza.js';
 import { IMPORTI_MUTUO, rata as rataMutuo, eur as eurMutuo } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
+import ComeCalcoliamo from '../components/ComeCalcoliamo.astro';
 import { TASSI, fmtPerc, irsPer } from '../data/tassi.js';
 import { QUOTA_REDDITO } from '../lib/mutuo.js';
 const F = TASSI.fisso.toFixed(2), V = TASSI.variabile.toFixed(2);
@@ -101,6 +102,14 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
         <p>Per una rata di <strong id="reddito-rata">€726</strong>/mese, il reddito netto consigliato è almeno <strong id="reddito-min">€2.074</strong>/mese (rata al {pct}% del netto, nostra convenzione prudente).</p>
       </div>
 
+      <ComeCalcoliamo class="ccl-mutuo" ancora="mutuo" riga="Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), con C capitale, i tasso mensile, n numero di rate. Interessi totali = rate pagate − capitale." fonte={`Facile.it, tassi di ${TASSI.aggiornatoTesto}`} fonteUrl={TASSI.fonteUrl} data={new Date(TASSI.aggiornato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}>
+        <ul>
+          <li>I tassi di partenza sono la {TASSI.fonteNota}: non sono una media di mercato, la tua banca può proporti altro.</li>
+          <li>La rata non comprende assicurazioni, imposta sostitutiva, istruttoria e perizia.</li>
+          <li>Il reddito consigliato tiene la rata al {pct}% del netto: è una nostra convenzione prudente, non una regola delle banche.</li>
+        </ul>
+      </ComeCalcoliamo>
+
       <!-- CONFRONTO DURATE -->
       <div class="calc-card" style="margin-top: 16px;">
         <h3 style="font-size: 15px; font-weight: 700; color: #17150f; margin-bottom: 14px;">Confronto durate (stesso importo e tasso)</h3>
@@ -167,6 +176,7 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
 </Layout>
 
 <style>
+  .ccl-mutuo { margin: 20px 0 8px; }
   .tab-container { display: flex; gap: 8px; margin-bottom: 30px; background: #fbfaf7; padding: 6px; border-radius: 12px; border: 1px solid #e6e0d4; }
   .tab-btn { flex: 1; background: transparent; border: none; padding: 12px 0; border-radius: 8px; font-size: 14px; font-weight: 600; color: #6f6a5e; cursor: pointer; transition: all 0.2s; font-family: inherit; }
   .tab-btn:hover { background: #f5f2ec; }

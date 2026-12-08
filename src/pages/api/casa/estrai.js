@@ -22,6 +22,8 @@ const MODELLI = () => [env('CASA_MODEL'), 'claude-haiku-5-5', 'claude-sonnet-5-5
 const MODELLI_LUNGHI = () => [env('CASA_MODEL_LUNGHI'), 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'].filter(Boolean);
 const contaPagine = (buf) => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 const LIMITE_GIORNALIERO = () => Number(env('CASA_DAILY_CAP') || 300);
+// Letture al giorno per connessione: evita che una sola persona o un programma consumi il limite di tutti.
+const LIMITE_CONNESSIONE = () => Number(env('CASA_IP_CAP') || 20);
 
 const DOC_SCHEMA = {
   type: 'object',
@@ -124,12 +126,41 @@ async function contatore(incrementa) {
   } catch { return 0; } // in locale o se Blobs non risponde: non blocchiamo
 }
 
-export async function POST({ request }) {
+// Conteggio per connessione senza conservare l'indirizzo IP: la chiave è l'impronta SHA-256 di IP più
+// una chiave casuale del giorno. Quando nasce la chiave di oggi cancelliamo la chiave e i conteggi di ieri,
+// così le impronte non si possono più ricollegare a nessun indirizzo.
+async function contatoreConnessione(ip, incrementa) {
+  if (!ip) return 0;
+  try {
+    const { getStore } = await import('@netlify/blobs');
+    const { createHash, randomBytes } = await import('node:crypto');
+    const store = getStore('rate-limits');
+    const oggi = new Date().toISOString().slice(0, 10);
+    let sale = await store.get('sale-' + oggi);
+    if (!sale) {
+      sale = randomBytes(32).toString('hex');
+      await store.set('sale-' + oggi, sale);
+      const { blobs } = await store.list();
+      await Promise.all(blobs.filter((b) => (b.key.startsWith('sale-') || b.key.startsWith('ip-')) && !b.key.includes(oggi)).map((b) => store.delete(b.key)));
+    }
+    const k = 'ip-' + oggi + '-' + createHash('sha256').update(sale + '|' + ip).digest('hex').slice(0, 32);
+    const n = Number((await store.get(k)) || 0);
+    if (incrementa) await store.set(k, String(n + 1));
+    return n;
+  } catch { return 0; }
+}
+
+export async function POST({ request, clientAddress }) {
   const apiKey = env('ANTHROPIC_API_KEY');
   if (!apiKey) return json({ errore: 'Servizio di lettura non configurato.' }, 500);
 
   if ((await contatore(false)) >= LIMITE_GIORNALIERO()) {
     return json({ errore: 'Abbiamo raggiunto il limite di letture automatiche per oggi. Puoi inserire i dati a mano o riprovare domani.' }, 429);
+  }
+  let ip = '';
+  try { ip = clientAddress || ''; } catch { ip = ''; }
+  if ((await contatoreConnessione(ip, false)) >= LIMITE_CONNESSIONE()) {
+    return json({ errore: `Da questa connessione oggi sono già state lette ${LIMITE_CONNESSIONE()} bollette, il massimo giornaliero. Puoi inserire i dati a mano o riprovare domani.` }, 429);
   }
 
   let file, riferimento = '';
@@ -181,6 +212,7 @@ export async function POST({ request }) {
   if (out.non_e_una_bolletta) return json({ errore: 'Il file non sembra un documento di spese della casa.' }, 422);
 
   await contatore(true);
+  await contatoreConnessione(ip, true);
 
   const pulito = (out.documenti || []).map((d) => {
     const x = {};

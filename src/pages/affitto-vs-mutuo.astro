@@ -3,6 +3,7 @@ import ElencoPagine from '../components/ElencoPagine.astro';
 import { cittaList, importiList, FONTE_OMI } from './affitto-vs-mutuo/_logic.js';
 import { PREZZI_CASA } from '../data/prezzi-casa.js';
 import Layout from '../layouts/Layout.astro';
+import ComeCalcoliamo from '../components/ComeCalcoliamo.astro';
 import { AffittoVsMutuo } from '../components/AffittoVsMutuo.jsx';
 
 const topic = {
@@ -27,12 +28,22 @@ const topic = {
 
     <AffittoVsMutuo client:load color={topic.color} />
 
+    <ComeCalcoliamo class="ccl-avm" ancora="affitto-vs-mutuo" riga="Per ogni anno sommiamo i costi di chi compra (interessi, IMU, manutenzione, spese d'acquisto, rendimento perso sull'anticipo) e quelli di chi affitta (canone che cresce ogni anno). Il pareggio è il primo anno in cui comprare costa meno." fonte="nostre ipotesi, modificabili nel simulatore">
+      <ul>
+        <li>Le spese d'acquisto (notaio, imposte, agenzia), la manutenzione all'1% del prezzo l'anno e la crescita del canone dell'1,5% l'anno sono nostre ipotesi medie, non dati ufficiali.</li>
+        <li>Per la seconda casa l'IMU è calcolata allo 0,86% (aliquota base, legge 160/2019, comma 754) sul prezzo d'acquisto e non sulla base catastale: è una semplificazione che tende a sovrastimarla. Sulla prima casa non accatastata come di lusso l'IMU non si paga.</li>
+        <li>Non consideriamo la rivalutazione o la svalutazione della casa: è la variabile più incerta e cambia molto da zona a zona.</li>
+        <li>Le pagine per città usano le quotazioni OMI dell'Agenzia delle Entrate, {FONTE_OMI.periodo}.</li>
+      </ul>
+    </ComeCalcoliamo>
+
     <ElencoPagine titolo="Per città" testo={`Valori medi di compravendita e affitto al m² dalle quotazioni OMI dell'Agenzia delle Entrate, ${FONTE_OMI.periodo}. La media comunale è un nostro calcolo.`} links={[...cittaList].sort((a, b) => PREZZI_CASA[a].nome.localeCompare(PREZZI_CASA[b].nome, 'it')).map((c) => ({ href: `/affitto-vs-mutuo/${c}`, label: PREZZI_CASA[c].nome }))} />
     <ElencoPagine titolo="Per affitto mensile" links={importiList.map((a) => ({ href: `/affitto-vs-mutuo/${a}-euro`, label: `${a.toLocaleString('it-IT')} € al mese` }))} />
   </div>
 </Layout>
 
 <style>
+  .ccl-avm { margin: 28px 0 8px; }
   .intro-text {
     font-size: 15px;
     color: #6f6a5e;

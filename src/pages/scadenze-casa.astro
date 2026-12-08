@@ -1,0 +1,240 @@
+---
+// Calendario delle scadenze della casa: pagina evergreen (l'anno sta nel titolo, non nell'URL).
+// Dati in src/data/scadenze.js, gli stessi dei calendari .ics e della striscia settimanale.
+import Layout from '../layouts/Layout.astro';
+import { SCADENZE, PROFILI, ZONE, VARIABILI, AGGIORNATO, dataLunga, nomeMese, prossima } from '../data/scadenze.js';
+
+const SITO = 'https://soldibuoni.it';
+const feed = (id) => `${SITO}/calendario/${id}.ics`;
+const webcal = (id) => feed(id).replace('https://', 'webcal://');
+const google = (id) => `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal(id))}`;
+const profiloBreve = Object.fromEntries([...PROFILI.map((p) => [p.id, p.breve]), ...ZONE.map((z) => [`riscaldamento-${z.id}`, z.t])]);
+
+// Raggruppate per mese, in ordine. Il riscaldamento si mostra una volta sola per data (più zone insieme).
+const righe = [];
+for (const s of SCADENZE) {
+  const gemella = s.tipo === 'riscaldamento' && righe.find((r) => r.tipo === 'riscaldamento' && r.data === s.data && r.t.startsWith(s.t.split(' in ')[0]));
+  if (gemella) { gemella.zone.push(s.zona.toUpperCase()); continue; }
+  righe.push({ ...s, zone: s.zona ? [s.zona.toUpperCase()] : [] });
+}
+for (const r of righe) if (r.tipo === 'riscaldamento') r.titolo = `${r.t.split(' in ')[0]} in ${r.zone.length > 1 ? 'zona ' + r.zone.join(' e ') : 'zona ' + r.zone[0]}`;
+const mesi = [];
+for (const r of righe) {
+  const k = r.data.slice(0, 7);
+  let m = mesi.find((x) => x.k === k);
+  if (!m) mesi.push((m = { k, nome: `${nomeMese(r.data)} ${r.data.slice(0, 4)}`, righe: [] }));
+  m.righe.push(r);
+}
+const prima = prossima(new Date().toISOString().slice(0, 10));
+const ancora = (s) => `s-${s.id}`;
+
+const faq = [
+  { q: 'Come aggiungo le scadenze della casa al calendario del telefono?', a: 'Scegli il tuo profilo e tocca "Aggiungi al calendario". Su iPhone e Mac si apre il Calendario e chiede conferma. Su Android scarica il file .ics e aprilo, oppure usa il link per Google Calendar da computer. Il calendario sottoscritto si aggiorna da solo quando aggiungiamo o correggiamo una data.' },
+  { q: 'Quando si paga l\'IMU nel 2027?', a: 'Acconto entro mercoledì 16 giugno 2027 e saldo entro giovedì 16 dicembre 2027 (legge 160/2019, art. 1, comma 762). La prima casa non paga, tranne le categorie A/1, A/8 e A/9.' },
+  { q: 'Entro quando si invia il 730 nel 2027?', a: 'Nel 2026 il termine è stato il 30 settembre (comunicato dell\'Agenzia delle Entrate del 28 aprile 2026). Per il 2027 lo riportiamo alla stessa data e lo riconfermiamo quando l\'Agenzia pubblica il calendario.' },
+  { q: 'Le scadenze della TARI sono nel calendario?', a: 'No. Rate e date della TARI le decide ogni Comune e cambiano da città a città: sono scritte nell\'avviso di pagamento. Le trovi nella pagina della tua città quando le abbiamo.' },
+];
+const schema = [
+  { '@type': 'WebPage', '@id': `${SITO}/scadenze-casa#page`, name: 'Scadenze della casa 2027', url: `${SITO}/scadenze-casa`, inLanguage: 'it-IT', dateModified: AGGIORNATO,
+    isPartOf: { '@id': `${SITO}/#web` }, publisher: { '@id': `${SITO}/#org` },
+    citation: [...new Set(SCADENZE.map((s) => s.fonte))] },
+  { '@type': 'ItemList', name: 'Scadenze della casa 2027', itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: righe.length,
+    itemListElement: righe.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `${dataLunga(r.data, false)}: ${r.titolo || r.t}`, url: `${SITO}/scadenze-casa#${ancora(r)}` })) },
+  { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Layout
+  title="Scadenze della casa 2027: calendario IMU, 730, canone TV | SoldiBuoni"
+  description="Tutte le scadenze 2027 della casa in un calendario da aggiungere al telefono: IMU, 730, canone TV, cedolare secca, accensione del riscaldamento. Ogni data con la sua fonte."
+  schema={schema}
+>
+  <section class="sc wrap">
+    <header class="sc-head">
+      <p class="sc-k"><span>Calendario</span> Aggiornato al {dataLunga(AGGIORNATO, false)}</p>
+      <h1 class="display sc-t">Scadenze della casa 2027<em>, con le fonti.</em></h1>
+      <p class="sc-lead">Le date che contano per chi ha o affitta una casa, ognuna con la legge o l'ente che la fissa. Aggiungile al calendario del telefono: si aggiornano da sole, senza email e senza account.</p>
+      {prima && (
+        <p class="sc-next" data-prossima>
+          <span class="sc-next-k">Prossima scadenza</span>
+          <a href={`#${ancora(prima)}`}><time datetime={prima.data}>{dataLunga(prima.data)}</time> · {prima.t}</a>
+        </p>
+      )}
+    </header>
+
+    <section class="sc-add" aria-labelledby="add-t">
+      <h2 class="sc-h" id="add-t">Aggiungi il calendario al telefono</h2>
+      <p class="sc-s">Scegli chi sei. Puoi aggiungerne più di uno.</p>
+      <div class="sc-prof">
+        {PROFILI.map((p) => (
+          <article class="sc-p">
+            <h3>{p.t}</h3>
+            <p>{p.d}</p>
+            <p class="sc-p-n">{SCADENZE.filter((s) => s.profili.includes(p.id)).length} scadenze</p>
+            <div class="sc-p-a">
+              <a class="btn btn-ink" href={webcal(p.id)} data-cal={p.id} data-via="webcal">Aggiungi al calendario</a>
+              <a class="sc-l" href={`/calendario/${p.id}.ics`} download={`scadenze-${p.id}.ics`} data-cal={p.id} data-via="file">Scarica il file .ics <small>(Android, Outlook)</small></a>
+              <a class="sc-l" href={google(p.id)} rel="noopener" target="_blank" data-cal={p.id} data-via="google">Google Calendar da computer</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="sc-zone" id="zone">
+        <h3>Riscaldamento, per zona climatica</h3>
+        <p>Quando si possono accendere e spegnere gli impianti (DPR 74/2013, art. 4). La zona del tuo comune è scritta nel suo regolamento edilizio o nella tabella del DPR 412/1993. La zona F non ha limiti di periodo.</p>
+        <ul>
+          {ZONE.map((z) => (
+            <li>
+              <span><b>{z.t}</b> {z.dal} a {z.al}, {z.ore} ore al giorno <small>es. {z.es}</small></span>
+              <span class="sc-z-a">
+                <a href={webcal(`riscaldamento-${z.id}`)} data-cal={`riscaldamento-${z.id}`} data-via="webcal">Aggiungi</a>
+                <a href={`/calendario/riscaldamento-${z.id}.ics`} download={`riscaldamento-zona-${z.id}.ics`} data-cal={`riscaldamento-${z.id}`} data-via="file">.ics</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="sc-nota">Su Android, Google Calendar non apre i link "webcal": scarica il file .ics e aprilo, oppure da computer usa il link per Google Calendar. Su iPhone l'evento arriva con un promemoria due giorni prima.</p>
+    </section>
+
+    <section class="sc-cal" aria-labelledby="cal-t">
+      <div class="sc-cal-hd">
+        <h2 class="sc-h" id="cal-t">Il calendario mese per mese</h2>
+        <div class="sc-filtri" role="group" aria-label="Filtra per profilo">
+          <button type="button" aria-pressed="true" data-f="">Tutte</button>
+          {PROFILI.map((p) => <button type="button" aria-pressed="false" data-f={p.id}>{p.breve}</button>)}
+          <button type="button" aria-pressed="false" data-f="riscaldamento">Riscaldamento</button>
+        </div>
+      </div>
+      {mesi.map((m) => (
+        <section class="sc-mese" data-mese>
+          <h3 class="sc-m">{m.nome}</h3>
+          <ol class="sc-reg">
+            {m.righe.map((r) => (
+              <li id={ancora(r)} data-profili={r.tipo === 'riscaldamento' ? 'riscaldamento' : r.profili.join(' ')}>
+                <time class="sc-d" datetime={r.data}><b>{Number(r.data.slice(8))}</b> {dataLunga(r.data).split(' ')[0].slice(0, 3)}</time>
+                <div class="sc-c">
+                  <p class="sc-ct"><a href={r.href}>{r.titolo || r.t}</a></p>
+                  <p class="sc-cd">{r.d}</p>
+                  <p class="sc-tag">{r.tipo === 'riscaldamento' ? `Zona ${r.zone.join(', ')}` : r.profili.map((p) => profiloBreve[p]).join(' · ')}</p>
+                </div>
+                <p class="sc-f"><a href={r.fonte} rel="noopener">{r.regola}</a></p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </section>
+
+    <section class="sc-var prose" aria-labelledby="var-t">
+      <h2 id="var-t">Date che cambiano ogni volta</h2>
+      <p>Queste non le mettiamo nel calendario con un giorno fisso, perché nessuna regola lo stabilisce in anticipo. Le segnaliamo nella <a href="/">striscia della settimana</a> quando escono.</p>
+      <ul>{VARIABILI.map((v) => <li><a href={v.href}><strong>{v.t}</strong></a>: {v.d}</li>)}</ul>
+
+      <h2>Domande frequenti</h2>
+      {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+
+      <h2>Come teniamo questo calendario</h2>
+      <p>Ogni data viene da una norma letta su Normattiva o da una pubblicazione dell'Agenzia delle Entrate, citata accanto. Se una scadenza cade di sabato, domenica o in un giorno festivo, riportiamo il giorno in cui slitta. Aggiorniamo il calendario a dicembre, dopo la legge di bilancio, e ogni volta che una regola cambia: chi l'ha aggiunto al telefono riceve la correzione senza fare nulla. Le correzioni sono elencate nel <a href="/metodo#correzioni">registro pubblico</a>. Se trovi una data sbagliata, <a href="mailto:clart.mgmt@gmail.com?subject=Scadenze%20della%20casa">scrivici</a>.</p>
+      <p><small>Informazioni generali, non consulenza fiscale sul tuo caso. Per importi e casi particolari rivolgiti a un CAF o a un commercialista.</small></p>
+    </section>
+  </section>
+</Layout>
+
+<script>
+  // Filtro per profilo, prossima scadenza aggiornata al giorno in cui si apre la pagina, conteggio
+  // anonimo dei pulsanti (stessa tabella delle pagine viste: nessun dato personale).
+  const lista = document.querySelectorAll<HTMLElement>('.sc-reg li');
+  document.querySelectorAll<HTMLButtonElement>('.sc-filtri button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.sc-filtri button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const f = b.dataset.f || '';
+      lista.forEach((li) => { li.hidden = !!f && !(li.dataset.profili || '').split(' ').includes(f); });
+      document.querySelectorAll<HTMLElement>('[data-mese]').forEach((m) => { m.hidden = !m.querySelector('li:not([hidden])'); });
+    });
+  });
+  const oggi = new Date().toISOString().slice(0, 10);
+  const next = [...lista].find((li) => li.dataset.profili !== 'riscaldamento' && (li.querySelector('time')?.getAttribute('datetime') || '') >= oggi);
+  const box = document.querySelector('[data-prossima] a');
+  if (box && next) {
+    box.setAttribute('href', '#' + next.id);
+    const t = next.querySelector('.sc-ct a')?.textContent || '';
+    const d = new Date(next.querySelector('time')!.getAttribute('datetime') + 'T12:00:00Z');
+    box.innerHTML = '';
+    const tm = document.createElement('time');
+    tm.textContent = d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    box.append(tm, ' · ' + t);
+  }
+  document.querySelectorAll<HTMLAnchorElement>('[data-cal]').forEach((a) => a.addEventListener('click', () => {
+    try {
+      if (location.hostname !== 'soldibuoni.it') return;
+      const w = window as any;
+      fetch(w.__sbVisite?.url + '/rest/v1/visite', { method: 'POST', keepalive: true,
+        headers: { apikey: w.__sbVisite?.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ pagina: `/calendario/${a.dataset.cal}.ics`, fonte: `pulsante-${a.dataset.via}` }) }).catch(() => {});
+    } catch {}
+  }));
+</script>
+
+<style>
+  .sc { padding-top: clamp(40px, 7vw, 88px); padding-bottom: clamp(56px, 8vw, 112px); }
+  .sc-head { max-width: 860px; }
+  .sc-k { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .sc-k span { font-family: var(--f-display); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 17px; color: var(--brass); }
+  .sc-t { font-size: clamp(46px, 7.4vw, 96px); line-height: .94; letter-spacing: -0.045em; margin: 20px 0 24px; }
+  .sc-t em { color: var(--brass); }
+  .sc-lead { font-size: clamp(17.5px, 1.8vw, 20px); line-height: 1.55; color: var(--ink-2); max-width: 680px; }
+  .sc-next { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-strong); padding: 14px 0; min-height: 56px; }
+  .sc-next-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
+  .sc-next a { font-family: var(--f-display); font-size: clamp(19px, 2vw, 24px); color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+
+  .sc-h { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.05; letter-spacing: -0.025em; color: var(--ink); }
+  .sc-s { font-size: 16px; color: var(--ink-2); margin-top: 8px; }
+  .sc-add { margin-top: clamp(48px, 7vw, 88px); }
+  .sc-prof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); margin-top: 24px; }
+  .sc-p { padding: 22px 22px 26px 0; display: flex; flex-direction: column; gap: 8px; }
+  .sc-p + .sc-p { padding-left: 22px; border-left: 1px solid var(--line-strong); }
+  .sc-p h3 { font-family: var(--f-display); font-weight: 500; font-size: 25px; line-height: 1.1; color: var(--ink); letter-spacing: -0.015em; }
+  .sc-p p { font-size: 15px; color: var(--ink-2); }
+  .sc-p-n { font-size: 12.5px !important; letter-spacing: .12em; text-transform: uppercase; color: var(--brass) !important; font-variant-numeric: tabular-nums; }
+  .sc-p-a { display: grid; gap: 10px; margin-top: auto; padding-top: 10px; justify-items: start; }
+  .sc-l { font-size: 14.5px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .sc-l small { color: var(--ink-3); }
+  .sc-zone { scroll-margin-top: 100px; margin-top: 28px; border-top: 1px solid var(--line-strong); padding-top: 20px; }
+  .sc-zone h3 { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .sc-zone > p { font-size: 15px; color: var(--ink-2); max-width: 760px; margin-top: 6px; }
+  .sc-zone ul { list-style: none; margin-top: 14px; border-top: 1px solid var(--line); }
+  .sc-zone li { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+  .sc-zone li b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .sc-zone li small { display: block; color: var(--ink-3); font-size: 13px; }
+  .sc-z-a { display: flex; gap: 14px; white-space: nowrap; }
+  .sc-z-a a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .sc-nota { font-size: 13.5px; color: var(--ink-3); margin-top: 14px; max-width: 760px; }
+
+  .sc-cal { margin-top: clamp(56px, 8vw, 104px); }
+  .sc-cal-hd { display: flex; justify-content: space-between; align-items: end; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sc-filtri { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sc-filtri button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; }
+  .sc-filtri button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .sc-mese { margin-top: 32px; }
+  .sc-m { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+  .sc-reg { list-style: none; }
+  .sc-reg li { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 220px); gap: 6px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; }
+  .sc-reg li:target { background: var(--brass-soft); }
+  .sc-d { font-size: 12.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .sc-d b { display: block; font-family: var(--f-ui); font-weight: 600; font-size: 30px; letter-spacing: -0.02em; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+  .sc-ct { font-family: var(--f-display); font-size: clamp(20px, 2vw, 24px); line-height: 1.15; letter-spacing: -0.01em; }
+  .sc-ct a { color: var(--ink); }
+  .sc-ct a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .sc-cd { font-size: 15px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+  .sc-tag { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-top: 8px; }
+  .sc-f { font-size: 12.5px; line-height: 1.45; color: var(--ink-3); border-left: 1px solid var(--line-strong); padding-left: 14px; align-self: start; }
+  .sc-f a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
+  .sc-var { margin-top: clamp(56px, 8vw, 104px); }
+  @media (max-width: 860px) {
+    .sc-prof { grid-template-columns: 1fr; }
+    .sc-p, .sc-p + .sc-p { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+    .sc-reg li { grid-template-columns: 60px minmax(0, 1fr); }
+    .sc-f { grid-column: 2; border-left: 0; padding-left: 0; }
+    .sc-zone li { flex-direction: column; gap: 6px; }
+  }
+</style>

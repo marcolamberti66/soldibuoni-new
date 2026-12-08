@@ -1,0 +1,134 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LUCE, GAS, ISTAT } from '../data/energia.js';
+import { TASSI, fmtPerc } from '../data/tassi.js';
+import { FONTE_TARI } from '../data/tari-2025.js';
+import { FONTE_OMI } from '../data/prezzi-casa.js';
+import { AGGIORNATO as SCADENZE_AGG } from '../data/scadenze.js';
+import { FATTORE_PERSONE, KWH_POMPA_CALORE } from '../data/stima-casa.js';
+import { QUOTA_REDDITO } from '../lib/mutuo.js';
+import { ANNO_STIPENDIO, FONTI_STIPENDIO } from '../lib/stipendio.js';
+import { CORREZIONI, VERIFICA_FONTI } from '../data/correzioni.js';
+
+const dataIt = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Archivi di dati e loro aggiornamento: la data viene dal file di src/data che li contiene.
+const archivi = [
+  { cosa: 'Prezzo di riferimento della luce', fonte: LUCE.fonte, url: LUCE.url, data: dataIt(LUCE.aggiornato), ogni: 'ogni trimestre' },
+  { cosa: 'Prezzo di riferimento del gas', fonte: GAS.fonte, url: GAS.url, data: dataIt(GAS.aggiornato), ogni: 'ogni mese' },
+  { cosa: 'Tassi dei mutui', fonte: TASSI.fonte, url: TASSI.fonteUrl, data: dataIt(TASSI.aggiornato), ogni: 'ogni mese' },
+  { cosa: 'TARI dei capoluoghi', fonte: FONTE_TARI.nome, url: FONTE_TARI.url, data: FONTE_TARI.data, ogni: 'ogni anno' },
+  { cosa: 'Prezzi delle case per comune', fonte: `${FONTE_OMI.nome}, ${FONTE_OMI.periodo}`, url: FONTE_OMI.url, data: FONTE_OMI.pubblicato, ogni: 'ogni semestre' },
+  { cosa: 'Spesa delle famiglie, affitti e rate medie', fonte: ISTAT.fonte, url: ISTAT.url, data: `dati ${ISTAT.anno}`, ogni: 'ogni anno' },
+  { cosa: 'Scadenze della casa', fonte: 'Normattiva e Agenzia delle Entrate', url: '/scadenze-casa', data: dataIt(SCADENZE_AGG), ogni: 'ogni anno, a dicembre' },
+];
+
+const persone = Object.entries(FATTORE_PERSONE).map(([p, f]) => `${p} ${p === '1' ? 'persona' : 'persone'} ${String(f).replace('.', ',')}`).join(', ');
+
+const schema = [
+  { '@type': 'WebPage', '@id': 'https://soldibuoni.it/metodo', name: 'Metodo, fonti e registro delle correzioni', url: 'https://soldibuoni.it/metodo', inLanguage: 'it-IT', about: { '@id': 'https://soldibuoni.it/#org' }, publisher: { '@id': 'https://soldibuoni.it/#org' }, dateModified: VERIFICA_FONTI },
+];
+---
+<Layout title="Metodo, fonti e registro delle correzioni | SoldiBuoni" description="Come calcoliamo i numeri di SoldiBuoni: le regole editoriali, le formule di ogni strumento, le fonti con la data di aggiornamento e il registro pubblico degli errori corretti." schema={schema}>
+  <section class="mt wrap">
+    <p class="eyebrow">Metodo</p>
+    <h1 class="display mt-t">Come calcoliamo<br /><em>i numeri di SoldiBuoni.</em></h1>
+    <p class="mt-lead">Ogni cifra viene da una fonte pubblica che citiamo con la data, e ogni calcolo nostro è dichiarato come tale. Qui trovi le regole che seguiamo, le formule degli strumenti, quando aggiorniamo i dati e l'elenco degli errori che abbiamo corretto.</p>
+    <p class="mt-ver">Ultima verifica delle fonti: {dataIt(VERIFICA_FONTI)} · <a href="#correzioni">Registro delle correzioni</a></p>
+
+    <nav class="mt-idx" aria-label="In questa pagina">
+      <a href="#codice"><span>I</span>Le regole</a>
+      <a href="#calcoli"><span>II</span>Le formule</a>
+      <a href="#aggiornamento"><span>III</span>Fonti e aggiornamenti</a>
+      <a href="#correzioni"><span>IV</span>Correzioni</a>
+    </nav>
+
+    <div class="prose mt-body">
+      <h2 id="codice">Le regole che seguiamo</h2>
+      <ol>
+        <li><strong>Fonte primaria, con la data.</strong> Usiamo l'ente che produce il dato (ARERA, ISTAT, Agenzia delle Entrate, Normattiva), non chi lo riprende. Se la fonte primaria non è pubblica lo diciamo, come per i tassi dei mutui.</li>
+        <li><strong>I calcoli nostri sono dichiarati.</strong> Quando una cifra nasce da una nostra elaborazione (una media, una proiezione, un coefficiente) accanto c'è scritto.</li>
+        <li><strong>Se un dato non esiste, non lo inventiamo.</strong> Per esempio non pubblichiamo una spesa condominiale media nazionale, perché una rilevazione affidabile non c'è.</li>
+        <li><strong>Nessuno ci paga.</strong> Niente affiliazioni, pubblicità o contenuti sponsorizzati: nessun fornitore guadagna o perde da quello che scriviamo.</li>
+        <li><strong>Gli errori si correggono in pubblico.</strong> Quando un numero era sbagliato lo correggiamo nella pagina e lo annotiamo nel <a href="#correzioni">registro</a>, con la data.</li>
+      </ol>
+
+      <h2 id="calcoli">Le formule degli strumenti</h2>
+
+      <h3 id="stima-casa">La stima delle spese di casa</h3>
+      <p>Luce e gas partono dai consumi del cliente domestico tipo ARERA ({LUCE.consumoTipo.toLocaleString('it-IT')} kWh e {GAS.consumoTipo.toLocaleString('it-IT')} Smc l'anno) moltiplicati per i prezzi di riferimento ARERA dell'ultimo aggiornamento. La TARI è la tariffa media del capoluogo rilevata da Cittadinanzattiva. Mutuo e affitto sono le medie nazionali ISTAT.</p>
+      <p>Sono nostre ipotesi i coefficienti per il numero di persone ({persone}, rispetto alla famiglia tipo) e i {KWH_POMPA_CALORE.toLocaleString('it-IT')} kWh in più l'anno per chi si scalda con la pompa di calore. Servono a dare un ordine di grandezza: la tua bolletta resta il numero vero.</p>
+
+      <h3 id="controlla-bolletta">Il controllo della bolletta</h3>
+      <p>Il costo pieno è il totale della bolletta diviso i consumi dello stesso periodo: comprende energia, trasporto, oneri, imposte e quota fissa, ed è l'unico numero che permette di confrontare offerte diverse. Il peso della materia prima è prezzo della materia per consumi, diviso il totale. I dati li legge un modello di intelligenza artificiale: il risultato va controllato sulla bolletta. Non confrontiamo con le offerte del mercato, per cui rimandiamo al Portale Offerte pubblico di ARERA.</p>
+
+      <h3 id="mutuo">La rata del mutuo</h3>
+      <p>Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), dove C è il capitale, i il tasso mensile e n il numero di rate. I tassi di partenza, {fmtPerc(TASSI.fisso)} fisso e {fmtPerc(TASSI.variabile)} variabile, sono la {TASSI.fonteNota} da Facile.it: non sono una media di mercato. Il reddito consigliato tiene la rata al {Math.round(QUOTA_REDDITO * 100)}% del netto, una nostra convenzione prudente.</p>
+
+      <h3 id="affitto-vs-mutuo">Affitto o mutuo</h3>
+      <p>Per ogni anno sommiamo quello che chi compra non recupera (interessi, IMU sulla seconda casa, manutenzione all'1% del prezzo, spese d'acquisto) e lo confrontiamo con i canoni di chi affitta, che crescono dell'1,5% l'anno, meno il rendimento che l'anticipo avrebbe dato se investito. Il pareggio è il primo anno in cui comprare costa meno. Manutenzione, crescita del canone e rendimento sono nostre ipotesi, modificabili nel simulatore; non consideriamo la rivalutazione della casa. I prezzi per città vengono dalle quotazioni OMI, {FONTE_OMI.periodo}, con una media comunale calcolata da noi.</p>
+
+      <h3 id="calcolo-stipendio">Lo stipendio netto</h3>
+      <p>Lordo meno contributi INPS a carico del dipendente, poi IRPEF {ANNO_STIPENDIO} per scaglioni, detrazioni per lavoro dipendente, taglio del cuneo fiscale e trattamento integrativo, addizionali regionale e comunale. Le norme di riferimento:</p>
+      <ul>{FONTI_STIPENDIO.map((f) => <li><a href={f.url} rel="noopener">{f.t}</a></li>)}</ul>
+
+      <h3 id="scadenze">Il calendario delle scadenze</h3>
+      <p>Ogni data ha accanto la norma che la fissa. Quando una scadenza cade di sabato, domenica o in un giorno festivo slitta al primo giorno lavorativo (DL 70/2011, art. 7), e nel calendario c'è già la data effettiva. Le scadenze che dipendono dal tuo contratto o dal tuo Comune, come TARI e bollette, non hanno una data unica e restano fuori.</p>
+
+      <h2 id="aggiornamento">Fonti e aggiornamenti</h2>
+      <div class="mt-tab">
+        <table>
+          <thead><tr><th>Dato</th><th>Fonte</th><th>Aggiornato</th><th>Frequenza</th></tr></thead>
+          <tbody>{archivi.map((a) => (<tr><td>{a.cosa}</td><td><a href={a.url} rel="noopener">{a.fonte}</a></td><td class="num">{a.data}</td><td>{a.ogni}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Quando cambia una regola (legge di bilancio, nuove aliquote, nuove scadenze) aggiorniamo il dato in un solo punto e tutte le pagine che lo usano cambiano insieme.</p>
+    </div>
+
+    <section class="mt-reg" aria-labelledby="correzioni">
+      <h2 id="correzioni" class="mt-reg-t">Registro delle correzioni</h2>
+      <p class="mt-reg-s">Gli errori sostanziali che abbiamo corretto: cosa era scritto, cosa è scritto ora, quando. Non annotiamo refusi e ritocchi di forma.</p>
+      <ol class="mt-reg-l">
+        {CORREZIONI.map((c) => (
+          <li>
+            <time datetime={c.data} class="num">{dataIt(c.data)}</time>
+            <div>
+              <p class="mt-reg-p"><a href={c.pagina}>{c.titolo}</a></p>
+              <p><span class="mt-reg-k">Prima</span> {c.prima}</p>
+              <p><span class="mt-reg-k">Ora</span> {c.ora}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-seg">Hai trovato un numero sbagliato o una regola cambiata? <a href="mailto:clart.mgmt@gmail.com?subject=Segnalazione%20errore">Segnala un errore</a>: rispondiamo e, se l'errore c'è, lo correggiamo e lo annotiamo qui.</p>
+    </section>
+  </section>
+</Layout>
+<style>
+  .mt { padding-top: clamp(48px, 8vw, 96px); padding-bottom: 96px; }
+  .mt-t { font-size: clamp(44px, 7vw, 88px); margin: 16px 0 22px; }
+  .mt-t em { color: var(--brass); }
+  .mt-lead { font-size: clamp(18px, 1.9vw, 21px); max-width: 720px; color: var(--ink-2); line-height: 1.55; }
+  .mt-ver { margin-top: 18px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .mt-ver a { color: var(--brass); text-decoration: underline; text-underline-offset: 3px; }
+  .mt-idx { display: flex; flex-wrap: wrap; gap: 0; margin: 36px 0 8px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-strong); }
+  .mt-idx a { flex: 1 1 180px; padding: 14px 16px 14px 0; color: var(--ink); text-decoration: none; font-size: 15.5px; display: flex; gap: 10px; align-items: baseline; min-height: 44px; }
+  .mt-idx a span { font-family: var(--f-display); font-style: italic; color: var(--brass); }
+  .mt-idx a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .mt-body { margin-top: 24px; max-width: 760px; }
+  .mt-body h2, .mt-body h3 { scroll-margin-top: 100px; }
+  .mt-tab { overflow-x: auto; }
+  .mt-reg { margin-top: 56px; border-top: 1px solid var(--ink); padding-top: 28px; max-width: 900px; }
+  .mt-reg-t { font-family: var(--f-display); font-weight: 500; font-size: clamp(30px, 4vw, 42px); letter-spacing: -0.015em; margin: 0 0 10px; scroll-margin-top: 100px; }
+  .mt-reg-s { font-size: 16px; color: var(--ink-2); margin: 0 0 18px; max-width: 640px; }
+  .mt-reg-l { list-style: none; margin: 0; padding: 0; }
+  .mt-reg-l li { display: grid; grid-template-columns: 150px 1fr; gap: 8px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .mt-reg-l time { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .mt-reg-l p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+  .mt-reg-p { font-weight: 600; color: var(--ink) !important; }
+  .mt-reg-p a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+  .mt-reg-k { display: inline-block; min-width: 46px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
+  .mt-seg { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-strong); font-size: 16px; color: var(--ink-2); }
+  .mt-seg a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+  @media (max-width: 640px) { .mt-reg-l li { grid-template-columns: 1fr; } }
+</style>

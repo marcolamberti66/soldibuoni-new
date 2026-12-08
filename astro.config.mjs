@@ -7,9 +7,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { TASSI } from './src/data/tassi.js';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
-const DATE = { '/': '2026-12-01', '/casa': '2026-12-01', '/controlla-bolletta': '2026-11-27', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
+const DATE = { '/': '2026-12-08', '/casa': '2026-12-08', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-08', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
   '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-11-27', '/famiglia': '2026-11-27',
-  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-01', '/affitto-vs-mutuo': '2026-11-30', '/chi-siamo': '2026-11-27' };
+  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-08', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-08' };
 for (const f of readdirSync('./src/pages/guida')) {
   const m = readFileSync(`./src/pages/guida/${f}`, 'utf8').match(/aggiornato="(\d{4}-\d{2}-\d{2})"/);
   if (m) DATE['/guida/' + f.replace('.astro', '')] = m[1];
@@ -43,7 +43,7 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (url) => !/\/(api|offline|statistiche|widget)(\/|$)/.test(url),
+      filter: (url) => !/\/(api|offline|statistiche|widget|calendario)(\/|$)/.test(url),
       changefreq: 'weekly',
       // Una sitemap per tipo di pagina: in Search Console si vede quale gruppo viene indicizzato.
       chunks: {

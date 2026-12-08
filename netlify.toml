@@ -433,3 +433,11 @@
   from = "/mutuo/480000-euro-30-anni"
   to = "/mutuo/500000-euro-30-anni"
   status = 301
+
+# Calendari delle scadenze sottoscrivibili: i programmi di calendario li rileggono da soli
+[[headers]]
+  for = "/calendario/*"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+    Access-Control-Allow-Origin = "*"

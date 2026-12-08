@@ -2,6 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import ControllaBolletta from '../components/ControllaBolletta.jsx';
 import '../styles/casa.css';
+import ComeCalcoliamo from '../components/ComeCalcoliamo.astro';
+import { LUCE, GAS } from '../data/energia.js';
+const dataIt = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const faq = [
   ['Quanto costa davvero un kWh?', 'Il modo onesto di saperlo è dividere il totale della bolletta per i kWh consumati nello stesso periodo. Ottieni il costo pieno, che comprende energia, trasporto, oneri di sistema, imposte e quota fissa: è l\'unico numero che permette di confrontare offerte diverse.'],
@@ -26,8 +29,15 @@ const schema = [
       <p class="cbp-s">Quanto paghi davvero al kWh, quando cambia il tuo prezzo, se ci sono stime o conguagli. Dieci secondi, e nessuno ci paga per dirti di cambiare fornitore.</p>
     </div>
     <div class="cbp-tool">
-      <ControllaBolletta client:only="react" />
+      <div class="cbp-slot"><ControllaBolletta client:only="react" /></div>
       <noscript><p>Per controllare la bolletta serve JavaScript attivo.</p></noscript>
+      <ComeCalcoliamo class="ccl-cb" ancora="controlla-bolletta" riga="Costo pieno = totale della bolletta ÷ consumi dello stesso periodo. I consumi annui si confrontano con il cliente domestico tipo ARERA." fonte={`ARERA, cliente tipo luce ${LUCE.consumoTipo.toLocaleString('it-IT')} kWh e gas ${GAS.consumoTipo.toLocaleString('it-IT')} Smc l'anno`} fonteUrl={LUCE.url} data={dataIt(GAS.aggiornato)}>
+        <ul>
+          <li>Il costo pieno comprende energia, trasporto, oneri, imposte e quota fissa: con pochi consumi la quota fissa lo fa salire, quindi confrontalo con bollette di periodi simili.</li>
+          <li>I dati li legge un modello di AI: controlla che importo e consumi coincidano con la bolletta prima di decidere.</li>
+          <li>Non confrontiamo con le offerte del mercato: per quello serve il Portale Offerte pubblico, che trovi sotto il risultato.</li>
+        </ul>
+      </ComeCalcoliamo>
     </div>
   </section>
 
@@ -113,6 +123,19 @@ const schema = [
   .cb-cta-a { display: flex; gap: 10px; flex-wrap: wrap; }
   .cb-cta .btn-ink { background: var(--paper); color: var(--ink); border-color: var(--paper); }
   .cb-cta .btn-line { color: var(--paper); border-color: rgba(245, 242, 236, .45); background: transparent; }
+
+  .cbp-slot { min-height: 432px; }
+  .ccl-cb { margin-top: 28px; }
+  .cb-po { margin-top: 22px; border-top: 1px solid var(--ink); padding-top: 18px; }
+  .cb-po-k { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); font-weight: 600; margin: 0; }
+  .cb-po-t { font-family: var(--f-display); font-weight: 500; font-size: 24px; letter-spacing: -0.01em; color: var(--ink); margin: 6px 0 8px; }
+  .cb-po-s, .cb-po-n { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); margin: 0 0 12px; }
+  .cb-po-l { display: grid; gap: 0; margin: 0 0 12px; }
+  .cb-po-l > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .cb-po-l dt { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .cb-po-l dd { margin: 0; display: flex; gap: 12px; align-items: center; font-size: 17px; color: var(--ink); }
+  .cb-po-c { font: inherit; font-size: 12.5px; padding: 5px 12px; min-height: 32px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .cb-po-c:hover { border-color: var(--ink); }
 
   .cbp-info { display: grid; gap: 48px; padding-bottom: 96px; border-top: 1px solid var(--line-strong); padding-top: 56px; }
   @media (min-width: 900px) { .cbp-info { grid-template-columns: 1fr 1fr; gap: 72px; } }

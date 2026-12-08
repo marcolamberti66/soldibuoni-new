@@ -1,0 +1,79 @@
+---
+// Striscia "Questa settimana per la casa": le scadenze dei prossimi 7 giorni dal calendario
+// (src/data/scadenze.js). In build si scrive quella del giorno della build; nel browser si ricalcola
+// sul giorno vero, così la striscia cambia da sola anche senza pubblicare. Altezza minima fissa per
+// non spostare la pagina quando il testo cambia.
+import { SCADENZE, dataLunga } from '../data/scadenze.js';
+interface Props { variante?: 'sito' | 'app' }
+const { variante = 'sito' } = Astro.props;
+const casa = SCADENZE.filter((s) => s.tipo !== 'riscaldamento').map(({ id, data, t, href, regola }) => ({ id, data, t, href, regola }));
+const oggi = new Date().toISOString().slice(0, 10);
+const fine = new Date(Date.parse(oggi) + 7 * 86400000).toISOString().slice(0, 10);
+const settimana = casa.filter((s) => s.data >= oggi && s.data <= fine);
+const voci = settimana.length ? settimana : casa.filter((s) => s.data >= oggi).slice(0, 1);
+const etichetta = settimana.length ? 'Questa settimana per la casa' : 'Prossima scadenza della casa';
+---
+{voci.length > 0 && (
+  <aside class:list={['sett', variante]} aria-label="Scadenze della casa" data-scadenze={JSON.stringify(casa)}>
+    <div class="sett-in">
+      <p class="sett-k" data-k>{etichetta}</p>
+      <ul class="sett-l" data-l>
+        {voci.map((s) => (
+          <li>
+            <time datetime={s.data}>{dataLunga(s.data).replace(/ \d{4}$/, '')}</time>
+            <a href={s.href}>{s.t}</a>
+            <small>{s.regola}</small>
+          </li>
+        ))}
+      </ul>
+      <a class="sett-a" href="/scadenze-casa">Tutte le scadenze 2027 <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+)}
+<script>
+  const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const data = (iso: string) => { const d = new Date(iso + 'T12:00:00Z'); return `${GIORNI[d.getUTCDay()]} ${d.getUTCDate() === 1 ? '1°' : d.getUTCDate()} ${MESI[d.getUTCMonth()]}`; };
+  document.querySelectorAll<HTMLElement>('.sett[data-scadenze]').forEach((el) => {
+    try {
+      const tutte: { data: string; t: string; href: string; regola: string }[] = JSON.parse(el.dataset.scadenze || '[]');
+      const oggi = new Date();
+      const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const da = iso(oggi), a = iso(new Date(oggi.getTime() + 7 * 86400000));
+      const sett = tutte.filter((s) => s.data >= da && s.data <= a);
+      const voci = sett.length ? sett : tutte.filter((s) => s.data >= da).slice(0, 1);
+      if (!voci.length) { el.remove(); return; }
+      el.querySelector('[data-k]')!.textContent = sett.length ? 'Questa settimana per la casa' : 'Prossima scadenza della casa';
+      const ul = el.querySelector('[data-l]')!;
+      ul.replaceChildren(...voci.map((s) => {
+        const li = document.createElement('li');
+        const t = document.createElement('time'); t.dateTime = s.data; t.textContent = data(s.data);
+        const l = document.createElement('a'); l.href = s.href; l.textContent = s.t;
+        const f = document.createElement('small'); f.textContent = s.regola;
+        li.append(t, l, f);
+        return li;
+      }));
+    } catch {}
+  });
+</script>
+<style is:global>
+  .sett { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-strong); background: var(--brass-soft); }
+  .sett-in { max-width: var(--wrap); margin: 0 auto; padding: 18px clamp(20px, 4vw, 40px); display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 8px 28px; align-items: center; min-height: 84px; }
+  .sett-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); font-weight: 600; margin: 0; line-height: 1.4; }
+  .sett-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sett-l li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: baseline; }
+  .sett-l time { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sett-l a { font-family: var(--f-display); font-size: clamp(19px, 2vw, 24px); line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .sett-l small { grid-column: 2; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); }
+  .sett-a { white-space: nowrap; font-weight: 600; font-size: 15px; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 10px 18px; }
+  .sett-a:hover { background: var(--ink); color: var(--paper); }
+  .sett.app { border-top: 0; border-bottom: 1px solid var(--line); }
+  .sett.app .sett-in { padding-left: 0; padding-right: 0; }
+  @media (max-width: 760px) {
+    .sett-in { grid-template-columns: 1fr; min-height: 0; }
+    .sett-l li { grid-template-columns: 1fr; }
+    .sett-l small { grid-column: 1; }
+    .sett-a { justify-self: start; margin-top: 4px; }
+  }
+  @media print { .sett { display: none; } }
+</style>

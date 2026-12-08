@@ -71,6 +71,7 @@
   .tav-noi span:first-child { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
   .tav-link { font-size: 14.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brass); }
   .tav figcaption { font-size: 12.5px; color: var(--ink-2); margin-top: 14px; }
+  .tav figcaption a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; white-space: nowrap; }
 
   @media (max-width: 560px) {
     .tav-l { font-size: 19px; } .tav-s { font-size: 17px; } .tav-v { font-size: 26px; } .tav-v-big { font-size: 34px; }
