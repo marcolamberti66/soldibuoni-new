@@ -102,3 +102,8 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 ## Crescita
 
 - 2026-12-09: il proprietario ha spostato la priorità sulla crescita: controllo legale leggero, agente Crescita il giovedì (SEO sulle pagine con impressioni, bozze di post su Typefully). Prossimo lavoro: pagine e strumenti sui mutui, tema con più ricerche.
+- Social set di SoldiBuoni su Typefully: nessuno (il 9 dicembre l'unico account collegato è La View, 366918, da non usare). Finché il proprietario non collega un account di SoldiBuoni, le bozze si scrivono qui.
+- Bozze del 9 dicembre 2026, saldo IMU (fonti: legge 160/2019, art. 1, c. 762; notizia `/notizie/saldo-imu-16-dicembre-2026`):
+  1. «Saldo IMU entro mercoledì 16 dicembre. Paga chi ha una seconda casa, una casa in affitto o un'abitazione principale A/1, A/8 o A/9. Si usano le aliquote 2026 che il tuo Comune ha pubblicato entro il 28 ottobre, meno quanto versato a giugno. Calcolo e codici F24: https://soldibuoni.it/notizie/saldo-imu-16-dicembre-2026 (la redazione)»
+  2. «L'acconto IMU di giugno si calcola con le aliquote dell'anno prima, il saldo di dicembre con quelle nuove. Se il Comune ha cambiato un'aliquota, tutta la differenza dell'anno finisce nella rata del 16 dicembre. Come si calcola, con un esempio: https://soldibuoni.it/guida/imu»
+  3. «Codici F24 per il saldo IMU del 16 dicembre: 3918 per seconde case e altri fabbricati, 3912 per l'abitazione principale di lusso (A/1, A/8, A/9). Se paghi in ritardo c'è il ravvedimento operoso, con sanzione ridotta. Promemoria della scadenza nell'app: https://soldibuoni.it/casa»
