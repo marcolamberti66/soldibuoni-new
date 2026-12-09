@@ -122,20 +122,36 @@ pagine collegate. Aggiorna la coda nel registro.
 
 **Agente Legale.** Applica `ops/LEGALE.md` a:
 1. tutto ciò che c'è nella PR aperta degli agenti (dati del lunedì, notizie e contenuti del giovedì);
-2. ogni altra modifica entrata in `main` dall'ultimo controllo (vedi registro: "Legale: ultimo commit
-   controllato");
+2. ogni altra modifica entrata in `main` dall'ultimo controllo (vedi registro: "Legale: ultimo commit controllato");
 3. due pagine esistenti a rotazione (registro: "Legale: rotazione").
 Esito per ogni punto: **ok**, **da sistemare** (corregge nella PR se la correzione è testuale e sicura)
-oppure **bloccante** (non corregge da solo, mette l'etichetta `legale-bloccante` alla PR e spiega il
-problema con la norma di riferimento). L'agente legale non è un avvocato: quando il dubbio riguarda
-una scelta con conseguenze rilevanti (titolare del trattamento, trasferimenti di dati, uso di dati di
-terzi) lo scrive e suggerisce di sentire un legale.
+oppure **bloccante**. Dal 9 dicembre 2026, per decisione del proprietario, il sito è in fase di crescita
+e il controllo legale deve essere leggero:
+- **bloccante** solo per rischi concreti sui dati degli utenti (chiave o segreto esposto, regole di
+  Supabase troppo larghe, dati visibili ad altri account, un trattamento nuovo di cui l'informativa non
+  dice nulla) o per un'affermazione falsa o diffamatoria su un soggetto identificabile. In questi casi
+  mette l'etichetta `legale-bloccante` alla PR e spiega con la norma;
+- tutto il resto è "da sistemare": se la correzione è una frase sicura la fa nella PR, altrimenti la
+  scrive nel registro in "Legale: per più avanti" senza riproporla ogni settimana;
+- non suggerisce avvocati o commercialisti e non ripropone il punto del titolare del trattamento, che il
+  proprietario ha rimandato a quando il sito avrà utenti.
+
+**Agente Crescita.** Ogni giovedì, dopo i contenuti:
+1. SEO sulle ricerche che portano già impressioni (oggi stipendio netto e mutuo per importo): migliora
+   title, description, h1 e primo paragrafo di due o tre pagine scelte dai dati di Search Console o dal
+   contatore delle visite in /statistiche, sempre con i numeri e le fonti di `src/data`. Registra nel
+   registro quali pagine ha toccato e quando, per misurare l'effetto.
+2. Prepara tre bozze di post su Typefully (se il connettore è disponibile) legate alle scadenze e alle
+   notizie della settimana, firmate dalla redazione, con un numero con fonte e il link alla pagina o allo
+   strumento. Restano bozze: le pubblica il proprietario.
+3. Aggiorna nel registro la sezione "Crescita" (pagine toccate, bozze preparate, idee per la settimana dopo).
 
 **Rapporto settimanale** (fine dell'esecuzione del giovedì), da inviare al proprietario:
 - PR da approvare, con link, e cosa contiene in tre righe;
 - dati aggiornati e dati in ritardo;
 - notizie pubblicate nella settimana (titoli) e notizie in coda;
-- esito legale (ok / da sistemare / bloccanti);
+- esito legale (solo bloccanti; il resto è nel registro);
+- crescita: pagine migliorate e bozze di post pronte;
 - problemi trovati da Qualità ancora aperti;
 - cosa serve dal proprietario (accessi, decisioni).
 
