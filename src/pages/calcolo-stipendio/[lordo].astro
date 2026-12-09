@@ -6,7 +6,7 @@ import { STIPENDI_EVIDENZA } from '../../data/evidenza.js';
 import { TASSI } from '../../data/tassi.js';
 import { ISTAT } from '../../data/energia.js';
 import { stipendioSenzaLuogo, calcolaStipendio as calcolaConLuogo } from '../../lib/stipendio.js';
-import { IMPORTI_MUTUO, piuVicino } from '../../lib/mutuo.js';
+import { IMPORTI_MUTUO, NETTI_MUTUO, piuVicino } from '../../lib/mutuo.js';
 
 // Forza il pre-render statico al build (compatibile sia con modalità
 // static che hybrid/server). Necessario su Netlify in modalità SSR.
@@ -83,6 +83,7 @@ const quotaCasa = Math.round(nettoMese12 * 0.30 / 10) * 10;
 const iMese = TASSI.fisso / 100 / 12, nRate = 25 * 12;
 const capitale = quotaCasa * (1 - Math.pow(1 + iMese, -nRate)) / iMese;
 const mutuoVicino = piuVicino(IMPORTI_MUTUO, capitale);
+const nettoVicino = piuVicino(NETTI_MUTUO, nettoMese12);
 const fmtK = (n) => Math.round(n / 1000).toLocaleString('it-IT') + '.000';
 // Il numero nel titolo: chi cerca "26000 lordi quanti sono netti" vede la risposta già nel risultato.
 const titleSeo = `${ralFmt} euro lordi quanti sono netti? ${fmt(calc.nettoMensile13)} € al mese (2026)`;
@@ -292,7 +293,7 @@ const faqJsonLd = {
         <a href={`/mutuo/${mutuoVicino}-euro-25-anni`} class="cmp-card"><div class="cmp-tag">Mutuo indicativo a 25 anni</div><div class="cmp-ral">circa {fmtK(capitale)} €</div><div class="cmp-net">tasso fisso medio {TASSI.fisso.toLocaleString('it-IT')}%, vedi la rata</div></a>
         <div class="cmp-card"><div class="cmp-tag">Le medie italiane</div><div class="cmp-ral">{ISTAT.affittoMedio} € · {ISTAT.rataMutuoMedia} €</div><div class="cmp-net">affitto medio · rata media (ISTAT {ISTAT.anno})</div></div>
       </div>
-      <p style="color: #6f6a5e; font-size: 13.5px; line-height: 1.55; margin: 0;">Alla rata vanno aggiunte le spese della casa: per una famiglia tipo luce, gas e TARI valgono da sole circa 250 € al mese ai prezzi di fine 2026, prima del condominio (<a href="/costi-casa" style={`color: ${color}; text-decoration: underline;`}>quanto costa mantenere una casa</a>). Per vedere il tuo conto reale, voce per voce, c'è <a href="/casa" style={`color: ${color}; text-decoration: underline;`}>La tua casa</a>, gratis.</p>
+      <p style="color: #6f6a5e; font-size: 13.5px; line-height: 1.55; margin: 0;">Alla rata vanno aggiunte le spese della casa: per una famiglia tipo luce, gas e TARI valgono da sole circa 250 € al mese ai prezzi di fine 2026, prima del condominio (<a href="/costi-casa" style={`color: ${color}; text-decoration: underline;`}>quanto costa mantenere una casa</a>). Il mutuo per ogni durata è nella pagina <a href={`/mutuo/stipendio-${nettoVicino}-euro`} style={`color: ${color}; text-decoration: underline;`}>mutuo con stipendio di {fmt(nettoVicino)} €</a>. Per vedere il tuo conto reale, voce per voce, c'è <a href="/casa" style={`color: ${color}; text-decoration: underline;`}>La tua casa</a>, gratis.</p>
     </div>
 
     <SpeseCasa intro={`Con circa ${fmt(quotaCasa)} € al mese per affitto o rata, le altre voci della casa vanno messe nel conto. Le principali, con i dati ufficiali più recenti:`} />

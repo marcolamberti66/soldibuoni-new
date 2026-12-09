@@ -1,0 +1,107 @@
+---
+// Pagina pilastro sui tassi dei mutui: stesso URL, aggiornata ogni mese con i dati Banca d'Italia
+// pubblicati dalla BCE (src/data/tassi-bce.json, scripts/tassi/scarica.mjs).
+import Layout from '../layouts/Layout.astro';
+import { TASSI, fmtPerc, meseTesto, tanDaEffettivo } from '../data/tassi.js';
+import { rata, eur } from '../lib/mutuo.js';
+
+const E = TASSI.effettivi, P = TASSI.annoPrima;
+const v = (n) => String(n.toFixed(2)).replace('.', ',') + '%';
+const diff = (a, b) => { const d = a - b; return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2).replace('.', ',') + ' punti'; };
+const ultimi = TASSI.storico.slice(-13).reverse();
+const C = 150000, N = 25;
+const rOggi = rata(C, N, TASSI.fisso), rPrima = P ? rata(C, N, tanDaEffettivo(P.fisso10)) : null;
+const rVar = rata(C, N, TASSI.variabile);
+const MESE = TASSI.aggiornatoTesto;
+const url = 'https://soldibuoni.it/tassi-mutui';
+
+const faq = [
+  { q: `Quali sono i tassi dei mutui a ${MESE}?`, a: `Nei nuovi mutui per la casa firmati in Italia a ${MESE} il tasso medio era il ${v(E.fisso10)} per il fisso oltre 10 anni e il ${v(E.variabile)} per il variabile, come tasso annuo effettivo. Il TAEG medio, con le spese, era il ${v(E.taeg)}. Fonte: Banca d'Italia, statistiche BCE${TASSI.provvisorio ? ', dati provvisori' : ''}.` },
+  { q: 'Perché le offerte pubblicizzate hanno tassi più bassi?', a: 'Le offerte in vetrina valgono per i profili migliori: mutuo fino all\'80% del valore della casa, reddito stabile, a volte con polizze o conto corrente collegati. La media della Banca d\'Italia comprende tutti i contratti firmati nel mese, quindi anche chi ha condizioni meno favorevoli.' },
+  { q: 'Che differenza c\'è tra TAN, tasso effettivo e TAEG?', a: 'Il TAN è il tasso nominale con cui si calcola la rata. Il tasso annuo effettivo tiene conto che gli interessi si pagano ogni mese ed è un po\' più alto. Il TAEG aggiunge istruttoria, perizia e assicurazioni obbligatorie, ed è il numero per confrontare due offerte.' },
+  { q: 'Ogni quanto si aggiornano questi tassi?', a: 'Ogni mese. La BCE pubblica ogni mese i dati italiani raccolti dalla Banca d\'Italia, con circa due mesi di ritardo sul mese di riferimento: questa pagina si aggiorna quando escono.' },
+];
+const schema = [
+  { '@type': 'WebPage', '@id': url, name: `Tassi dei mutui a ${MESE}`, url, inLanguage: 'it-IT', dateModified: TASSI.aggiornato, publisher: { '@id': 'https://soldibuoni.it/#org' }, citation: [{ '@type': 'Dataset', name: 'BCE, MIR: tassi sui nuovi prestiti alle famiglie per l\'acquisto di abitazioni, Italia', url: TASSI.fonteUrl }] },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' }, { '@type': 'ListItem', position: 2, name: 'Mutuo', item: 'https://soldibuoni.it/mutuo' }, { '@type': 'ListItem', position: 3, name: 'Tassi dei mutui', item: url }] },
+  { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Layout title={`Tassi mutui ${MESE}: fisso ${v(E.fisso10)}, variabile ${v(E.variabile)} | SoldiBuoni`} description={`I tassi medi dei nuovi mutui per la casa in Italia a ${MESE}: fisso oltre 10 anni ${v(E.fisso10)}, variabile ${v(E.variabile)}, TAEG ${v(E.taeg)}. Dati Banca d'Italia, storico mese per mese e cosa cambia per la rata.`} schema={schema}>
+  <section class="tm wrap">
+    <nav class="tm-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/mutuo">Mutuo</a> <span aria-hidden="true">/</span> Tassi</nav>
+    <p class="eyebrow">Tassi dei mutui · {MESE}</p>
+    <h1 class="display tm-t">Tassi dei mutui<br /><em>di {MESE}</em></h1>
+    <p class="tm-lead">Nei nuovi mutui per la casa firmati in Italia a {MESE} il tasso medio era il <strong>{v(E.fisso10)} per il fisso</strong> oltre 10 anni e il <strong>{v(E.variabile)} per il variabile</strong>. Il TAEG medio, che comprende le spese, era il {v(E.taeg)}.{TASSI.provvisorio && ' Sono dati provvisori.'}</p>
+
+    <div class="tm-num" role="list">
+      <div role="listitem"><span class="tm-k">Fisso oltre 10 anni</span><span class="tm-v num">{v(E.fisso10)}</span>{P && <span class="tm-s">un anno prima {v(P.fisso10)} ({diff(E.fisso10, P.fisso10)})</span>}</div>
+      <div role="listitem"><span class="tm-k">Variabile</span><span class="tm-v num">{v(E.variabile)}</span>{P && <span class="tm-s">un anno prima {v(P.variabile)} ({diff(E.variabile, P.variabile)})</span>}</div>
+      <div role="listitem"><span class="tm-k">TAEG medio</span><span class="tm-v num">{v(E.taeg)}</span>{P && <span class="tm-s">un anno prima {v(P.taeg)} ({diff(E.taeg, P.taeg)})</span>}</div>
+    </div>
+    <p class="tm-src">Tasso annuo effettivo medio dei nuovi contratti, senza spese (il TAEG le comprende). Fonte: <a href={TASSI.fonteUrl} rel="noopener">statistiche BCE</a>, dati raccolti dalla Banca d'Italia, riusati secondo le <a href={TASSI.licenzaUrl} rel="noopener">condizioni della BCE</a>. Scaricati il {new Date(TASSI.aggiornato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+
+    <div class="prose tm-body">
+      <h2>Cosa significa per la rata</h2>
+      <p>Con la rata mensile i tassi di {MESE} corrispondono a un TAN del {fmtPerc(TASSI.fisso)} per il fisso e del {fmtPerc(TASSI.variabile)} per il variabile (nostro calcolo). Su <strong>{eur(C)} € in {N} anni</strong> la rata è di <strong>{eur(rOggi)} € al mese a tasso fisso</strong> e di {eur(rVar)} € a tasso variabile, finché il tasso non cambia.{rPrima && <> Con il tasso fisso di un anno prima la stessa rata era di {eur(rPrima)} €: {rOggi >= rPrima ? `${eur(rOggi - rPrima)} € in più` : `${eur(rPrima - rOggi)} € in meno`} al mese.</>}</p>
+      <p>Sono questi i tassi che usiamo nel <a href="/mutuo">simulatore mutuo</a>, nelle pagine con la rata per importo e in <a href="/mutuo/stipendio-1500-euro">quanto mutuo si ottiene con il tuo stipendio</a>.</p>
+
+      <h2>Lo storico degli ultimi 13 mesi</h2>
+      <div class="tm-tab">
+        <table>
+          <caption class="tm-cap">Tassi medi dei nuovi mutui per la casa in Italia, per mese</caption>
+          <thead><tr><th scope="col">Mese</th><th scope="col">Fisso oltre 10 anni</th><th scope="col">Fisso da 5 a 10 anni</th><th scope="col">Fisso da 1 a 5 anni</th><th scope="col">Variabile</th><th scope="col">Media</th><th scope="col">TAEG</th></tr></thead>
+          <tbody>
+            {ultimi.map((m) => (
+              <tr><th scope="row">{meseTesto(m.mese)}{m.provvisorio && '*'}</th><td class="num">{v(m.fisso10)}</td><td class="num">{v(m.fisso5_10)}</td><td class="num">{v(m.fisso1_5)}</td><td class="num">{v(m.variabile)}</td><td class="num">{v(m.totale)}</td><td class="num">{v(m.taeg)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Tassi annui effettivi medi dei nuovi contratti, in percentuale. Il "variabile" comprende anche i mutui con tasso fisso per meno di un anno. La "media" pesa tutti i contratti del mese. {ultimi.some((m) => m.provvisorio) && '* Dato provvisorio, può essere rivisto.'}</p>
+
+      <h2>Come leggere questi numeri</h2>
+      <ul>
+        <li><strong>Sono medie di contratti firmati</strong>, non offerte. Comprendono chi ha avuto condizioni buone e chi meno: il tuo tasso dipende da durata, rapporto tra mutuo e valore della casa, reddito e banca.</li>
+        <li><strong>Il tasso annuo effettivo</strong> è un po' più alto del TAN scritto nel contratto, perché tiene conto che gli interessi si pagano ogni mese. Per calcolare la rata lo convertiamo in TAN.</li>
+        <li><strong>Il TAEG</strong> aggiunge istruttoria, perizia e assicurazioni obbligatorie. È il numero da usare per confrontare due offerte: lo trovi nel prospetto informativo europeo standardizzato (PIES).</li>
+        <li><strong>Fisso o variabile</strong>: il confronto con il tasso di pareggio è nella guida <a href="/guida/mutuo-fisso-o-variabile">mutuo fisso o variabile</a>.</li>
+      </ul>
+
+      <h2>Domande frequenti</h2>
+      {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+
+      <h2>Fonti</h2>
+      <ol class="tm-fonti">
+        <li><a href={TASSI.fonteUrl} rel="noopener">BCE, statistiche MIR, Italia: tasso annuo effettivo sui nuovi prestiti alle famiglie per l'acquisto di abitazioni, fisso oltre 10 anni</a> (serie {TASSI.serie.fisso10}).</li>
+        <li><a href={TASSI.fonteUrlVariabile} rel="noopener">Stessa statistica, tasso variabile e fisso fino a un anno</a> (serie {TASSI.serie.variabile}); fisso da 1 a 5 anni {TASSI.serie.fisso1_5}, da 5 a 10 anni {TASSI.serie.fisso5_10}, media {TASSI.serie.totale}.</li>
+        <li><a href={TASSI.fonteUrlTaeg} rel="noopener">Stessa statistica, TAEG medio</a> (serie {TASSI.serie.taeg}).</li>
+        <li><a href={TASSI.licenzaUrl} rel="noopener">BCE, politica di riuso delle statistiche del SEBC</a>: riuso gratuito citando la fonte, valori non modificati.</li>
+      </ol>
+      <p class="note">Fonte dei dati: statistiche BCE. Le conversioni in TAN, le rate e i confronti sono nostri calcoli.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .tm { padding-top: clamp(40px, 7vw, 80px); padding-bottom: 96px; }
+  .tm-bc { font-size: 12.5px; color: var(--ink-3); margin-bottom: 20px; }
+  .tm-bc a { color: inherit; }
+  .tm-t { font-size: clamp(42px, 6.5vw, 80px); margin: 14px 0 20px; }
+  .tm-t em { color: var(--brass); }
+  .tm-lead { font-size: clamp(18px, 1.9vw, 21px); max-width: 720px; color: var(--ink-2); line-height: 1.55; }
+  .tm-num { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 36px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-strong); }
+  .tm-num > div { padding: 18px 18px 18px 0; display: flex; flex-direction: column; gap: 4px; }
+  .tm-k { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
+  .tm-v { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tm-s { font-size: 13.5px; color: var(--ink-3); }
+  .tm-src { font-size: 13px; color: var(--ink-3); max-width: 760px; margin: 12px 0 0; line-height: 1.5; }
+  .tm-src a { color: inherit; }
+  .tm-body { margin-top: 40px; max-width: 820px; }
+  .tm-tab { overflow-x: auto; }
+  .tm-tab table { min-width: 640px; }
+  .tm-tab .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .tm-tab th[scope="row"] { font-weight: 500; text-align: left; white-space: nowrap; }
+  .tm-fonti { font-size: 14.5px; }
+  .tm-cap { caption-side: top; text-align: left; font-size: 13px; color: var(--ink-3); padding-bottom: 6px; }
+</style>

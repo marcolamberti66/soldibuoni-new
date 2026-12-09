@@ -2,9 +2,14 @@
 // Una voce per ogni errore sostanziale corretto in una pagina pubblicata: cifra, regola o calcolo.
 // Le voci più recenti in cima. Le date sono quelle della correzione pubblicata (storia del repository).
 
-export const VERIFICA_FONTI = '2026-12-08';
+export const VERIFICA_FONTI = '2026-12-09';
 
 export const CORREZIONI = [
+  {
+    data: '2026-12-09', pagina: '/tassi-mutui', titolo: 'Tassi dei mutui: fonte primaria',
+    prima: 'Rate e stipendi necessari nelle pagine sul mutuo usavano la media di quattro offerte simulate da un comparatore (fisso 3,06%, variabile 2,75% a novembre 2026): erano sotto i tassi dei contratti firmati davvero di circa 0,6 o 0,7 punti (TAN di ottobre 2026, nostro calcolo sui dati Banca d\'Italia).',
+    ora: 'Usano i tassi medi dei nuovi mutui per la casa in Italia pubblicati dalla Banca d\'Italia nelle statistiche della BCE, aggiornati ogni mese, con lo storico nella pagina dei tassi.',
+  },
   {
     data: '2026-12-01', pagina: '/calcolo-stipendio', titolo: 'Calcolo dello stipendio: deducibilità del fondo pensione',
     prima: 'I versamenti al fondo pensione erano indicati come deducibili fino a 5.164,57 € l\'anno.',

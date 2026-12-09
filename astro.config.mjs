@@ -7,9 +7,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { TASSI } from './src/data/tassi.js';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
-const DATE = { '/': '2026-12-08', '/casa': '2026-12-08', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-08', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
-  '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-11-27', '/famiglia': '2026-11-27',
-  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-08', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-08' };
+const DATE = { '/': '2026-12-08', '/casa': '2026-12-08', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-09', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
+  '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-12-09', '/tassi-mutui': '2026-12-09', '/spese-acquisto-casa': '2026-12-09', '/famiglia': '2026-11-27',
+  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-09', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-09' };
 for (const f of readdirSync('./src/pages/guida')) {
   const m = readFileSync(`./src/pages/guida/${f}`, 'utf8').match(/aggiornato="(\d{4}-\d{2}-\d{2})"/);
   if (m) DATE['/guida/' + f.replace('.astro', '')] = m[1];
@@ -23,9 +23,10 @@ DATE['/notizie'] = Object.entries(DATE).filter(([p]) => p.startsWith('/notizie/'
 // Le pagine che mostrano i tassi del mese cambiano davvero quando cambia TASSI: la data è la più
 // recente tra l'ultima modifica del testo e l'aggiornamento dei tassi.
 const piuRecente = (...d) => d.filter(Boolean).sort().pop();
-for (const p of ['/', '/mutuo', '/affitto-vs-mutuo']) DATE[p] = piuRecente(DATE[p], TASSI.aggiornato);
+for (const p of ['/', '/mutuo', '/affitto-vs-mutuo', '/tassi-mutui']) DATE[p] = piuRecente(DATE[p], TASSI.aggiornato);
 const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27'
   : /^\/affitto-vs-mutuo\//.test(p) ? piuRecente('2026-12-01', TASSI.aggiornato)
+  : /^\/mutuo\/stipendio-/.test(p) ? piuRecente('2026-12-09', TASSI.aggiornato)
   : /^\/mutuo\//.test(p) ? piuRecente('2026-11-30', TASSI.aggiornato)
   : /^\/calcolo-stipendio\//.test(p) ? '2026-11-30' : undefined);
 
@@ -50,7 +51,7 @@ export default defineConfig({
         notizie: (item) => (/^\/notizie(\/|$)/.test(new URL(item.url).pathname) ? item : undefined),
         guide: (item) => (/\/(guida|bollette|tasse-casa|costi-casa|famiglia)(\/|$)/.test(new URL(item.url).pathname) ? item : undefined),
         citta: (item) => (/^\/tari(\/|$)/.test(new URL(item.url).pathname) ? item : undefined),
-        calcolatori: (item) => (/^\/(mutuo|affitto-vs-mutuo|calcolo-stipendio)(\/|$)/.test(new URL(item.url).pathname) ? item : undefined),
+        calcolatori: (item) => (/^\/(mutuo|affitto-vs-mutuo|calcolo-stipendio|tassi-mutui|spese-acquisto-casa)(\/|$)/.test(new URL(item.url).pathname) ? item : undefined),
       },
       serialize(item) {
         const u = item.url.replace(/\/$/, '') || item.url;

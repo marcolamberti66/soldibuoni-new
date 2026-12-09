@@ -198,6 +198,7 @@ function PannelloMutuo({ r, onModifica, vai }) {
       <div className="ca-av-act">
         {mancano && <button className="ca-link" onClick={onModifica}>Completa tasso, residuo e scadenza</button>}
         <a className="ca-link muted" href="/mutuo">Simulatore mutuo</a>
+        <a className="ca-link muted" href="/tassi-mutui">Tassi medi del mese</a>
       </div>
     </div>
   );

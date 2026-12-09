@@ -17,7 +17,7 @@ const pct = (n, d = 1) => (n > 0 ? '+' : '') + n.toFixed(d).replace('.', ',') + 
 const numeri = [
   { href: '/guida/bolletta-luce-media', k: 'Luce', v: q4.p.toFixed(2).replace('.', ','), u: 'c€/kWh', d: pct(varLuce), su: varLuce > 0, t: `Prezzo di riferimento ARERA, ${q4.t}. Era ${q3.p.toFixed(2).replace('.', ',')} nel trimestre prima.` },
   { href: '/tari', k: 'TARI', v: String(FONTE_TARI.media), u: '€ l\'anno', d: pct(varTari), su: varTari > 0, t: `Media dei capoluoghi per 3 persone in 100 m². Nel 2024 era ${FONTE_TARI.media2024} €.` },
-  { href: '/mutuo', k: 'Mutuo', v: fmtPerc(TASSI.fisso).replace('%', ''), u: '% fisso', d: `variabile ${fmtPerc(TASSI.variabile)}`, su: null, t: `TAN medio di quattro offerte prima casa simulate su Facile.it (160.000 € in 30 anni), 17 novembre 2026.` },
+  { href: '/mutuo', k: 'Mutuo', v: fmtPerc(TASSI.fisso).replace('%', ''), u: '% fisso', d: `variabile ${fmtPerc(TASSI.variabile)}`, su: null, t: `TAN medio dei nuovi mutui casa, ${TASSI.aggiornatoTesto}: nostro calcolo sui dati Banca d'Italia (statistiche BCE).` },
 ];
 const schemaHome = [{
   '@type': 'WebApplication', name: 'SoldiBuoni · La tua casa', url: 'https://soldibuoni.it/casa',

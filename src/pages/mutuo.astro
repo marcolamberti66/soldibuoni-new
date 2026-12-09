@@ -2,10 +2,10 @@
 import ElencoPagine from '../components/ElencoPagine.astro';
 import PiuCercate from '../components/PiuCercate.astro';
 import { MUTUI_EVIDENZA } from '../data/evidenza.js';
-import { IMPORTI_MUTUO, rata as rataMutuo, eur as eurMutuo } from '../lib/mutuo.js';
+import { IMPORTI_MUTUO, NETTI_MUTUO, rata as rataMutuo, eur as eurMutuo } from '../lib/mutuo.js';
 import Layout from '../layouts/Layout.astro';
 import ComeCalcoliamo from '../components/ComeCalcoliamo.astro';
-import { TASSI, fmtPerc, irsPer } from '../data/tassi.js';
+import { TASSI, fmtPerc } from '../data/tassi.js';
 import { QUOTA_REDDITO } from '../lib/mutuo.js';
 const F = TASSI.fisso.toFixed(2), V = TASSI.variabile.toFixed(2);
 
@@ -68,7 +68,7 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
         </div>
         <input type="range" id="tasso-slider" min="1.0" max="6.0" step="0.01" value={F} class="calc-slider">
         <div class="calc-range"><span>1%</span><span>6%</span></div>
-        <p style="font-size: 12.5px; color: #57534a; margin: 8px 0 0;">Fisso e Variabile partono da {fmtPerc(TASSI.fisso)} e {fmtPerc(TASSI.variabile)}: <a href={TASSI.fonteUrl} rel="noopener" style="color: inherit;">{TASSI.fonte}</a>, {TASSI.fonteNota}.</p>
+        <p style="font-size: 12.5px; color: #57534a; margin: 8px 0 0;">Fisso e Variabile partono da {fmtPerc(TASSI.fisso)} e {fmtPerc(TASSI.variabile)}: <a href={TASSI.fonteUrl} rel="noopener" style="color: inherit;">{TASSI.fonte}</a>, {TASSI.fonteNota}. Storico e dettagli in <a href="/tassi-mutui" style="color: inherit;">tassi dei mutui</a>.</p>
       </div>
 
       <!-- ANTICIPO -->
@@ -102,9 +102,9 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
         <p>Per una rata di <strong id="reddito-rata">€726</strong>/mese, il reddito netto consigliato è almeno <strong id="reddito-min">€2.074</strong>/mese (rata al {pct}% del netto, nostra convenzione prudente).</p>
       </div>
 
-      <ComeCalcoliamo class="ccl-mutuo" ancora="mutuo" riga="Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), con C capitale, i tasso mensile, n numero di rate. Interessi totali = rate pagate − capitale." fonte={`Facile.it, tassi di ${TASSI.aggiornatoTesto}`} fonteUrl={TASSI.fonteUrl} data={new Date(TASSI.aggiornato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}>
+      <ComeCalcoliamo class="ccl-mutuo" ancora="mutuo" riga="Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), con C capitale, i tasso mensile, n numero di rate. Interessi totali = rate pagate − capitale." fonte={TASSI.fonte} fonteUrl={TASSI.fonteUrl}>
         <ul>
-          <li>I tassi di partenza sono la {TASSI.fonteNota}: non sono una media di mercato, la tua banca può proporti altro.</li>
+          <li>I tassi di partenza sono la {TASSI.fonteNota}. Sono medie di contratti veri: la tua banca può proporti di più o di meno.</li>
           <li>La rata non comprende assicurazioni, imposta sostitutiva, istruttoria e perizia.</li>
           <li>Il reddito consigliato tiene la rata al {pct}% del netto: è una nostra convenzione prudente, non una regola delle banche.</li>
         </ul>
@@ -149,7 +149,7 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
       </div>
       <div class="info-card">
         <h3>Da cosa è fatto il tasso</h3>
-        <p>Il tasso è la somma di un indice di mercato e dello spread della banca. Per il fisso l'indice è l'Eurirs della durata del mutuo (a 30 anni {fmtPerc(irsPer(30))}, fixing dell'11 novembre 2026), per il variabile l'Euribor (a 3 mesi {String(TASSI.euribor3m).replace('.', ',')}%, fixing del 10 novembre 2026). L'indice non si tratta, lo spread sì.</p>
+        <p>Il tasso è la somma di un indice di mercato e dello spread della banca. Per il fisso l'indice è l'Eurirs (IRS) della durata del mutuo, per il variabile l'Euribor, di solito a 1 o 3 mesi. Il valore dell'indice usato è scritto nel contratto e nel PIES. L'indice non si tratta, lo spread sì.</p>
       </div>
       <div class="info-card">
         <h3>Quanto vale mezzo punto di spread</h3>
@@ -168,9 +168,10 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
         <li><h3>Confronta il TAEG, non solo il TAN</h3><p>Il TAN dice quanto costano gli interessi. Il TAEG comprende anche istruttoria, perizia, assicurazioni obbligatorie e spese di incasso, ed è scritto nel prospetto informativo europeo standardizzato (PIES) che la banca deve consegnarti.</p></li>
         <li><h3>Chiedi lo spread per iscritto</h3><p>A parità di indice, due offerte si distinguono per lo spread. Su 200.000 € in 30 anni mezzo punto vale circa {eur(diffSpread)} € (nostro calcolo, sopra).</p></li>
         <li><h3>Leggi le polizze a parte</h3><p>Nel PIES la banca indica quali assicurazioni sono obbligatorie per avere il mutuo. Quelle facoltative non si sommano al TAEG: valuta se ti servono prima di firmarle.</p></li>
-        <li><h3>Ricontrolla ogni tanto</h3><p>Se i tassi delle nuove offerte scendono sotto il tuo, valuta la surroga: il trasferimento non ha costi per te.</p></li>
+        <li><h3>Ricontrolla ogni tanto</h3><p>Se i <a href="/tassi-mutui">tassi dei nuovi mutui</a> scendono sotto il tuo, valuta la surroga: il trasferimento non ha costi per te.</p></li>
       </ol>
     </div>
+    <ElencoPagine titolo="Il mutuo per stipendio" testo="Per ogni stipendio netto mensile, il mutuo che si sostiene a 20, 25 e 30 anni con i tassi del mese e il prezzo della casa." links={NETTI_MUTUO.map((n) => ({ href: `/mutuo/stipendio-${n}-euro`, label: `Stipendio ${n.toLocaleString('it-IT')} €` }))} />
     <ElencoPagine titolo="La rata per importo" testo="Per ogni importo, la rata a 10, 15, 20, 25 e 30 anni con i tassi medi del mese, gli interessi e lo stipendio necessario." links={IMPORTI_MUTUO.map((i) => ({ href: `/mutuo/${i}-euro`, label: `Mutuo ${i.toLocaleString('it-IT')} €` }))} />
   </div>
 </Layout>

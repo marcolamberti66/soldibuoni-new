@@ -91,6 +91,28 @@ riservata, lo scarica il proprietario con SPID): `converti.mjs` legge lo stesso 
 Attribuzione obbligatoria (licenza CC-BY 4.0): «Agenzia delle Entrate - OMI» accanto al dato, con
 il periodo e l'indicazione che la media comunale è un nostro calcolo.
 
+**Tassi dei mutui (ogni mese, dal 9 dicembre 2026).** Fonte unica: statistiche BCE sui tassi bancari
+(MIR), dati dell'Italia raccolti dalla Banca d'Italia. Facile.it, Euribor ed Eurirs non si usano più:
+Facile.it non è una fonte primaria, l'Euribor è un dato di terzi (EMMI) escluso dalla licenza della BCE.
+1. `NODE_USE_ENV_PROXY=1 node scripts/tassi/scarica.mjs`: scarica le ultime 25 osservazioni dall'API
+   pubblica `data-api.ecb.europa.eu` (nessuna chiave) e riscrive `src/data/tassi-bce.json`. Non si
+   modifica a mano. Se il mese più recente è uguale a quello già presente, non c'è niente da fare.
+2. Controlla che il nuovo mese abbia tutti e sei i valori e che nessuno vari di oltre 0,5 punti
+   rispetto al mese prima; in quel caso ricontrolla la serie sul portale prima di pubblicare.
+3. Nel corpo della PR: "serie | mese prima | mese nuovo" per fisso oltre 10 anni, variabile e TAEG.
+   Le pagine (rate, stipendi, /tassi-mutui, guida fisso o variabile, lastmod della sitemap) si
+   aggiornano da sole da `src/data/tassi.js`.
+4. Nel registro la riga "Tassi medi mutui" indica il mese dei dati e la fonte BCE; la riga "Euribor e
+   Eurirs" va tolta.
+Condizioni d'uso: riuso gratuito anche commerciale citando la fonte ("Fonte: statistiche BCE") e senza
+modificare i valori pubblicati (https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.it.html).
+Le conversioni in TAN e le rate sono dichiarate come nostro calcolo.
+
+**Imposte sull'acquisto della casa.** `src/data/acquisto-casa.js` (pagina `/spese-acquisto-casa`):
+a gennaio, dopo la legge di Bilancio, l'agente Dati controlla su Normattiva se sono cambiate le
+aliquote di registro, IVA, imposta sostitutiva o il termine per vendere la casa già posseduta, e
+aggiorna `verificato`.
+
 **Agente Qualità.** Sul sito online (https://soldibuoni.it) e sulla build locale:
 - link interni rotti e link nelle sezioni Fonti ancora raggiungibili (una fonte sparita è il rischio
   più grave per la credibilità: va sostituita con una equivalente verificata o segnalata);

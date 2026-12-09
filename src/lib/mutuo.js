@@ -50,9 +50,9 @@ export function piano(capitale, anni, tassoPerc) {
   return { rata: r, interessi, totale: capitale + interessi, anni: anniPiano };
 }
 
-/** RAL minima (a 100 €) perché la rata non superi il 30% del netto annuo diviso 12. Motore stipendio 2026. */
-export function ralPerRata(rataMese) {
-  const nettoServe = (rataMese / QUOTA_REDDITO) * 12;
+/** RAL minima (a 100 €) con cui il netto annuo diviso 12 arriva a nettoMese. Motore stipendio 2026. */
+export function ralPerNettoMese(nettoMese) {
+  const nettoServe = nettoMese * 12;
   let lo = 5000, hi = 400000;
   while (hi - lo > 100) {
     const mid = Math.round((lo + hi) / 2 / 100) * 100;
@@ -60,6 +60,16 @@ export function ralPerRata(rataMese) {
   }
   return hi;
 }
+
+/** RAL minima (a 100 €) perché la rata non superi il 30% del netto annuo diviso 12. Motore stipendio 2026. */
+export function ralPerRata(rataMese) {
+  return ralPerNettoMese(rataMese / QUOTA_REDDITO);
+}
+
+// Stipendi netti mensili con una pagina "mutuo con stipendio di X euro" (/mutuo/stipendio-X-euro).
+// Scelti sui suggerimenti di ricerca di Google (dicembre 2026): da 1.000 a 3.000 € ogni 100, più 3.500 e 4.000.
+export const NETTI_MUTUO = [...Array.from({ length: 21 }, (_, i) => 1000 + i * 100), 3500, 4000];
+export const DURATE_STIPENDIO = [20, 25, 30];
 
 /** Mutuo (capitale) che si sostiene con una rata data, a una durata e un tasso. */
 export function capitalePerRata(rataMese, anni, tassoPerc) {

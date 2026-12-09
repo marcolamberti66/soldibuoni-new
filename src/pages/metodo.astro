@@ -9,6 +9,7 @@ import { FATTORE_PERSONE, KWH_POMPA_CALORE } from '../data/stima-casa.js';
 import { QUOTA_REDDITO } from '../lib/mutuo.js';
 import { ANNO_STIPENDIO, FONTI_STIPENDIO } from '../lib/stipendio.js';
 import { CORREZIONI, VERIFICA_FONTI } from '../data/correzioni.js';
+import { ACQUISTO } from '../data/acquisto-casa.js';
 
 const dataIt = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -17,6 +18,7 @@ const archivi = [
   { cosa: 'Prezzo di riferimento della luce', fonte: LUCE.fonte, url: LUCE.url, data: dataIt(LUCE.aggiornato), ogni: 'ogni trimestre' },
   { cosa: 'Prezzo di riferimento del gas', fonte: GAS.fonte, url: GAS.url, data: dataIt(GAS.aggiornato), ogni: 'ogni mese' },
   { cosa: 'Tassi dei mutui', fonte: TASSI.fonte, url: TASSI.fonteUrl, data: dataIt(TASSI.aggiornato), ogni: 'ogni mese' },
+  { cosa: 'Imposte sull\'acquisto della casa', fonte: 'Agenzia delle Entrate e Normattiva', url: '/spese-acquisto-casa', data: dataIt(ACQUISTO.verificato), ogni: 'con la legge di Bilancio' },
   { cosa: 'TARI dei capoluoghi', fonte: FONTE_TARI.nome, url: FONTE_TARI.url, data: FONTE_TARI.data, ogni: 'ogni anno' },
   { cosa: 'Prezzi delle case per comune', fonte: `${FONTE_OMI.nome}, ${FONTE_OMI.periodo}`, url: FONTE_OMI.url, data: FONTE_OMI.pubblicato, ogni: 'ogni semestre' },
   { cosa: 'Spesa delle famiglie, affitti e rate medie', fonte: ISTAT.fonte, url: ISTAT.url, data: `dati ${ISTAT.anno}`, ogni: 'ogni anno' },
@@ -46,7 +48,7 @@ const schema = [
     <div class="prose mt-body">
       <h2 id="codice">Le regole che seguiamo</h2>
       <ol>
-        <li><strong>Fonte primaria, con la data.</strong> Usiamo l'ente che produce il dato (ARERA, ISTAT, Agenzia delle Entrate, Normattiva), non chi lo riprende. Se la fonte primaria non è pubblica lo diciamo, come per i tassi dei mutui.</li>
+        <li><strong>Fonte primaria, con la data.</strong> Usiamo l'ente che produce il dato (ARERA, ISTAT, Agenzia delle Entrate, Normattiva), non chi lo riprende. Se la fonte primaria non è pubblica lo diciamo.</li>
         <li><strong>I calcoli nostri sono dichiarati.</strong> Quando una cifra nasce da una nostra elaborazione (una media, una proiezione, un coefficiente) accanto c'è scritto.</li>
         <li><strong>Se un dato non esiste, non lo inventiamo.</strong> Per esempio non pubblichiamo una spesa condominiale media nazionale, perché una rilevazione affidabile non c'è.</li>
         <li><strong>Nessuno ci paga.</strong> Niente affiliazioni, pubblicità o contenuti sponsorizzati: nessun fornitore guadagna o perde da quello che scriviamo.</li>
@@ -63,7 +65,13 @@ const schema = [
       <p>Il costo pieno è il totale della bolletta diviso i consumi dello stesso periodo: comprende energia, trasporto, oneri, imposte e quota fissa, ed è l'unico numero che permette di confrontare offerte diverse. Il peso della materia prima è prezzo della materia per consumi, diviso il totale. I dati li legge un modello di intelligenza artificiale: il risultato va controllato sulla bolletta. Non confrontiamo con le offerte del mercato, per cui rimandiamo al Portale Offerte pubblico di ARERA.</p>
 
       <h3 id="mutuo">La rata del mutuo</h3>
-      <p>Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), dove C è il capitale, i il tasso mensile e n il numero di rate. I tassi di partenza, {fmtPerc(TASSI.fisso)} fisso e {fmtPerc(TASSI.variabile)} variabile, sono la {TASSI.fonteNota} da Facile.it: non sono una media di mercato. Il reddito consigliato tiene la rata al {Math.round(QUOTA_REDDITO * 100)}% del netto, una nostra convenzione prudente.</p>
+      <p>Ammortamento alla francese: rata = C × i ÷ (1 − (1 + i)<sup>−n</sup>), dove C è il capitale, i il tasso mensile e n il numero di rate. I tassi di partenza, {fmtPerc(TASSI.fisso)} fisso e {fmtPerc(TASSI.variabile)} variabile, sono la {TASSI.fonteNota}. Fonte: {TASSI.fonteBreve}, riusata secondo le <a href={TASSI.licenzaUrl} rel="noopener">condizioni della BCE</a>. Il reddito consigliato tiene la rata al {Math.round(QUOTA_REDDITO * 100)}% del netto, una nostra convenzione prudente.</p>
+
+      <h3 id="mutuo-stipendio">Il mutuo per stipendio</h3>
+      <p>Il mutuo sostenibile è il capitale che si ripaga con una rata pari al {Math.round(QUOTA_REDDITO * 100)}% del netto mensile: C = rata × (1 − (1 + i)<sup>−n</sup>) ÷ i, con gli stessi tassi del simulatore, arrotondato per difetto alle migliaia. Il prezzo della casa suppone un mutuo pari all'80% del prezzo. Il {Math.round(QUOTA_REDDITO * 100)}% è una nostra convenzione prudente.</p>
+
+      <h3 id="spese-acquisto">Le spese per comprare casa</h3>
+      <p>Calcoliamo solo le imposte, con le aliquote di legge: registro al 2% (prima casa) o al 9%, minimo 1.000 €, sul valore catastale (rendita × 1,05 × 110 per la prima casa, × 120 per le altre) o sul prezzo; ipotecaria e catastale da 50 €; dal costruttore con IVA, IVA al 4%, 10% o 22% e tre imposte fisse da 200 €; imposta sostitutiva sul mutuo dello 0,25% o del 2%. Agenzia, notaio e banca non hanno tariffe pubbliche: li sommiamo solo se l'utente inserisce i suoi preventivi.</p>
 
       <h3 id="affitto-vs-mutuo">Affitto o mutuo</h3>
       <p>Per ogni anno sommiamo quello che chi compra non recupera (interessi, IMU sulla seconda casa, manutenzione all'1% del prezzo, spese d'acquisto) e lo confrontiamo con i canoni di chi affitta, che crescono dell'1,5% l'anno, meno il rendimento che l'anticipo avrebbe dato se investito. Il pareggio è il primo anno in cui comprare costa meno. Manutenzione, crescita del canone e rendimento sono nostre ipotesi, modificabili nel simulatore; non consideriamo la rivalutazione della casa. I prezzi per città vengono dalle quotazioni OMI, {FONTE_OMI.periodo}, con una media comunale calcolata da noi.</p>
