@@ -20,6 +20,7 @@ export const GUIDE = [
   { slug: 'reclamo-bolletta', eb: 'Reclami', t: 'Come contestare una bolletta', d: 'Reclamo scritto, risposta entro 30 giorni, indennizzo automatico e conciliazione ARERA.', tema: 'bollette', hub: 'bollette' },
   { slug: 'bolletta-acqua', eb: 'Acqua', t: 'Come leggere la bolletta dell\'acqua', d: 'Acquedotto, fognatura e depurazione, quota fissa, fasce di consumo e tariffa agevolata.', tema: 'bollette', hub: 'bollette' },
   { slug: 'riscaldamento-accensione', eb: 'Riscaldamento', t: 'Quando si accendono i termosifoni', d: 'Date e ore per zona climatica, temperatura massima di 20 gradi e deroghe dei Comuni.', tema: 'bollette', hub: 'bollette' },
+  { slug: 'riscaldamento-centralizzato', eb: 'Riscaldamento', t: 'Riscaldamento centralizzato: come si divide la spesa', d: 'Almeno il 50% a consumo con i contabilizzatori, il resto per millesimi o altro criterio; lettura da remoto entro il 1° gennaio 2027 e distacco.', tema: 'casa', hub: 'costi-casa' },
   { slug: 'trasloco-utenze', eb: 'Trasloco', t: 'Trasloco: utenze, TARI e residenza', d: 'Voltura o subentro di luce e gas, tempi e costi secondo ARERA, debiti del vecchio intestatario, TARI e canone.', tema: 'casa', hub: 'costi-casa' },
   { slug: 'canone-rai-bolletta', eb: 'Canone TV', t: 'Il canone RAI in bolletta', d: '90 euro l\'anno nella bolletta della luce: chi è esente e la dichiarazione entro il 31 gennaio.', tema: 'casa', hub: 'tasse-casa' },
 ];

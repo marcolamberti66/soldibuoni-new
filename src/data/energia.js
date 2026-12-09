@@ -9,11 +9,11 @@ export const LUCE = {
   url: 'https://www.arera.it/comunicati-stampa/dettaglio/elettricità-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili',
 };
 export const GAS = {
-  periodo: 'ottobre 2026', aggiornato: '2026-11-03',
-  prezzoSmc: 1.768, // €/Smc tasse incluse, nuovo cliente tipo nel Servizio di tutela della vulnerabilità
+  periodo: 'novembre 2026', aggiornato: '2026-12-02',
+  prezzoSmc: 1.7901, // €/Smc tasse incluse, nuovo cliente tipo nel Servizio di tutela della vulnerabilità (179,01 c€/Smc)
   consumoTipo: 1100, // Smc/anno
-  fonte: 'ARERA, comunicato del 3 novembre 2026',
-  url: 'https://www.arera.it/comunicati-stampa/dettaglio/gas-valore-materia-prima-vulnerabilita-ottobre-2026',
+  fonte: 'ARERA, comunicato del 2 dicembre 2026',
+  url: 'https://www.arera.it/comunicati-stampa/dettaglio/gas-arera-comunica-il-valore-della-materia-prima-del-servizio-di-tutela-della-vulnerabilita-per-novembre-2026',
 };
 export const ISTAT = {
   anno: 2025, spesaMese: 2782, quotaAbitazione: 36.0, affittoMedio: 438, rataMutuoMedia: 565,
