@@ -1,0 +1,164 @@
+---
+// "Mutuo con stipendio di X euro": quanto mutuo regge un netto mensile, per durata, con i tassi del mese.
+import Layout from '../../layouts/Layout.astro';
+import SpeseCasa from '../../components/SpeseCasa.astro';
+import { TASSI, fmtPerc } from '../../data/tassi.js';
+import { NETTI_MUTUO, DURATE_STIPENDIO, IMPORTI_MUTUO, RAL_PAGINE, QUOTA_REDDITO, capitalePerRata, ralPerNettoMese, piuVicino, eur } from '../../lib/mutuo.js';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return NETTI_MUTUO.map((netto) => ({ params: { netto: String(netto) }, props: { netto } }));
+}
+
+const { netto } = Astro.props;
+const PF = fmtPerc(TASSI.fisso), PV = fmtPerc(TASSI.variabile);
+const base = 'https://soldibuoni.it';
+const n = eur(netto);
+const q = Math.round(QUOTA_REDDITO * 100);
+const rataMax = netto * QUOTA_REDDITO;
+// Arrotondiamo il mutuo per difetto ai 1.000 €: è un ordine di grandezza, non una delibera.
+const giu = (x) => Math.floor(x / 1000) * 1000;
+const righe = DURATE_STIPENDIO.map((d) => {
+  const f = giu(capitalePerRata(rataMax, d, TASSI.fisso));
+  const v = giu(capitalePerRata(rataMax, d, TASSI.variabile));
+  return { d, f, v, casa: giu(f / 0.8) };
+});
+const r30 = righe.find((r) => r.d === 30), r20 = righe.find((r) => r.d === 20), r25 = righe.find((r) => r.d === 25);
+const ral = ralPerNettoMese(netto);
+const ralLink = piuVicino(RAL_PAGINE, ral);
+const conTredicesima = netto * 13 / 12, conQuattordicesima = netto * 14 / 12;
+const doppio = NETTI_MUTUO.includes(netto * 2) ? netto * 2 : null;
+const idx = NETTI_MUTUO.indexOf(netto);
+const vicini = [NETTI_MUTUO[idx - 1], NETTI_MUTUO[idx + 1]].filter(Boolean);
+const importoLink = piuVicino(IMPORTI_MUTUO, r25.f);
+
+const title = `Mutuo con stipendio di ${n} euro: fino a ${eur(r30.f)} € in 30 anni`;
+const description = `Con ${n} € netti al mese la rata prudente è ${eur(rataMax)} €: in 30 anni sostiene un mutuo di circa ${eur(r30.f)} € a tasso fisso (${PF}), ${eur(r20.f)} € in 20 anni. Calcolo con i tassi di ${TASSI.aggiornatoTesto}.`;
+const lead = `Con uno stipendio di ${n} € netti al mese puoi sostenere un mutuo di circa ${eur(r30.f)} € in 30 anni a tasso fisso, se la rata non supera il ${q}% del netto, cioè ${eur(rataMax)} € al mese. In 20 anni lo stesso stipendio regge circa ${eur(r20.f)} €. Usiamo il tasso fisso medio dei nuovi mutui di ${TASSI.aggiornatoTesto}, ${PF}.`;
+const faqs = [
+  { q: `Che mutuo posso chiedere con uno stipendio di ${n} euro?`, a: `Circa ${eur(r30.f)} € in 30 anni, ${eur(r25.f)} € in 25 anni e ${eur(r20.f)} € in 20 anni a tasso fisso (${PF}), con una rata di ${eur(rataMax)} € al mese. Il ${q}% del netto è una nostra convenzione prudente: ogni banca applica i propri criteri.` },
+  { q: `Quanto può costare la casa con uno stipendio di ${n} euro?`, a: `Se la banca finanzia l'80% del prezzo, con il mutuo a 30 anni puoi puntare a una casa da circa ${eur(r30.casa)} €. Il restante 20%, circa ${eur(r30.casa - r30.f)} €, va pagato con i risparmi, insieme alle imposte e alle spese di acquisto.` },
+  { q: 'Contano tredicesima e quattordicesima?', a: `Qui consideriamo ${n} € per dodici mesi. Con la tredicesima il netto medio mensile sale a circa ${eur(conTredicesima)} €, con anche la quattordicesima a circa ${eur(conQuattordicesima)} € (nostro calcolo). Se la tua banca considera il netto annuo, usa la pagina con lo stipendio più vicino a quel valore.` },
+  { q: 'E se il mutuo lo chiediamo in due?', a: doppio ? `Conta la somma dei redditi. Con due stipendi da ${n} € il netto è ${eur(doppio)} € al mese: il calcolo è nella pagina del mutuo con stipendio di ${eur(doppio)} euro.` : `Conta la somma dei redditi: con due stipendi da ${n} € il netto è ${eur(netto * 2)} € al mese e il mutuo sostenibile raddoppia, a parità di tasso e durata.` },
+];
+const crumbs = [['Mutuo', '/mutuo'], [`Stipendio ${n} €`, `/mutuo/stipendio-${netto}-euro`]];
+const schema = [
+  { '@type': 'BreadcrumbList', itemListElement: [['SoldiBuoni', '/'], ...crumbs].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + u })) },
+  { '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description} schema={schema}>
+  <div class="mt-wrap">
+    <nav aria-label="Percorso" class="mt-bc">
+      <a href="/">Home</a>
+      {crumbs.map(([nome, u], i) => (i < crumbs.length - 1 ? <><span aria-hidden="true">›</span> <a href={u}>{nome}</a> </> : <><span aria-hidden="true">›</span> <span class="mt-bc-on">{nome}</span></>))}
+    </nav>
+
+    <header class="tool-head">
+      <p class="eyebrow">Mutuo e stipendio</p>
+      <h1 class="display tool-title">Mutuo con uno stipendio di {n} €</h1>
+    </header>
+    <p class="mt-lead">{lead}</p>
+    <p class="mt-src">Tassi: <a href={TASSI.fonteUrl} rel="noopener">{TASSI.fonte}</a>, {TASSI.fonteNota}. Mutuo sostenibile, casa e RAL sono nostri calcoli.</p>
+
+    <div class="mt-hero">
+      <div><span class="mt-k">Rata prudente ({q}% del netto)</span><span class="mt-v">{eur(rataMax)} €</span><span class="mt-s">al mese</span></div>
+      <div><span class="mt-k">Mutuo in 30 anni, fisso {PF}</span><span class="mt-v">{eur(r30.f)} €</span><span class="mt-s">variabile {PV}: {eur(r30.v)} €</span></div>
+      <div><span class="mt-k">Casa con mutuo all'80%</span><span class="mt-v mt-v-s">{eur(r30.casa)} €</span><span class="mt-s">anticipo circa {eur(r30.casa - r30.f)} €</span></div>
+    </div>
+
+    <section class="info-card">
+      <h2>Il mutuo per durata</h2>
+      <div class="mt-tab">
+        <table>
+          <thead><tr><th>Durata</th><th>Mutuo a tasso fisso {PF}</th><th>Mutuo a tasso variabile {PV}</th><th>Prezzo della casa (mutuo all'80%)</th></tr></thead>
+          <tbody>
+            {righe.map((r) => (<tr><td>{r.d} anni</td><td class="num">{eur(r.f)} €</td><td class="num">{eur(r.v)} €</td><td class="num">{eur(r.casa)} €</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-note">Mutuo che si ripaga con una rata di {eur(rataMax)} € al mese, arrotondato per difetto alle migliaia (nostro calcolo, ammortamento alla francese). Con il variabile il mutuo è più alto perché il tasso di partenza è più basso, ma la rata può salire. La rata per un importo preciso è nelle pagine per importo: per esempio <a href={`/mutuo/${importoLink}-euro-25-anni`}>{eur(importoLink)} € in 25 anni</a>.</p>
+    </section>
+
+    <section class="info-card">
+      <h2>Che RAL corrisponde a {n} € netti</h2>
+      <p>Per un lavoratore dipendente con un solo reddito, {n} € netti al mese per dodici mesi corrispondono a una <strong>RAL di circa {eur(ral)} €</strong> (calcolo con le regole fiscali 2026, mediana delle addizionali regionali e 0,8% comunale). Se in busta paga ricevi {n} € per tredici o quattordici mensilità, il tuo netto medio mensile è più alto: circa {eur(conTredicesima)} € o {eur(conQuattordicesima)} €.</p>
+      <p><a href={`/calcolo-stipendio/${ralLink}-euro-lordi`}>Quanto resta netto con {eur(ralLink)} € lordi</a></p>
+    </section>
+
+    <section class="info-card">
+      <h2>Cosa guarda la banca oltre allo stipendio</h2>
+      <ul>
+        <li><strong>Gli altri debiti.</strong> Rate di prestiti, auto o carte si sommano alla rata del mutuo. Con un finanziamento da 200 € al mese la rata del mutuo che resta nella stessa soglia scende a {eur(Math.max(0, rataMax - 200))} €.</li>
+        <li><strong>Il contratto di lavoro.</strong> Tempo indeterminato, determinato o partita IVA cambiano il modo in cui la banca valuta il reddito.</li>
+        <li><strong>L'anticipo.</strong> Molte banche finanziano fino all'80% del valore della casa. Oltre, alcune banche lo fanno con la garanzia del <a href="https://www.consap.it/fondo-prima-casa/" rel="noopener">Fondo prima casa gestito da Consap</a>, per chi ne ha i requisiti.</li>
+        <li><strong>L'età e la durata.</strong> La durata massima dipende dall'età alla fine del mutuo, secondo le regole di ogni banca.</li>
+      </ul>
+    </section>
+
+    <SpeseCasa intro={`Alla rata di ${eur(rataMax)} € si aggiungono le spese della casa. Le voci principali, con i dati ufficiali più recenti:`} />
+
+    <section class="info-card">
+      <h2>Domande frequenti</h2>
+      {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+    </section>
+
+    <div class="mt-cta">
+      <p>Per il tuo tasso e il piano completo c'è il <a href="/mutuo">simulatore mutuo</a>. Imposte e spese di acquisto sono nel <a href="/spese-acquisto-casa">calcolo delle spese per comprare casa</a>. I tassi mese per mese sono in <a href="/tassi-mutui">tassi dei mutui</a>.</p>
+    </div>
+
+    <section class="info-card">
+      <h2>Altri stipendi</h2>
+      {vicini.length > 0 && <p>{vicini.map((v, i) => <>{i > 0 && ' · '}<a href={`/mutuo/stipendio-${v}-euro`}>Mutuo con stipendio di {eur(v)} €</a></>)}</p>}
+      <ul class="mt-pills mt-pills-s">
+        {NETTI_MUTUO.filter((x) => x !== netto).map((x) => (<li><a href={`/mutuo/stipendio-${x}-euro`}>{eur(x)} €</a></li>))}
+      </ul>
+    </section>
+
+    <p class="mt-meto"><strong>Come calcoliamo.</strong> Mutuo sostenibile = capitale che si ripaga con una rata pari al {q}% del netto mensile, ammortamento alla francese: C = rata × (1 − (1 + i)<sup>−n</sup>) ÷ i. Il {q}% è una nostra convenzione prudente, non un limite di legge. Tassi: {TASSI.fonte}, {TASSI.fonteNota}; la tua banca applicherà uno spread e un TAEG propri. Il prezzo della casa suppone un mutuo pari all'80% del prezzo. La RAL è calcolata con il motore del <a href="/calcolo-stipendio">calcolo stipendio</a> 2026.</p>
+  </div>
+</Layout>
+
+<style>
+  .mt-wrap { max-width: 880px; margin: 0 auto; padding: 36px 20px 80px; }
+  .mt-bc { font-size: 13px; color: #6f6a5e; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .mt-bc a { color: #6f6a5e; }
+  .mt-bc span[aria-hidden] { color: #b5ad9c; }
+  .mt-bc-on { color: #17150f; font-weight: 600; }
+  .mt-lead { color: #2f2c25; font-size: 18px; line-height: 1.6; margin: 0 0 10px; max-width: 760px; }
+  .mt-src { color: #57534a; font-size: 13px; margin: 0 0 28px; }
+  .mt-src a { color: inherit; }
+  .mt-hero { background: #2c5a43; color: #fbfaf7; border-radius: 24px; padding: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 20px; }
+  .mt-hero > div { display: flex; flex-direction: column; gap: 4px; }
+  .mt-k { font-size: 12px; font-weight: 600; opacity: .9; }
+  .mt-v { font-family: var(--f-display); font-size: 36px; font-weight: 800; line-height: 1.1; }
+  .mt-v-s { font-size: 26px; }
+  .mt-s { font-size: 12px; opacity: .85; }
+  .info-card { background: #fbfaf7; border-radius: 20px; padding: 24px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .info-card h2 { color: #2c5a43; font-family: var(--f-display); font-size: 22px; margin: 0 0 12px; }
+  .info-card h3 { font-size: 15px; color: #17150f; margin: 18px 0 6px; }
+  .info-card p { color: #47433a; font-size: 15px; line-height: 1.7; margin: 0 0 10px; }
+  .info-card a, .mt-cta a, .mt-meto a { color: #2c5a43; text-decoration: underline; text-underline-offset: 3px; }
+  .mt-tab { overflow-x: auto; margin: 8px 0; }
+  .mt-tab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .mt-tab th { text-align: left; font-size: 12px; color: #6f6a5e; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #d6cfc1; }
+  .mt-tab td { padding: 8px 10px; border-bottom: 1px solid #ece7dd; color: #17150f; }
+  .mt-tab td:first-child { white-space: nowrap; }
+  .mt-tab td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mt-note { font-size: 13px !important; color: #6f6a5e !important; }
+  .mt-more { margin-top: 10px !important; }
+  .info-card ul:not(.mt-pills) { color: #47433a; font-size: 15px; line-height: 1.7; padding-left: 20px; margin: 0; }
+  .mt-pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .mt-pills a { display: inline-block; padding: 8px 14px; background: #f5f2ec; border: 1px solid #e6e0d4; border-radius: 999px; font-size: 13px; font-weight: 600; color: #47433a; text-decoration: none; }
+  .mt-pills a:hover { background: #2c5a43; border-color: #2c5a43; color: #fbfaf7; }
+  .mt-cta { background: #f5f2ec; border: 1px dashed #2c5a4366; border-radius: 16px; padding: 20px 22px; margin: 24px 0 16px; font-size: 15px; color: #47433a; }
+  .mt-cta p { margin: 0; }
+  .mt-meto { margin-top: 24px; padding: 16px 20px; background: #efe5cf; border-radius: 12px; border-left: 3px solid #84652d; font-size: 12.5px; color: #5b4520; line-height: 1.6; }
+  @media (max-width: 640px) {
+    .mt-hero { grid-template-columns: 1fr; padding: 22px; }
+    .mt-v { font-size: 30px; }
+    .mt-tab table { font-size: 13px; }
+  }
+</style>

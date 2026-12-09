@@ -1,6 +1,24 @@
 ---
 import Articolo from '../../components/Articolo.astro';
 import { TASSI, fmtPerc } from '../../data/tassi.js';
+import { piano, rata, eur } from '../../lib/mutuo.js';
+
+// Esempio su 150.000 € in 25 anni con i tassi del mese (nostro calcolo, ammortamento alla francese).
+const C = 150000, N = 25, ANNI_FERMO = 3;
+const pF = piano(C, N, TASSI.fisso), pV = piano(C, N, TASSI.variabile);
+const ALTO = 4.5, pA = piano(C, N, ALTO);
+// Tasso di pareggio: il variabile resta al tasso di oggi per 3 anni, poi si stabilizza su x per il resto
+// del mutuo. Cerchiamo x per cui il totale pagato è uguale a quello del fisso.
+const totaleVariabile = (x) => {
+  const residuo = pV.anni[ANNI_FERMO - 1].residuo;
+  return ANNI_FERMO * 12 * pV.rata + (N - ANNI_FERMO) * 12 * rata(residuo, N - ANNI_FERMO, x);
+};
+let lo = TASSI.variabile, hi = TASSI.variabile + 5;
+for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (totaleVariabile(m) < pF.totale) lo = m; else hi = m; }
+const pareggio = (lo + hi) / 2;
+const dRata = pF.rata - pV.rata, dInt = pF.interessi - pV.interessi;
+const dec = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const E = TASSI.effettivi;
 ---
 <Articolo
   slug="mutuo-fisso-o-variabile"
@@ -8,14 +26,13 @@ import { TASSI, fmtPerc } from '../../data/tassi.js';
   description="Mutuo a tasso fisso o variabile: i tassi di novembre 2026, quanto cambia la rata su 150.000 € in 25 anni, il tasso di pareggio e quando il variabile conviene."
   eyebrow="Mutuo"
   titolo="Mutuo fisso<br /><em>o variabile</em>"
-  lead={`A metà novembre 2026 il fisso costava in media il ${fmtPerc(TASSI.fisso)} e il variabile il ${fmtPerc(TASSI.variabile)}. La scelta dipende da quanto un aumento della rata pesa sul tuo bilancio: il calcolo del tasso di pareggio aiuta a quantificarlo.`}
-  aggiornato="2026-11-30"
+  lead={`Nei mutui per la casa firmati a ${TASSI.aggiornatoTesto} il fisso costava in media il ${fmtPerc(TASSI.fisso)} di TAN e il variabile il ${fmtPerc(TASSI.variabile)} (nostro calcolo sui dati Banca d'Italia). La scelta dipende da quanto un aumento della rata pesa sul tuo bilancio: il calcolo del tasso di pareggio aiuta a quantificarlo.`}
+  aggiornato="2026-12-09"
   fonti={[
-    { t: TASSI.fonte, url: TASSI.fonteUrl, nota: `TAN fisso ${fmtPerc(TASSI.fisso)} e variabile ${fmtPerc(TASSI.variabile)}: ${TASSI.fonteNota}. Euribor a 3 mesi ${String(TASSI.euribor3m).replace('.', ',')}% (10 novembre), Eurirs a 20 anni ${fmtPerc(TASSI.irs[20])} e a 30 anni ${fmtPerc(TASSI.irs[30])} (11 novembre)` },
+    { t: TASSI.fonte, url: TASSI.fonteUrl, nota: `TAN fisso ${fmtPerc(TASSI.fisso)} e variabile ${fmtPerc(TASSI.variabile)}: ${TASSI.fonteNota}. Serie MIR della BCE, riuso secondo le condizioni della BCE` },
     { t: 'BCE, decisione di politica monetaria del 29 ottobre 2026', url: 'https://www.bancaditalia.it/media/bce-comunicati/documenti/2026/ecb.mp261029.it.pdf', nota: 'Tassi invariati: depositi 2,50%, rifinanziamento principale 2,65%, rifinanziamento marginale 2,90%' },
     { t: 'BCE, decisione di politica monetaria del 10 settembre 2026', url: 'https://www.bancaditalia.it/media/bce-comunicati/documenti/2026/ecb.mp260910.it.pdf', nota: 'Tasso sui depositi al 2,50% dal 16 settembre 2026' },
     { t: 'BCE, decisione di politica monetaria dell\'11 giugno 2026', url: 'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.it.html', nota: 'Primo rialzo dal 2023, tasso sui depositi al 2,25%' },
-    { t: 'Facile.it, media dei tassi sui mutui a fine ottobre 2026', url: 'https://www.facile.it/mutui/news/mutui-tassi-fine-ottobre-2026.html', nota: 'Osservatorio Facile.it: a settembre 2026 il 95% delle richieste di mutuo era a tasso fisso' },
   ]}
 >
   <h2>Come funzionano</h2>
@@ -29,26 +46,26 @@ import { TASSI, fmtPerc } from '../../data/tassi.js';
   </table>
   <p>Al parametro la banca aggiunge il suo <strong>spread</strong>, fisso per tutta la durata del mutuo. Il TAN è la somma dei due. Il TAEG aggiunge spese e assicurazioni obbligatorie ed è il numero da usare per confrontare offerte diverse.</p>
 
-  <h2>I tassi a fine 2026</h2>
-  <p>Nella rilevazione di Facile.it del 17 novembre 2026, basata su quattro offerte simulate per un mutuo prima casa da 160.000 € in 30 anni, il TAN medio era del <strong>{fmtPerc(TASSI.fisso)} per il fisso</strong> e del <strong>{fmtPerc(TASSI.variabile)} per il variabile</strong>. L'Euribor a tre mesi era al {String(TASSI.euribor3m).replace('.', ',')}% e l'Eurirs a 20 anni al {fmtPerc(TASSI.irs[20])}.</p>
-  <p>Nel 2026 la BCE ha alzato i tassi due volte, a giugno e a settembre, portando il tasso sui depositi al 2,50%. Nella riunione del 29 ottobre 2026 li ha lasciati invariati (<a href="/notizie/bce-tassi-fermi-ottobre-2026">la notizia</a>; la prossima decisione è il 17 dicembre). Secondo l'Osservatorio di Facile.it, a settembre 2026 il 95% delle richieste di mutuo riguardava il tasso fisso.</p>
-  <p class="note">Sono medie di un campione di offerte. Il tuo tasso dipende da durata, rapporto tra mutuo e valore della casa, reddito e banca.</p>
+  <h2>I tassi di oggi</h2>
+  <p>Secondo la Banca d'Italia, nei nuovi mutui per la casa stipulati a {TASSI.aggiornatoTesto} il tasso medio era il <strong>{fmtPerc(E.fisso10)} per il fisso oltre 10 anni</strong> e il <strong>{fmtPerc(E.variabile)} per il variabile</strong>, come tasso annuo effettivo{TASSI.provvisorio ? ' (dati provvisori)' : ''}. Con la rata mensile corrispondono a un TAN del {fmtPerc(TASSI.fisso)} e del {fmtPerc(TASSI.variabile)} (nostro calcolo). Il TAEG medio, che comprende le spese, era il {fmtPerc(E.taeg)}. Lo storico mese per mese è nella pagina <a href="/tassi-mutui">tassi dei mutui</a>.</p>
+  <p>Nel 2026 la BCE ha alzato i tassi due volte, a giugno e a settembre, portando il tasso sui depositi al 2,50%. Nella riunione del 29 ottobre 2026 li ha lasciati invariati (<a href="/notizie/bce-tassi-fermi-ottobre-2026">la notizia</a>; la prossima decisione è il 17 dicembre).</p>
+  <p class="note">Sono medie dei contratti firmati in Italia nel mese. Il tuo tasso dipende da durata, rapporto tra mutuo e valore della casa, reddito e banca.</p>
 
   <h2>Quanto cambia la rata</h2>
   <p>Esempio su <strong>150.000 euro in 25 anni</strong> (nostro calcolo, rata costante):</p>
   <table>
     <thead><tr><th>Tasso</th><th>Rata mensile</th><th>Interessi totali</th></tr></thead>
     <tbody>
-      <tr><td>Variabile al 2,75%, se l'Euribor non si muove</td><td>692 €</td><td>57.590 €</td></tr>
-      <tr><td>Fisso al 3,06%</td><td>716 €</td><td>64.802 €</td></tr>
-      <tr><td>Variabile, se il tasso salisse al 4,00%</td><td>792 €</td><td>87.527 €</td></tr>
+      <tr><td>Variabile al {fmtPerc(TASSI.variabile)}, se l'Euribor non si muove</td><td>{eur(pV.rata)} €</td><td>{eur(pV.interessi)} €</td></tr>
+      <tr><td>Fisso al {fmtPerc(TASSI.fisso)}</td><td>{eur(pF.rata)} €</td><td>{eur(pF.interessi)} €</td></tr>
+      <tr><td>Variabile, se il tasso salisse al {fmtPerc(ALTO)}</td><td>{eur(pA.rata)} €</td><td>{eur(pA.interessi)} €</td></tr>
     </tbody>
   </table>
-  <p>Con questi tassi il fisso costa <strong>24 euro al mese in più</strong> e circa 7.200 euro di interessi in più nel caso in cui l'Euribor restasse fermo per 25 anni. In cambio la rata non può salire.</p>
+  <p>Con questi tassi il fisso costa <strong>{eur(dRata)} euro al mese in più</strong> e circa {eur(dInt)} euro di interessi in più nel caso in cui il tasso variabile restasse fermo per 25 anni. In cambio la rata non può salire.</p>
 
   <h2>Il tasso di pareggio</h2>
-  <p>La domanda utile è: <strong>quanto deve salire il variabile perché il fisso costi meno?</strong> Nell'esempio sopra, se il variabile resta al 2,75% per tre anni e poi si stabilizza, il pareggio è al <strong>3,14%</strong> (nostro calcolo). Basta quindi un rialzo medio di circa 0,4 punti per il resto del mutuo perché il fisso risulti più conveniente.</p>
-  <p>Con una soglia così bassa il variabile conviene solo se ti aspetti tassi stabili per molti anni, oppure se pensi di estinguere il mutuo presto.</p>
+  <p>La domanda utile è: <strong>quanto deve salire il variabile perché il fisso costi meno?</strong> Nell'esempio sopra, se il variabile resta al {fmtPerc(TASSI.variabile)} per tre anni e poi si stabilizza, il pareggio è al <strong>{fmtPerc(pareggio)}</strong> (nostro calcolo). Basta quindi un rialzo medio di circa {dec(pareggio - TASSI.variabile)} punti per il resto del mutuo perché il fisso risulti più conveniente.</p>
+  <p>Più la soglia è bassa, più il variabile conviene solo a chi si aspetta tassi stabili per molti anni o pensa di estinguere il mutuo presto.</p>
 
   <h2>Quando ha senso il variabile</h2>
   <ul>
@@ -69,7 +86,7 @@ import { TASSI, fmtPerc } from '../../data/tassi.js';
   <div class="faq">
     <h2>Domande frequenti</h2>
     <h3>Oggi conviene il mutuo fisso o variabile?</h3>
-    <p>A fine 2026 il variabile parte circa tre decimi di punto più basso, ma basta un rialzo medio di circa 0,4 punti per renderlo più caro del fisso. Il fisso è la scelta più prudente per chi ha una rata alta rispetto al reddito.</p>
+    <p>Con i tassi di {TASSI.aggiornatoTesto} il variabile parte {dec(TASSI.fisso - TASSI.variabile)} punti più basso, ma basta un rialzo medio di circa {dec(pareggio - TASSI.variabile)} punti per renderlo più caro del fisso (nostro calcolo). Il fisso è la scelta più prudente per chi ha una rata alta rispetto al reddito.</p>
     <h3>Si può passare dal variabile al fisso?</h3>
     <p>Sì, rinegoziando con la propria banca o con una surroga verso un'altra banca, che per il cliente è gratuita.</p>
     <h3>Cosa sono Euribor e IRS?</h3>

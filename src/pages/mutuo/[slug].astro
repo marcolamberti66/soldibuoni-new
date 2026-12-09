@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import SpeseCasa from '../../components/SpeseCasa.astro';
 import { TASSI, fmtPerc } from '../../data/tassi.js';
-import { IMPORTI_MUTUO, DURATE_MUTUO, RAL_PAGINE, QUOTA_REDDITO, piano, rata, ralPerRata, piuVicino, eur } from '../../lib/mutuo.js';
+import { IMPORTI_MUTUO, DURATE_MUTUO, RAL_PAGINE, NETTI_MUTUO, QUOTA_REDDITO, piano, rata, ralPerRata, piuVicino, eur } from '../../lib/mutuo.js';
 
 export const prerender = true;
 
@@ -125,7 +125,7 @@ const schema = [
         <section class="info-card">
           <h2>Lo stipendio che serve</h2>
           <p>Perché la rata fissa di {eur(p.rata)} € non superi il 30% del netto servono circa <strong>{eur(p.rata / QUOTA_REDDITO)} € netti al mese</strong>, cioè una RAL di circa <strong>{eur(ral)} €</strong> per un lavoratore dipendente con un solo reddito (calcolo con le regole fiscali 2026). Il 30% è una nostra convenzione prudente, non un limite di legge: ogni banca valuta anche altri debiti, contratto e anticipo. Se la rata la pagate in due, conta la somma dei redditi.</p>
-          <p><a href={`/calcolo-stipendio/${ralLink}-euro-lordi`}>Quanto resta netto con {eur(ralLink)} € lordi</a></p>
+          <p><a href={`/calcolo-stipendio/${ralLink}-euro-lordi`}>Quanto resta netto con {eur(ralLink)} € lordi</a> · <a href={`/mutuo/stipendio-${piuVicino(NETTI_MUTUO, p.rata / QUOTA_REDDITO)}-euro`}>Quanto mutuo regge uno stipendio di {eur(piuVicino(NETTI_MUTUO, p.rata / QUOTA_REDDITO))} €</a></p>
         </section>
 
         <section class="info-card">

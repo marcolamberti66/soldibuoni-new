@@ -1,0 +1,263 @@
+{
+ "scaricato": "2026-12-09",
+ "serie": {
+  "totale": "MIR.M.IT.B.A2C.A.R.A.2250.EUR.N",
+  "variabile": "MIR.M.IT.B.A2C.F.R.A.2250.EUR.N",
+  "fisso1_5": "MIR.M.IT.B.A2C.I.R.A.2250.EUR.N",
+  "fisso5_10": "MIR.M.IT.B.A2C.O.R.A.2250.EUR.N",
+  "fisso10": "MIR.M.IT.B.A2C.P.R.A.2250.EUR.N",
+  "taeg": "MIR.M.IT.B.A2C.A.C.A.2250.EUR.N"
+ },
+ "mesi": [
+  {
+   "mese": "2024-10",
+   "provvisorio": false,
+   "totale": 3.27,
+   "variabile": 4.52,
+   "fisso1_5": 3.11,
+   "fisso5_10": 3.69,
+   "fisso10": 3.18,
+   "taeg": 3.74
+  },
+  {
+   "mese": "2024-11",
+   "provvisorio": false,
+   "totale": 3.23,
+   "variabile": 4.34,
+   "fisso1_5": 3.09,
+   "fisso5_10": 3.73,
+   "fisso10": 3.15,
+   "taeg": 3.71
+  },
+  {
+   "mese": "2024-12",
+   "provvisorio": false,
+   "totale": 3.11,
+   "variabile": 4.21,
+   "fisso1_5": 3.13,
+   "fisso5_10": 3.55,
+   "fisso10": 3.01,
+   "taeg": 3.55
+  },
+  {
+   "mese": "2025-01",
+   "provvisorio": false,
+   "totale": 3.12,
+   "variabile": 3.4,
+   "fisso1_5": 3.15,
+   "fisso5_10": 3.5,
+   "fisso10": 3.07,
+   "taeg": 3.5
+  },
+  {
+   "mese": "2025-02",
+   "provvisorio": false,
+   "totale": 3.18,
+   "variabile": 3.82,
+   "fisso1_5": 3.08,
+   "fisso5_10": 3.62,
+   "fisso10": 3.12,
+   "taeg": 3.58
+  },
+  {
+   "mese": "2025-03",
+   "provvisorio": false,
+   "totale": 3.14,
+   "variabile": 3.73,
+   "fisso1_5": 3.13,
+   "fisso5_10": 3.56,
+   "fisso10": 3.08,
+   "taeg": 3.54
+  },
+  {
+   "mese": "2025-04",
+   "provvisorio": false,
+   "totale": 3.27,
+   "variabile": 3.54,
+   "fisso1_5": 3.11,
+   "fisso5_10": 3.58,
+   "fisso10": 3.24,
+   "taeg": 3.67
+  },
+  {
+   "mese": "2025-05",
+   "provvisorio": false,
+   "totale": 3.17,
+   "variabile": 3.43,
+   "fisso1_5": 3.02,
+   "fisso5_10": 3.53,
+   "fisso10": 3.14,
+   "taeg": 3.58
+  },
+  {
+   "mese": "2025-06",
+   "provvisorio": false,
+   "totale": 3.19,
+   "variabile": 3.32,
+   "fisso1_5": 3.03,
+   "fisso5_10": 3.47,
+   "fisso10": 3.18,
+   "taeg": 3.6
+  },
+  {
+   "mese": "2025-07",
+   "provvisorio": false,
+   "totale": 3.2,
+   "variabile": 3.07,
+   "fisso1_5": 3.05,
+   "fisso5_10": 3.49,
+   "fisso10": 3.22,
+   "taeg": 3.61
+  },
+  {
+   "mese": "2025-08",
+   "provvisorio": false,
+   "totale": 3.28,
+   "variabile": 3.23,
+   "fisso1_5": 3.01,
+   "fisso5_10": 3.41,
+   "fisso10": 3.31,
+   "taeg": 3.67
+  },
+  {
+   "mese": "2025-09",
+   "provvisorio": false,
+   "totale": 3.28,
+   "variabile": 3.1,
+   "fisso1_5": 3.11,
+   "fisso5_10": 3.57,
+   "fisso10": 3.31,
+   "taeg": 3.71
+  },
+  {
+   "mese": "2025-10",
+   "provvisorio": false,
+   "totale": 3.31,
+   "variabile": 3.08,
+   "fisso1_5": 3.16,
+   "fisso5_10": 3.5,
+   "fisso10": 3.35,
+   "taeg": 3.73
+  },
+  {
+   "mese": "2025-11",
+   "provvisorio": false,
+   "totale": 3.3,
+   "variabile": 3.1,
+   "fisso1_5": 3.29,
+   "fisso5_10": 3.58,
+   "fisso10": 3.32,
+   "taeg": 3.72
+  },
+  {
+   "mese": "2025-12",
+   "provvisorio": false,
+   "totale": 3.38,
+   "variabile": 3.21,
+   "fisso1_5": 3.38,
+   "fisso5_10": 3.55,
+   "fisso10": 3.42,
+   "taeg": 3.81
+  },
+  {
+   "mese": "2026-01",
+   "provvisorio": false,
+   "totale": 3.45,
+   "variabile": 3.08,
+   "fisso1_5": 3.45,
+   "fisso5_10": 3.59,
+   "fisso10": 3.55,
+   "taeg": 3.87
+  },
+  {
+   "mese": "2026-02",
+   "provvisorio": false,
+   "totale": 3.44,
+   "variabile": 3.08,
+   "fisso1_5": 3.53,
+   "fisso5_10": 3.68,
+   "fisso10": 3.51,
+   "taeg": 3.87
+  },
+  {
+   "mese": "2026-03",
+   "provvisorio": false,
+   "totale": 3.37,
+   "variabile": 3.05,
+   "fisso1_5": 3.48,
+   "fisso5_10": 3.62,
+   "fisso10": 3.43,
+   "taeg": 3.81
+  },
+  {
+   "mese": "2026-04",
+   "provvisorio": false,
+   "totale": 3.47,
+   "variabile": 3.08,
+   "fisso1_5": 3.68,
+   "fisso5_10": 3.72,
+   "fisso10": 3.57,
+   "taeg": 3.91
+  },
+  {
+   "mese": "2026-05",
+   "provvisorio": false,
+   "totale": 3.5,
+   "variabile": 3.06,
+   "fisso1_5": 3.78,
+   "fisso5_10": 3.82,
+   "fisso10": 3.59,
+   "taeg": 3.96
+  },
+  {
+   "mese": "2026-06",
+   "provvisorio": false,
+   "totale": 3.49,
+   "variabile": 3.04,
+   "fisso1_5": 3.64,
+   "fisso5_10": 3.72,
+   "fisso10": 3.6,
+   "taeg": 3.95
+  },
+  {
+   "mese": "2026-07",
+   "provvisorio": false,
+   "totale": 3.4,
+   "variabile": 2.99,
+   "fisso1_5": 3.63,
+   "fisso5_10": 3.79,
+   "fisso10": 3.56,
+   "taeg": 3.81
+  },
+  {
+   "mese": "2026-08",
+   "provvisorio": false,
+   "totale": 3.55,
+   "variabile": 3.37,
+   "fisso1_5": 3.8,
+   "fisso5_10": 3.8,
+   "fisso10": 3.6,
+   "taeg": 3.99
+  },
+  {
+   "mese": "2026-09",
+   "provvisorio": false,
+   "totale": 3.6,
+   "variabile": 3.29,
+   "fisso1_5": 3.75,
+   "fisso5_10": 3.91,
+   "fisso10": 3.65,
+   "taeg": 4.05
+  },
+  {
+   "mese": "2026-10",
+   "provvisorio": true,
+   "totale": 3.7,
+   "variabile": 3.48,
+   "fisso1_5": 3.81,
+   "fisso5_10": 4,
+   "fisso10": 3.75,
+   "taeg": 4.16
+  }
+ ]
+}
