@@ -65,10 +65,12 @@ if (tipo === 'durata') {
 // ---------------------------------------------------------------- pagina per importo
   const min = righe[righe.length - 1], max = righe[0];
   const r20 = righe.find((r) => r.d === 20), r30 = righe.find((r) => r.d === 30);
-  title = `Mutuo ${imp} euro: rata da ${eur(min.rataF)} a ${eur(max.rataF)} € al mese`;
-  description = `Quanto costa un mutuo di ${imp} €: la rata a 10, 15, 20, 25 e 30 anni a tasso fisso (${PF}) e variabile (${PV}), gli interessi totali e lo stipendio necessario.`;
-  h1 = `Mutuo di ${imp} €: la rata per ogni durata`;
-  lead = `Un mutuo di ${imp} € costa da ${eur(min.rataF)} € al mese in 30 anni a ${eur(max.rataF)} € al mese in 10 anni, a tasso fisso con il tasso medio di ${TASSI.aggiornatoTesto} (${PF}). Passare da 20 a 30 anni abbassa la rata di ${eur(r20.rataF - r30.rataF)} € al mese e aggiunge ${eur(r30.interessi - r20.interessi)} € di interessi.`;
+  // Dal 10 dicembre 2026: "mila" nella description (ricerche come "mutuo 200 mila euro"), stipendio necessario nel lead.
+  const mila = `${(importo / 1000).toLocaleString('it-IT')} mila euro`;
+  title = `Mutuo ${imp} euro: rata da ${eur(min.rataF)} € al mese, interessi e stipendio`;
+  description = `Un mutuo di ${mila} costa ${eur(min.rataF)} € al mese in 30 anni e ${eur(r20.rataF)} € in 20 a tasso fisso (${PF}, media di ${TASSI.aggiornatoTesto}). Rata per ogni durata, fisso e variabile, interessi totali e stipendio necessario.`;
+  h1 = `Mutuo di ${imp} euro: rata, interessi e stipendio`;
+  lead = `Un mutuo di ${imp} € costa da ${eur(min.rataF)} € al mese in 30 anni a ${eur(max.rataF)} € al mese in 10 anni, a tasso fisso con il tasso medio di ${TASSI.aggiornatoTesto} (${PF}). Passare da 20 a 30 anni abbassa la rata di ${eur(r20.rataF - r30.rataF)} € al mese e aggiunge ${eur(r30.interessi - r20.interessi)} € di interessi. Con la rata a 30 anni serve una RAL di circa ${eur(min.ral)} € perché la rata non superi il 30% dello stipendio netto (nostra convenzione prudente).`;
   faqs = [
     { q: `Quanto costa al mese un mutuo di ${imp} euro?`, a: `A tasso fisso (${PF}) ${righe.map((r) => `${eur(r.rataF)} € in ${r.d} anni`).join(', ')}. A tasso variabile (${PV}) la rata iniziale è più bassa: ${eur(min.rataV)} € in 30 anni.` },
     { q: `Che stipendio serve per un mutuo di ${imp} euro?`, a: `Dipende dalla durata. Con la rata a 30 anni (${eur(min.rataF)} €) serve una RAL di circa ${eur(min.ral)} €, con quella a 20 anni circa ${eur(r20.ral)} €, se la rata non deve superare il 30% del netto (nostra convenzione prudente).` },
