@@ -86,8 +86,9 @@ const mutuoVicino = piuVicino(IMPORTI_MUTUO, capitale);
 const nettoVicino = piuVicino(NETTI_MUTUO, nettoMese12);
 const fmtK = (n) => Math.round(n / 1000).toLocaleString('it-IT') + '.000';
 // Il numero nel titolo: chi cerca "26000 lordi quanti sono netti" vede la risposta già nel risultato.
-const titleSeo = `${ralFmt} euro lordi quanti sono netti? ${fmt(calc.nettoMensile13)} € al mese (2026)`;
-const descrSeo = `${ralFmt} € lordi l'anno sono ${fmt(calc.nettoMedio)} € netti: ${fmt(calc.nettoMensile13)} € al mese con 13 mensilità, ${fmt(calc.nettoMensile14)} € con 14. Calcolo 2026 con taglio del cuneo.`;
+// Dal 10 dicembre 2026 il titolo contiene anche "RAL", il termine delle ricerche che portano impressioni ("ral 20000 netto").
+const titleSeo = `RAL ${ralFmt} euro lordi: quanti sono netti? ${fmt(calc.nettoMensile13)} € al mese (2026)`;
+const descrSeo = `Con una RAL di ${ralFmt} € lordi l'anno il netto è di ${fmt(calc.nettoMensile13)} € al mese con 13 mensilità, ${fmt(calc.nettoMensile14)} € con 14 (${fmt(calc.nettoMedio)} € l'anno). Calcolo 2026 con IRPEF, INPS, taglio del cuneo e addizionali per regione.`;
 const color = '#2c5a43';
 
 // Cosa cambia a questo livello di reddito: le regole che si applicano e quanto netto rendono 1.000 € lordi in più.
@@ -159,8 +160,9 @@ const faqJsonLd = {
     <!-- Header -->
     <header class="tool-head">
       <p class="eyebrow">Strumento</p>
-      <h1 class="display tool-title"><span style={`color: ${color};`}>{ralFmt} euro lordi</span>: quanti sono netti al mese</h1>
+      <h1 class="display tool-title"><span style={`color: ${color};`}>RAL di {ralFmt} euro lordi</span>: quanti sono netti al mese</h1>
     </header>
+    <p class="lead-stip" style="font-size: 17px; line-height: 1.55; margin: 0 0 10px 0;">Con una RAL di {ralFmt} € lordi l'anno prendi circa <strong>{fmt(calc.nettoMensile13)} € netti al mese</strong> con 13 mensilità, {fmt(calc.nettoMensile14)} € con 14 e {fmt(calc.nettoMensile12)} € con 12. In un anno sono {fmt(calc.nettoMedio)} € netti. È una stima 2026 per un lavoratore dipendente con un solo reddito, con la mediana delle addizionali regionali e lo 0,8% comunale (nostro calcolo): secondo dove vivi le addizionali vanno da {fmt(calc.addMin)} a {fmt(calc.addMax)} € l'anno.</p>
     <p style="color: #8f897c; font-size: 13px; margin: 0 0 28px 0;">Calcolo aggiornato Legge di Bilancio 2026 · IRPEF 23/33/43% · INPS 9,19%</p>
 
     <!-- BIG NUMBER CARD -->

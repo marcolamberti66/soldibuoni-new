@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 6 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 10 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -112,7 +112,9 @@ Note operative:
 | 31 | Pubblicata il 1° dicembre. Correzioni dall'audit del 1° dicembre: controllo SEO nella build (`scripts/controllo-seo.mjs`), /mutuo riscritto senza i testi del vecchio sito (`src/data.js` eliminato), limite di deducibilità della previdenza complementare 5.300 € dal 2026 in /calcolo-stipendio, informativa con registro della casa, contatti di terzi e widget, h1 statico in /casa, eventi delle funzioni nuove (migrazione Supabase 8, da eseguire), "Quanto costa davvero" dichiarato come valore massimo, affitto vs mutuo per canone con orizzonte uniforme a 25 anni, regola degli agenti sulla PR aperta |
 | 33, 34 | Pubblicate il 2 dicembre con un solo deploy (la 34 contiene la 33). 33: calcolo del saldo IMU in cima alla guida, link a IMU, stipendi da 22 a 28k e mutuo 80k, lastmod della sitemap legato a TASSI. 34: "Quanto costa davvero" mostra il costo di un singolo utilizzo e poi settimana, mese e anno (sito e app); i valori di partenza dei campi sono dichiarati come stime SoldiBuoni |
 | 36, 37 | Pubblicate il 6 dicembre con un solo deploy (la 37 contiene la 36). PR 36: contatore anonimo delle pagine viste di sito e app (tabella `visite`, migrazione 9), sezione "Pagine viste" in /statistiche. PR 37: più case per account e case in affitto. Casa aperta in `sb_casa_v1`, altre in `sb_casa_v1:<id>`, elenco in `sb_case_v1`; `case.uso` (principale, seconda, breve, lungo); tabella `soggiorni` senza dati degli ospiti; schermate Le tue case (`#/case`), Rendimento, Soggiorni e import CSV Airbnb/Booking; guida `/guida/affitti-brevi` con simulatore. Regole fiscali in `src/data/affitti.js` (verificate il 6 dicembre 2026), motore in `src/lib/rendimento.js`. Migrazioni 9 e 10 eseguite il 6 dicembre prima del deploy (RLS e permessi verificati); la 10 cambia `accetta_invito`, che prima fondeva e cancellava le altre case |
-| agenti 3 dicembre | Aperta, da approvare (etichetta `legale-bloccante` finché non si decide sull'informativa). Guida riscaldamento centralizzato, notizia e dato del gas di novembre, correzioni dei termini e del testo della garanzia nel registro |
+| 35 | Pubblicata (agenti del 3 dicembre): guida riscaldamento centralizzato, notizia e dato del gas di novembre, termini e informativa aggiornati, agenti orientati alla crescita |
+| 38, 39 | Pubblicate: calendario della casa 2027, Metodo; tassi dei mutui dalle statistiche BCE (dati Banca d'Italia), pagina `/tassi-mutui`, mutuo per stipendio, spese di acquisto della casa |
+| agenti 10 dicembre | Aperta, da approvare. Notizia sui tassi dei mutui di ottobre 2026, guida sulla manutenzione in affitto, SEO delle pagine stipendio per RAL e mutuo per importo, termini aggiornati con più case e rendimento |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -123,7 +125,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Luce, clienti vulnerabili | 0,4343 €/kWh, ottobre a dicembre 2026 | ARERA | fine dicembre 2026 per il primo trimestre 2027 |
 | Gas, clienti vulnerabili | 1,7901 €/Smc, novembre 2026 | ARERA, 2 dicembre 2026 | primi giorni di gennaio 2027 (dato di dicembre) |
 | Cliente tipo ARERA | 2.000 kWh e 3 kW; 1.100 Smc | ARERA | |
-| Tassi mutui | fisso 3,06%, variabile 2,75% | Facile.it, 17 novembre 2026, media di quattro offerte simulate (160.000 € in 30 anni) | metà dicembre |
+| Tassi mutui | ottobre 2026 (provvisorio): fisso oltre 10 anni 3,75%, variabile 3,48%, TAEG 4,16% (tassi annui effettivi) | statistiche BCE (MIR), dati Banca d'Italia, serie aggiornata il 2 dicembre 2026 | novembre 2026, inizio gennaio 2027 |
 | Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025, comunicato del 24 novembre 2025 (il PDF non ha un URL stabile sul loro sito) | edizione 2026 attesa tra novembre e dicembre |
@@ -138,8 +140,7 @@ figli: la pagina lo dice.
 
 Dati bloccati:
 
-- Facile.it non risponde agli agenti (503 e timeout): se a metà dicembre resta così, i tassi medi non
-  si aggiornano in automatico.
+- Tassi dei mutui: dal 9 dicembre dalle statistiche BCE, aggiornamento automatico con `scripts/tassi/scarica.mjs`.
 - Dossier Rifiuti 2026 non ancora uscito.
 
 Documento di riepilogo delle guide con tesi e fonti: https://claude.ai/artifact/3WWv4tVTMQuAqyoLZS1bNh
@@ -230,7 +231,8 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Leggere il rapporto di giovedì 3 dicembre; decidere sul punto bloccante dell'informativa (base giuridica dei contatti del registro, testo pronto in `ops/registro.md`), poi scrivere "pubblica la PR degli agenti".
+- Leggere il rapporto di giovedì 10 dicembre e scrivere "pubblica" per la PR degli agenti.
+- Collegare a Typefully un account social di SoldiBuoni: finché manca, i testi dei post restano in `ops/registro.md`.
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
 - Inviare la richiesta di permesso a Cittadinanzattiva (bozza pronta).

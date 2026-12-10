@@ -1,0 +1,70 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const NORM = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:';
+const CC = NORM + 'regio.decreto:1942-03-16;262:2~art';
+---
+<Articolo
+  slug="manutenzione-casa-affitto"
+  title="Manutenzione della casa in affitto: cosa paga l'inquilino e cosa il proprietario | SoldiBuoni"
+  description="In una casa in affitto l'inquilino paga la piccola manutenzione dovuta all'uso, il proprietario tutte le altre riparazioni necessarie, anche quelle per vecchiaia o caso fortuito. Cosa dice il codice civile, riparazioni urgenti, lavori lunghi, riconsegna e condominio."
+  eyebrow="Casa in affitto"
+  titolo="Manutenzione in affitto:<br /><em>chi paga le riparazioni</em>"
+  lead="In una casa in affitto l'inquilino paga le riparazioni di piccola manutenzione causate dall'uso; tutte le altre riparazioni necessarie sono a carico del proprietario, comprese quelle dovute a vecchiaia degli impianti o a un caso fortuito. Lo stabiliscono gli articoli 1576 e 1609 del codice civile."
+  aggiornato="2026-12-10"
+  pubblicato="2026-12-10"
+  fonti={[
+    { t: 'Codice civile, art. 1575 (obbligazioni principali del locatore), testo vigente su Normattiva, consultato il 10 dicembre 2026', url: CC + '1575', nota: 'Consegna in buono stato di manutenzione e mantenimento in stato da servire all\'uso convenuto' },
+    { t: 'Codice civile, art. 1576 (mantenimento della cosa in buono stato locativo)', url: CC + '1576', nota: 'Riparazioni necessarie al locatore, piccola manutenzione al conduttore' },
+    { t: 'Codice civile, art. 1609 (piccole riparazioni a carico dell\'inquilino)', url: CC + '1609', nota: 'Deterioramenti prodotti dall\'uso, non da vetustà o caso fortuito; in mancanza di patto valgono gli usi locali' },
+    { t: 'Codice civile, art. 1577 (necessità di riparazioni)', url: CC + '1577', nota: 'Avviso al locatore; riparazioni urgenti eseguibili dall\'inquilino salvo rimborso' },
+    { t: 'Codice civile, artt. 1583 e 1584 (riparazioni urgenti e riduzione del canone)', url: CC + '1584', nota: 'Oltre un sesto della durata e oltre venti giorni: riduzione del corrispettivo; inabitabilità: possibile scioglimento' },
+    { t: 'Codice civile, art. 1588 (perdita e deterioramento della cosa locata)', url: CC + '1588' },
+    { t: 'Codice civile, art. 1590 (restituzione della cosa locata)', url: CC + '1590' },
+    { t: 'Codice civile, art. 1592 (miglioramenti)', url: CC + '1592' },
+    { t: 'Legge 27 luglio 1978, n. 392, art. 9 (oneri accessori), testo vigente su Normattiva, consultato il 10 dicembre 2026', url: NORM + 'legge:1978-07-27;392~art9', nota: 'Spese dei servizi comuni a carico del conduttore salvo patto contrario; portineria al 90%; pagamento entro due mesi dalla richiesta' },
+  ]}
+>
+  <h2>La regola</h2>
+  <p>Il proprietario deve consegnare la casa in buono stato di manutenzione e mantenerla in condizioni da servire all'uso concordato (art. 1575 del codice civile). Per questo, durante l'affitto, deve fare tutte le riparazioni necessarie, tranne quelle di piccola manutenzione, che spettano all'inquilino (art. 1576).</p>
+  <p>L'art. 1609 dice quali sono le riparazioni dell'inquilino: quelle che dipendono da deterioramenti prodotti dall'uso. Non sono a suo carico quelle che dipendono dalla vetustà, cioè dalla vecchiaia di impianti e materiali, o da un caso fortuito. Se il contratto non dice nulla, l'elenco preciso si ricava dagli usi locali.</p>
+
+  <h2>Due domande per decidere</h2>
+  <p>Per capire chi paga un guasto servono due domande.</p>
+  <ul>
+    <li><strong>Da cosa dipende?</strong> Se il guasto viene dall'uso normale, la riparazione è dell'inquilino. Se viene dall'età dell'impianto, da un difetto o da un evento esterno, è del proprietario.</li>
+    <li><strong>Quanto è grande?</strong> L'inquilino paga solo la piccola manutenzione. Una riparazione importante resta al proprietario anche se il guasto è nato dall'uso (art. 1576). Per i danni avvenuti durante l'affitto, però, risponde l'inquilino se non prova che non dipendono da lui (art. 1588).</li>
+  </ul>
+  <table>
+    <thead><tr><th>Situazione</th><th>Chi paga di regola</th><th>Norma</th></tr></thead>
+    <tbody>
+      <tr><td>Piccolo intervento dovuto all'uso quotidiano</td><td>Inquilino</td><td class="num">artt. 1576 e 1609</td></tr>
+      <tr><td>Impianto che si rompe perché vecchio</td><td>Proprietario</td><td class="num">art. 1609</td></tr>
+      <tr><td>Guasto per un evento esterno (caso fortuito)</td><td>Proprietario</td><td class="num">art. 1609</td></tr>
+      <tr><td>Danno causato dall'inquilino o da chi ha fatto entrare in casa</td><td>Inquilino, se non prova che non è colpa sua</td><td class="num">art. 1588</td></tr>
+      <tr><td>Riparazione importante necessaria per usare la casa</td><td>Proprietario</td><td class="num">artt. 1575 e 1576</td></tr>
+    </tbody>
+  </table>
+  <p>Il contratto può definire in modo diverso le piccole riparazioni: l'art. 1609 rimanda agli usi locali solo "in mancanza di patto". Prima di pagare un intervento, leggi la clausola sulla manutenzione del tuo contratto.</p>
+
+  <h2>Se serve una riparazione</h2>
+  <p>Quando la casa ha bisogno di una riparazione che non spetta a te, devi avvisare il proprietario (art. 1577). Se la riparazione è urgente puoi farla eseguire direttamente e chiedere il rimborso, a condizione di avvisare il proprietario nello stesso momento. Conviene farlo per iscritto, con foto del guasto e preventivo, e conservare la fattura.</p>
+  <p>Se il proprietario deve fare lavori che non possono aspettare la fine del contratto, devi consentirli anche se per un periodo non puoi usare una parte della casa (art. 1583). Se i lavori durano più di un sesto della durata dell'affitto e comunque più di venti giorni, hai diritto a una riduzione del canone proporzionata alla durata e al disagio. Se rendono inabitabile la parte della casa necessaria a te e alla tua famiglia, puoi chiedere, secondo le circostanze, lo scioglimento del contratto (art. 1584).</p>
+
+  <h2>Lavori fatti dall'inquilino</h2>
+  <p>Se migliori la casa a tue spese, per esempio cambiando un pavimento o un impianto, di regola il proprietario non ti deve nulla (art. 1592). Se però ha dato il consenso, ti deve un'indennità pari alla cifra più bassa tra quanto hai speso e il valore del miglioramento al momento della riconsegna. Chiedi il consenso per iscritto prima di iniziare.</p>
+
+  <h2>Alla riconsegna</h2>
+  <p>Devi restituire la casa nello stato in cui l'hai ricevuta, come descritta nel contratto o nel verbale di consegna, salvo il deterioramento dovuto all'uso normale (art. 1590). Non rispondi dei danni dovuti alla vecchiaia. Se all'inizio non è stata fatta una descrizione, si presume che tu abbia ricevuto la casa in buono stato: per questo conviene fare foto datate di ogni stanza il giorno dell'ingresso.</p>
+
+  <h2>Spese del condominio</h2>
+  <p>Le spese condominiali seguono una regola a parte, l'art. 9 della legge 392/1978: salvo patto contrario, l'inquilino paga i servizi comuni, cioè pulizia, funzionamento e manutenzione ordinaria dell'ascensore, fornitura di acqua, energia elettrica, riscaldamento e condizionamento dell'aria, spurgo dei pozzi neri e altri servizi comuni, più il 90% della portineria. Deve pagarle entro due mesi dalla richiesta e prima può chiedere il dettaglio delle spese e i criteri di ripartizione. Come si dividono le spese tra i condomini lo spiega la guida sulle <a href="/guida/spese-condominiali">spese condominiali</a>; per il riscaldamento centralizzato c'è la guida sul <a href="/guida/riscaldamento-centralizzato">riscaldamento centralizzato</a>.</p>
+
+  <h2>Tenere traccia di guasti e manutenzioni</h2>
+  <p>Nel registro della casa dell'app <a href="/casa">La tua casa</a> puoi salvare apparecchi, garanzie e manutenzioni periodiche, con le date. Se dividi l'affitto e le spese con altre persone, <a href="/dividi">Dividi le spese</a> calcola chi deve cosa a chi. Se stai decidendo se restare in affitto o comprare, il confronto <a href="/affitto-vs-mutuo">affitto o mutuo</a> usa le quotazioni dell'Agenzia delle Entrate. Al cambio di casa, la guida sul <a href="/guida/trasloco-utenze">trasloco</a> elenca utenze e pratiche. Tutte le voci di spesa di una casa sono nella pagina <a href="/costi-casa">costi della casa</a>.</p>
+
+  <h2>Domande frequenti</h2>
+  <h3>Chi paga se si rompe la caldaia in una casa in affitto?</h3>
+  <p>Dipende dalla causa. Se la caldaia si guasta perché è vecchia o per un difetto, la riparazione o la sostituzione spetta al proprietario (artt. 1576 e 1609 del codice civile). I piccoli interventi dovuti all'uso sono dell'inquilino, salvo che il contratto dica altro.</p>
+  <h3>Il proprietario può farmi pagare tutte le riparazioni con una clausola del contratto?</h3>
+  <p>L'art. 1609 permette al contratto di definire quali sono le piccole riparazioni. Le altre riparazioni necessarie l'art. 1576 le mette a carico del proprietario: una clausola che le sposta sull'inquilino va letta con attenzione prima di firmare.</p>
+</Articolo>

@@ -9,11 +9,10 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 | --- | --- | --- | --- | --- |
 | Gas, prezzo vulnerabili | `src/data/energia.js` (GAS) | novembre 2026, 1,7901 €/Smc (comunicato del 2 dicembre 2026) | dicembre 2026, entro i primi 2 giorni lavorativi di gennaio 2027 | comunicati stampa ARERA |
 | Luce, prezzo vulnerabili | `src/data/energia.js` (LUCE) e `src/data/stima-casa.js` (LUCE_TRIMESTRI) | ottobre a dicembre 2026, 0,4343 €/kWh | gennaio a marzo 2027, fine dicembre 2026 | comunicati stampa ARERA |
-| Tassi medi mutui | `src/data/tassi.js` | Facile.it, 17 novembre 2026 | metà dicembre 2026 | news mutui Facile.it |
-| Euribor e Eurirs | `src/data/tassi.js` | fixing 10 e 11 novembre 2026 | con i tassi medi | pagine Euribor ed Eurirs |
+| Tassi medi mutui | `src/data/tassi-bce.json` (da `scripts/tassi/scarica.mjs`) | statistiche BCE (MIR, dati Banca d'Italia), ottobre 2026 provvisorio, serie aggiornata il 2 dicembre 2026, scaricata il 9 dicembre | novembre 2026, verso inizio gennaio 2027 | data-api.ecb.europa.eu; procedura in `ops/AGENTI.md` |
 | Decisioni BCE | guida mutuo fisso o variabile e una notizia per decisione | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
 | Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
-| TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026: il 7 dicembre non è sul sito di Cittadinanzattiva (sezione Rifiuti e comunicati controllati); il Sole 24 Ore del 6 dicembre 2026 la cita (344 € nel 2026, più 1,8% sui 338 € del 2025, 107 capoluoghi) senza link. Ricontrollare giovedì 10 dicembre | cittadinanzattiva.it |
+| TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026: il 7 dicembre non è sul sito di Cittadinanzattiva (sezione Rifiuti e comunicati controllati); il Sole 24 Ore del 6 dicembre 2026 la cita (344 € nel 2026, più 1,8% sui 338 € del 2025, 107 capoluoghi) senza link. Il 10 dicembre una ricerca web non trova ancora il rapporto 2026 sul sito di Cittadinanzattiva: lunedì ricontrollare sul sito | cittadinanzattiva.it |
 | Prezzi casa per città | `src/data/prezzi-casa.js` (generato da `scripts/omi/converti.mjs`) | quotazioni OMI, primo semestre 2026 (pubblicate il 16 ottobre 2026), 20 comuni | secondo semestre 2026, atteso verso metà marzo 2027 (i comunicati degli anni scorsi: 15 marzo 2023, 15 marzo 2024, 15 ottobre 2024, 16 ottobre 2026) | comunicati stampa Agenzia delle Entrate; procedura in `ops/AGENTI.md`, sezione OMI |
 | Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
 
@@ -23,7 +22,8 @@ Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e togli
 - Gas, prezzo vulnerabili di dicembre 2026 (ARERA, entro il 5 gennaio 2027).
 - BCE, decisione del 17 dicembre 2026 (seguito di `bce-tassi-fermi-ottobre-2026`).
 - Luce, prezzo vulnerabili da gennaio a marzo 2027 (ARERA, fine dicembre 2026).
-- Legge di bilancio 2027: cosa cambia per bonus casa, detrazioni e casa (Gazzetta Ufficiale, entro il 31 dicembre 2026).
+- Legge di bilancio 2027: cosa cambia per bonus casa, detrazioni e casa (Gazzetta Ufficiale, entro il 31 dicembre 2026). Al 10 dicembre il DDL è ancora all'esame della commissione Bilancio della Camera (votazioni dal 3 dicembre, secondo pmi.it del 4 dicembre): si scrive solo dopo la pubblicazione in Gazzetta.
+- Tassi dei mutui di novembre 2026 (statistiche BCE, inizio gennaio 2027): seguito di `tassi-mutui-ottobre-2026`.
 - Canone TV: scadenza del 31 gennaio 2027 per la dichiarazione di non detenzione (pubblicare a metà gennaio).
 - TARI: Rapporto 2026 di Cittadinanzattiva. Il Sole 24 Ore (6 dicembre 2026) lo cita con 344 € di media; si scrive solo quando il comunicato o il PDF è su cittadinanzattiva.it, e insieme si aggiorna `src/data/tari-2025.js`. Attenzione: il Sole riporta 338 € per il 2025, il comunicato 2025 diceva 340 €; usare i valori del nuovo comunicato e dire che il dato 2025 è stato rivisto, se lo è.
 
@@ -31,21 +31,24 @@ Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e togli
 
 - 2026-11-30: cambio fornitore luce in un giorno; saldo IMU 16 dicembre; BCE tassi fermi il 29 ottobre; prezzo luce da ottobre a dicembre 2026.
 - 2026-12-03: gas, prezzo di riferimento di novembre 2026 (179,01 c€/Smc, più 1,2%).
+- 2026-12-10: tassi dei mutui di ottobre 2026 (fisso oltre 10 anni 3,75%, variabile 3,48%, TAEG 4,16%, dati provvisori BCE del 2 dicembre).
 
 ## Contenuti: coda
 
 Proposte in ordine di priorità. L'agente ne sceglie una per giovedì e aggiorna l'elenco.
 Scritte il 30 novembre 2026: bonus sociale, bolletta dell'acqua, reclamo bolletta, accensione del
-riscaldamento, canone RAI. Scritta il 3 dicembre 2026: riscaldamento centralizzato (`/guida/riscaldamento-centralizzato`).
-1. Spese di manutenzione tra inquilino e proprietario
-2. Assicurazione casa: quando è obbligatoria e cosa copre
-3. Voltura e subentro di luce e gas: costi e tempi
-4. Potenza del contatore della luce: quando aumentarla e quanto costa
+riscaldamento, canone RAI. Scritta il 3 dicembre 2026: riscaldamento centralizzato (`/guida/riscaldamento-centralizzato`). Scritta il 10 dicembre 2026:
+manutenzione della casa in affitto (`/guida/manutenzione-casa-affitto`, artt. 1575 a 1609 c.c. e l. 392/1978 art. 9, letti su Normattiva).
+1. Assicurazione casa: quando è obbligatoria e cosa copre
+2. Voltura e subentro di luce e gas: costi e tempi
+3. Potenza del contatore della luce: quando aumentarla e quanto costa
+4. Caldaia: controlli e manutenzione obbligatori e chi li paga in affitto (DPR 74/2013; la definizione di responsabile dell'impianto non è stata trovata il 10 dicembre, va letta da fonte primaria)
 5. Riscaldamento: zone climatiche dei capoluoghi (serve la tabella del DPR 412/1993 da fonte primaria)
+6. Mutuo: guide sulle ricerche con impressioni (surroga, quanto mutuo con il mio stipendio, spese del mutuo), per la priorità crescita
 
 ## Legale
 
-- Ultimo commit controllato: c28de1c (main al 2 dicembre 2026, PR da 26 a 34 controllate il 3 dicembre)
+- Ultimo commit controllato: 48d9d7e (main al 9 dicembre 2026, PR 35 a 39 controllate il 10 dicembre: migrazioni 9, 10 e 11 con RLS e permessi corretti, nessun segreto, informativa copre visite, soggiorni, import CSV e statistiche aggregate; termini aggiornati con più case e rendimento)
 - Rotazione delle pagine esistenti (due a settimana, in quest'ordine): privacy, termini, chi-siamo,
   tari (classifica e pagine città), affitto-vs-mutuo, mutuo, calcolo-stipendio, controlla-bolletta,
   poi le guide in ordine alfabetico
@@ -53,11 +56,19 @@ riscaldamento, canone RAI. Scritta il 3 dicembre 2026: riscaldamento centralizza
   - Titolare del trattamento non identificato nell'informativa (GDPR art. 13; d.lgs. 70/2003, art. 7). Decisione del proprietario del 9 dicembre: rimandata a quando il sito avrà utenti o prima di comunicati e promozione. Non va riproposta ogni settimana e non blocca le PR.
   - Classifica TARI ripresa per intero dal dossier Cittadinanzattiva: richiesta di permesso preparata il 30 novembre, da inviare dal proprietario. Finché non c'è risposta resta "da sistemare", non bloccante.
   - Procedura per le violazioni dei dati: scritta il 30 novembre in `ops/VIOLAZIONI.md`.
-  - Rotazione: privacy e termini controllati il 3 dicembre 2026; prossime chi-siamo e tari (classifica e pagine città).
+  - Rotazione: sospesa dal 9 dicembre per decisione del proprietario (ultime controllate: privacy e termini il 3 dicembre; prossime chi-siamo e tari quando si riattiva).
   - Risolto il 9 dicembre: base giuridica dei contatti del registro aggiunta all'informativa (§4), etichetta `legale-bloccante` tolta su indicazione del proprietario.
   - Da sistemare: periodo di conservazione dei log di Netlify nell'informativa (§2.10), da ricavare dal DPA di Netlify.
   - Da sistemare (non bloccante): nessuna dichiarazione sui testi preparati con l'IA; l'esenzione dell'AI Act (art. 50, par. 4) richiede un responsabile editoriale identificato, quindi dipende dal titolare. Testo da AI Act da riverificare su EUR-Lex (non raggiunto il 3 dicembre).
   - Codice del consumo, art. 133, c. 1-bis (d.lgs. 176/2026, contratti dal 31 luglio 2026): dopo una riparazione la responsabilità del venditore si estende una volta di 12 mesi. Verificato su Normattiva il 3 dicembre; testo del registro della casa aggiornato.
+
+### Legale: per più avanti
+
+Punti non bloccanti, da non riproporre ogni settimana.
+- (10 dicembre) L'informativa (§5) dice 24 mesi per eventi e pagine viste, ma nessuna migrazione cancella le righe vecchie di `visite` ed `eventi`: serve una cancellazione periodica o un testo diverso (GDPR art. 5, par. 1, lett. e).
+- (10 dicembre) §2.7 "non registriamo indirizzi IP": vero per la tabella `visite`, ma la chiamata arriva a Supabase, che può tenerlo nei log tecnici; aggiungere un rimando ai log del fornitore (GDPR art. 13).
+- (10 dicembre) §2.6 ter "impronta cifrata" del codice di prenotazione: è un hash, non una cifratura; precisione di testo.
+- (10 dicembre, tecnico) In `soggiorni` la policy di inserimento non impone `user_id = auth.uid()`: un client può scrivere una riga con lo `user_id` di un altro account (nessun dato diventa visibile ad altri). Aggiungere la condizione nel `with check`.
 
 ## Search Console (letto dal proprietario o in sessione con browser; gli agenti cloud non vi accedono)
 
@@ -80,7 +91,7 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 ## Da decidere (per il proprietario)
 
 - Export mensile di Search Console (prestazioni e indicizzazione) da caricare nella sessione, finché gli agenti non hanno accesso diretto.
-- Facile.it (tassi mutui e costi casa) non risponde agli agenti (503 e timeout): i quattro link non sono stati verificati il 30 novembre. Se a metà dicembre resta così, i tassi medi non si potranno aggiornare in automatico.
+- Facile.it (costi casa) non risponde agli agenti (503 e timeout). Per i tassi dei mutui il problema è superato: dal 9 dicembre si usano le statistiche BCE (PR 39).
 - `/casa`: dal 1° dicembre ha un h1 statico; resta da decidere se deve stare nei risultati di ricerca (raccomandazione: sì).
 
 ## Qualità: ultimo controllo
@@ -97,13 +108,22 @@ Conseguenze per gli agenti: le pagine stipendio e mutuo per importo sono quelle 
 - 2026-11-30 (sessione con il proprietario): guide e notizie separate. Le 15 guide esistenti erano tutte formative e restano agli stessi URL (nessun redirect); nuova sezione `/notizie` con 4 notizie; 5 guide nuove (bonus sociale, bolletta acqua, reclamo bolletta, accensione riscaldamento, canone RAI); regole e agente Notizie in `ops/AGENTI.md`.
 - 2026-12-01 (sessione con il proprietario, audit): 9 deploy di produzione in 18 ore tra il 30 novembre e il 1° dicembre (135 crediti), raggruppabili in 3; da ora al massimo un deploy al giorno. Guide e notizie erano sparite dall'app con la PR 27 (seconda volta): aggiunto `scripts/controllo-seo.mjs` alla build. Il branch `agenti/setup` della PR 15 già pubblicata faceva leggere file vecchi: cancellato, regola in `ops/AGENTI.md` cambiata (conta la PR aperta, non il branch). /mutuo pubblicava testi del vecchio sito senza fonti (`src/data.js`, eliminato). Limite di deducibilità della previdenza complementare 5.300 € dal 2026 (d.lgs. 252/2005, art. 8, c. 4, verificato su Normattiva). Codice del consumo art. 133 verificato su Normattiva: nel testo in vigore non c'è più il termine di due mesi per la denuncia del difetto; prescrizione 26 mesi (c. 3). Il punto "prezzi idealista di ottobre" è superato dalle quotazioni OMI.
 - 2026-12-03 (giovedì): Contenuti: guida nuova sul riscaldamento centralizzato (d.lgs. 102/2014 art. 9 e 16, art. 1118 c.c., l. 10/1991, l. 392/1978, tutti letti su Normattiva), link da spese condominiali, bolletta gas, accensione riscaldamento e dagli hub. Notizie: gas di novembre (ARERA, 2 dicembre), con GAS aggiornato in `src/data/energia.js`. Revisione indipendente: numeri confermati, 11 formulazioni corrette. Legale: PR 26 a 34 e rotazione privacy e termini; un bloccante (base giuridica dei contatti del registro), corretti termini (funzioni nuove, lettere, disdette), diritto di limitazione nell'informativa, testo della garanzia nel registro.
+- 2026-12-10 (giovedì): nessuna PR aperta, branch `agenti/2026-12-10` da `main` (48d9d7e). Notizie: tassi dei mutui di ottobre 2026 (BCE, 2 dicembre); nessun comunicato ARERA della settimana con effetti su chi paga, legge di bilancio non ancora approvata, rapporto TARI 2026 non trovato sulla fonte primaria. Contenuti: guida nuova manutenzione in affitto, link da spese condominiali. Crescita: title, description, h1 e primo paragrafo delle pagine stipendio per RAL e mutuo per importo; tre testi di post nel registro (nessun social set di SoldiBuoni su Typefully). Revisione indipendente: numeri confermati su API BCE e Normattiva, 6 correzioni (rata annua 375 €, frase sulle offerte tolta, art. 1588, description della guida, differenza di rata calcolata sui valori arrotondati, due post). Legale: nessun bloccante, termini aggiornati, quattro punti in "Legale: per più avanti". Build 536 pagine e controllo SEO ok; 14 pagine aperte con Playwright: 200, un h1, JSON-LD valido, nessun errore in console.
 - 2026-12-07 (lunedì): branch aggiornato con `main` (PR 36 e 37; conflitto solo in `ops/CONTESTO.md`, tenute entrambe le righe). Dati: nessuna voce del calendario in scadenza tranne TARI; Rapporto 2026 Cittadinanzattiva non trovato sulla fonte primaria (solo Sole 24 Ore del 6 dicembre, 344 €): valore lasciato com'è. Facile.it ancora irraggiungibile: i tassi medi di metà dicembre rischiano di non potersi aggiornare. Qualità: nessun errore, nessuna correzione necessaria. Nessun numero cambiato, quindi nessuna revisione indipendente da fare.
 
 ## Crescita
 
 - 2026-12-09: il proprietario ha spostato la priorità sulla crescita: controllo legale leggero, agente Crescita il giovedì (SEO sulle pagine con impressioni, bozze di post su Typefully). Prossimo lavoro: pagine e strumenti sui mutui, tema con più ricerche.
-- Social set di SoldiBuoni su Typefully: nessuno (il 9 dicembre l'unico account collegato è La View, 366918, da non usare). Finché il proprietario non collega un account di SoldiBuoni, le bozze si scrivono qui.
+- Social set di SoldiBuoni su Typefully: nessuno (il 9 e il 10 dicembre l'unico account collegato è La View, 366918, da non usare). Finché il proprietario non collega un account di SoldiBuoni, le bozze si scrivono qui.
 - Bozze del 9 dicembre 2026, saldo IMU (fonti: legge 160/2019, art. 1, c. 762; notizia `/notizie/saldo-imu-16-dicembre-2026`):
   1. «Saldo IMU entro mercoledì 16 dicembre. Paga chi ha una seconda casa, una casa in affitto o un'abitazione principale A/1, A/8 o A/9. Si usano le aliquote 2026 che il tuo Comune ha pubblicato entro il 28 ottobre, meno quanto versato a giugno. Calcolo e codici F24: https://soldibuoni.it/notizie/saldo-imu-16-dicembre-2026 (la redazione)»
   2. «L'acconto IMU di giugno si calcola con le aliquote dell'anno prima, il saldo di dicembre con quelle nuove. Se il Comune ha cambiato un'aliquota, tutta la differenza dell'anno finisce nella rata del 16 dicembre. Come si calcola, con un esempio: https://soldibuoni.it/guida/imu»
   3. «Codici F24 per il saldo IMU del 16 dicembre: 3918 per seconde case e altri fabbricati, 3912 per l'abitazione principale di lusso (A/1, A/8, A/9). Se paghi in ritardo c'è il ravvedimento operoso, con sanzione ridotta. Promemoria della scadenza nell'app: https://soldibuoni.it/casa»
+- 2026-12-10, pagine toccate per la SEO (misurare dalla lettura di Search Console di metà gennaio 2027, confronto con le 4 settimane prima del deploy):
+  - `/calcolo-stipendio/<RAL>-euro-lordi` (47 pagine, modello `[lordo].astro`): title con "RAL" ("RAL 26.000 euro lordi: quanti sono netti? 1.614 € al mese (2026)"), description con netto a 13 e 14 mensilità e addizionali, h1 "RAL di X euro lordi: quanti sono netti al mese", nuovo primo paragrafo con la risposta e la convenzione dichiarata.
+  - `/mutuo/<importo>-euro` (25 pagine, modello `[slug].astro`, solo pagine per importo): title "Mutuo 200.000 euro: rata da 919 € al mese, interessi e stipendio", description con la forma "200 mila euro" e le rate a 30 e 20 anni, h1 "Mutuo di X euro: rata, interessi e stipendio", lead con la RAL necessaria a 30 anni.
+- Testi dei post del 10 dicembre 2026 (da caricare su Typefully quando c'è l'account di SoldiBuoni; verificati dal revisore):
+  1. «Nei nuovi mutui per la casa firmati in Italia a ottobre 2026 il tasso fisso medio oltre 10 anni è stato del 3,75%, contro il 3,35% di ottobre 2025 (Banca d'Italia, statistiche BCE, dati provvisori pubblicati il 2 dicembre). Su 150.000 euro in 25 anni sono circa 31 euro di rata in più al mese (nostro calcolo). https://soldibuoni.it/notizie/tassi-mutui-ottobre-2026 (la redazione)»
+  2. «Saldo IMU entro mercoledì 16 dicembre. Si calcola con le aliquote 2026 del tuo Comune pubblicate sul sito del Dipartimento delle Finanze, meno l'acconto di giugno (legge 160/2019, art. 1, c. 762). Codici F24: 3918 per seconde case e altri fabbricati, 3912 per l'abitazione principale A/1, A/8 e A/9. Guida e calcolo: https://soldibuoni.it/guida/imu (la redazione)»
+  3. «In una casa in affitto paghi la piccola manutenzione dovuta all'uso; le altre riparazioni spettano al proprietario, anche quelle per vecchiaia degli impianti (codice civile, artt. 1576 e 1609). Se i lavori del proprietario durano più di 20 giorni e più di un sesto della durata dell'affitto, hai diritto a una riduzione del canone (art. 1584). https://soldibuoni.it/guida/manutenzione-casa-affitto (la redazione)»
+- Idee per la settimana dopo: link dalle pagine mutuo per importo alla notizia sui tassi e a `/tassi-mutui`; stesse modifiche di title e primo paragrafo sulle pagine mutuo per importo e durata e su `/mutuo/stipendio-<netto>-euro` se Search Console mostra impressioni; notizia sulla decisione BCE del 17 dicembre il giorno dopo (esecuzione del giovedì 17 o sessione dedicata); dati delle visite: gli agenti cloud non leggono /statistiche (serve l'accesso amministratore), il proprietario può riportare qui le pagine più viste.
