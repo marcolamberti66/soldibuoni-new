@@ -20,6 +20,7 @@ const notizie = NOTIZIE.slice(0, 4);
   <div class="casa-slot"><CasaApp client:only="react" /></div>
   <noscript><div class="wrap" style="padding:64px 0">Per usare “La tua casa” serve JavaScript attivo.</div></noscript>
   <aside class="casa-leggi" aria-label="Guide e notizie">
+    <p class="casa-leggi-cos">La tua casa è l'app gratuita di SoldiBuoni per le spese di casa e dell'appartamento: legge le bollette, avvisa prima delle scadenze, tiene condominio, mutuo o affitto e le spese divise. <a href="/app-spese-casa">Cosa fa l'app e come si installa</a>.</p>
     <div class="casa-leggi-scad"><Settimana variante="app" /></div>
     <div class="casa-leggi-in">
       <div>
@@ -44,6 +45,8 @@ const notizie = NOTIZIE.slice(0, 4);
   .casa-h1-statico { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .casa-leggi { border-top: 1px solid var(--line); background: var(--paper-2); padding: 40px clamp(20px, 4vw, 40px) calc(var(--tab-h, 72px) + 40px); }
   @media (min-width: 900px) { .casa-leggi { padding: 48px 40px 56px calc(220px + 40px); } }
+  .casa-leggi-cos { max-width: 760px; font-size: 15px; color: var(--ink-2); margin-bottom: 24px; }
+  .casa-leggi-cos a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
   .casa-leggi-scad { max-width: 1100px; margin-bottom: 28px; }
   .casa-leggi-in { max-width: 1100px; display: grid; gap: 36px; }
   @media (min-width: 900px) { .casa-leggi-in { grid-template-columns: 1fr 1.4fr; gap: 56px; } }

@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CasaEsempioDisegno from '../components/CasaEsempioDisegno.jsx';
+import { casaEsempio } from '../casa/esempio.js';
+import { vociCosto } from '../casa/cruscotto.js';
+import { eur } from '../casa/model.js';
+import '../styles/casa-stima.css';
+
+// Pagina che spiega l'app "La tua casa" a chi la cerca su Google ("app gestione spese casa",
+// "app spese appartamento", "app bollette casa"). L'app vera sta su /casa: qui il testo è
+// tutto HTML statico. In cima c'è il disegno della casa di esempio (src/casa/esempio.js),
+// con le voci calcolate in fase di build.
+const esempio = casaEsempio();
+const { voci } = vociCosto(esempio);
+const totaleMese = voci.reduce((t, v) => t + v.mensile, 0);
+
+const funzioni = [
+  ['Legge le bollette al posto tuo', 'Carichi il PDF o la foto di una bolletta di luce, gas o acqua, di una rata o di un riparto del condominio, di un avviso TARI, di un F24 o del piano del mutuo. L\'app legge importo, periodo, consumi e scadenza. Non devi ricopiare niente.'],
+  ['Mette le spese della casa in un posto solo', 'Mutuo o affitto, condominio, utenze, internet, TARI, IMU, assicurazione e manutenzione diventano i piani della casa disegnata, alti quanto pesano sul mese. Vedi quanto costa la casa al mese e all\'anno, voce per voce.'],
+  ['Ti avvisa prima delle scadenze', 'Il calendario raccoglie rate, bollette da pagare e scadenze fiscali della casa. Se vuoi, ricevi un\'email ogni lunedì con quello che esce nella settimana e una notifica sul telefono il giorno della scadenza.'],
+  ['Confronta ogni bolletta', 'Il consumo si confronta con lo stesso periodo dell\'anno prima. Il prezzo al kWh o al metro cubo si confronta con il prezzo di riferimento pubblicato da ARERA. Le anomalie compaiono nella schermata Casa, sotto il disegno.'],
+  ['Divide le spese con chi vive con te', 'Una casa si condivide con il coinquilino o con il partner: ognuno la apre dal suo telefono, una bolletta caricata da uno compare a tutti. Le quote si dividono in parti uguali, in proporzione al reddito o con importi diversi.'],
+  ['Tiene il registro della casa', 'Apparecchi con modello, numero di serie e garanzia, manutenzioni periodiche come la caldaia, contratti con il preavviso di disdetta, contatti dei tecnici. Ci sono anche lettere pronte per disdette e reclami.'],
+  ['Funziona anche con più case', 'Seconda casa, casa in affitto lungo o affitto breve: ogni casa ha le sue spese. Per le case in affitto l\'app calcola il rendimento e tiene i soggiorni, senza dati degli ospiti.'],
+];
+
+const perChi = [
+  ['Chi ha un appartamento con il mutuo', 'rata, condominio, utenze, IMU se non è prima casa, e gli interessi da portare nel 730.'],
+  ['Chi è in affitto', 'canone, utenze intestate, TARI e la parte di condominio che spetta all\'inquilino.'],
+  ['Coinquilini e coppie', 'chi ha pagato cosa e chi deve a chi, senza un foglio di calcolo a parte.'],
+  ['Chi affitta una seconda casa', 'spese, incassi e rendimento netto, casa per casa.'],
+];
+
+const faq = [
+  ['L\'app è gratuita?', 'Sì. Non ci sono abbonamenti, pubblicità o link di affiliazione, e SoldiBuoni non riceve compensi da fornitori di luce, gas o internet. Le regole sono nei termini del servizio.'],
+  ['Si scarica dall\'App Store o da Google Play?', 'No. La tua casa è un\'app web: si apre dal browser e si installa sulla schermata Home del telefono, da Safari su iPhone e da Chrome su Android. Una volta installata si apre come le altre app e manda le notifiche.'],
+  ['Serve un account?', 'No. Senza account i dati restano solo sul tuo telefono o computer. Con un account, che si crea con l\'email e un codice senza password, la casa si sincronizza tra i tuoi dispositivi e si può condividere.'],
+  ['Funziona per le spese del condominio?', 'Sì. Puoi caricare le rate e il riparto che manda l\'amministratore: l\'app legge gli importi e le scadenze delle rate. Ogni addebito si confronta con la media dei precedenti.'],
+  ['Dove finiscono i miei dati?', 'Con l\'account, le spese della casa stanno su un database in Unione Europea. Il documento che carichi viene letto e non viene salvato da noi. Puoi scaricare tutti i dati o cancellare l\'account dall\'app. I dettagli sono nell\'informativa privacy.'],
+];
+
+const schema = [
+  { '@type': 'WebApplication', name: 'SoldiBuoni · La tua casa', url: 'https://soldibuoni.it/casa', applicationCategory: 'FinanceApplication', operatingSystem: 'Web, iOS, Android', inLanguage: 'it-IT',
+    description: 'App gratuita per gestire le spese di casa e dell\'appartamento: lettura automatica delle bollette, scadenzario con avvisi, condominio, mutuo o affitto, spese divise tra conviventi.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } },
+  { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'App per le spese di casa', item: 'https://soldibuoni.it/app-spese-casa' },
+  ] },
+];
+---
+<Layout
+  title="App per gestire le spese di casa e dell'appartamento, gratis | SoldiBuoni"
+  description="La tua casa è un'app gratuita per le spese dell'appartamento: legge le bollette da PDF o foto, avvisa prima delle scadenze, tiene condominio, mutuo e affitto. Senza pubblicità."
+  schema={schema}
+>
+  <section class="wrap asc-top">
+    <div class="asc-tav">
+      <CasaEsempioDisegno client:visible voci={voci} titolo={esempio.casa.titolo} />
+      <p class="asc-cap">Casa di esempio: {eur(totaleMese)} al mese. Cifre inventate, costruite sui prezzi di riferimento ARERA e sui consumi del cliente tipo. <a href="/casa?esempio">Apri la casa di esempio nell'app</a>.</p>
+    </div>
+    <div class="asc-head">
+      <p class="eyebrow">App gratuita · senza pubblicità · senza affiliazioni</p>
+      <h1 class="display asc-t">App per gestire<br /><em>le spese di casa.</em></h1>
+      <p class="asc-s">La tua casa è l'app gratuita di SoldiBuoni che tiene in un posto solo le spese di un appartamento o di una casa: bollette di luce, gas e acqua, condominio, mutuo o affitto, TARI e IMU. Carichi la bolletta in PDF o in foto, l'app la legge e ti avvisa prima della scadenza.</p>
+      <div class="asc-cta">
+        <a href="/casa" class="btn btn-ink btn-lg">Crea la tua casa <span aria-hidden="true">→</span></a>
+        <a href="/casa?esempio" class="asc-link">Guarda la casa di esempio</a>
+      </div>
+      <p class="asc-n">Si usa dal browser e si installa sul telefono. Non serve uno store e non serve una password.</p>
+    </div>
+  </section>
+
+  <section class="wrap asc-sez" aria-labelledby="asc-cosa">
+    <h2 id="asc-cosa" class="display asc-h2">Cosa fa l'app</h2>
+    <ol class="asc-f">
+      {funzioni.map(([t, d], i) => <li><span class="asc-i">{String(i + 1).padStart(2, '0')}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+    </ol>
+  </section>
+
+  <section class="wrap asc-sez asc-due" aria-labelledby="asc-diff">
+    <div>
+      <h2 id="asc-diff" class="display asc-h2">Cosa cambia rispetto a un'app di budget</h2>
+    </div>
+    <div class="asc-testo">
+      <p>Le app di budget chiedono di registrare a mano ogni spesa e di dividerla in categorie. La tua casa parte dai documenti che arrivano già: bollette, rate, avvisi. L'unità di misura è la casa, con le sue voci fisse e le sue scadenze.</p>
+      <p>Le app dei comparatori e dei fornitori mostrano le bollette per proporti un'offerta. SoldiBuoni non vende offerte e non è pagato dai fornitori: il confronto si fa con i prezzi di riferimento ARERA, che sono pubblici. Come lavoriamo è scritto nella pagina <a href="/metodo">Metodo e correzioni</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap asc-sez" aria-labelledby="asc-chi">
+    <h2 id="asc-chi" class="display asc-h2">Per chi è</h2>
+    <ul class="asc-chi">
+      {perChi.map(([t, d]) => <li><b>{t}:</b> {d}</li>)}
+    </ul>
+  </section>
+
+  <section class="wrap asc-sez asc-due" aria-labelledby="asc-inst">
+    <div>
+      <h2 id="asc-inst" class="display asc-h2">Come si installa sul telefono</h2>
+    </div>
+    <div class="asc-testo">
+      <p><b>iPhone:</b> apri <a href="/casa">soldibuoni.it/casa</a> con Safari, tocca Condividi e poi Aggiungi alla schermata Home.</p>
+      <p><b>Android:</b> apri la stessa pagina con Chrome, tocca il menu e scegli Installa app o Aggiungi a schermata Home.</p>
+      <p>Sul computer si usa dal browser, senza installare niente. <button type="button" class="asc-btn" data-app-apri="landing">Mostra i passaggi per il tuo telefono</button></p>
+    </div>
+  </section>
+
+  <section class="wrap asc-sez asc-faq" aria-labelledby="asc-faq">
+    <h2 id="asc-faq" class="asc-fh">Domande frequenti</h2>
+    {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <p class="asc-g">Per capire le singole voci: <a href="/guida/costi-casa">tutte le spese fisse di una casa</a>, <a href="/guida/spese-condominiali">come si dividono le spese condominiali</a>, <a href="/scadenze-casa">il calendario delle scadenze della casa</a>. Per una prova senza app: <a href="/controlla-bolletta">controlla una bolletta</a> o <a href="/dividi">dividi le spese</a>.</p>
+    <a href="/casa" class="btn btn-ink">Crea la tua casa <span aria-hidden="true">→</span></a>
+  </section>
+</Layout>
+
+<style>
+  .asc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 72px); align-items: start; padding-top: clamp(24px, 4vw, 56px); padding-bottom: 40px; }
+  .asc-tav { max-width: 480px; width: 100%; justify-self: center; }
+  .asc-cap { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+  .asc-cap a, .asc-testo a, .asc-g a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+  .asc-head { padding-top: clamp(0px, 4vw, 56px); }
+  .asc-t { font-size: clamp(44px, 6.5vw, 84px); line-height: .95; margin: 14px 0 18px; }
+  .asc-t em { color: var(--brass); }
+  .asc-s { font-size: 18px; max-width: 580px; margin-bottom: 26px; }
+  .asc-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .asc-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .asc-n { font-size: 14px; color: var(--ink-3); margin-top: 16px; }
+  .asc-sez { padding-top: 56px; padding-bottom: 8px; max-width: 1100px; }
+  .asc-h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.02; margin-bottom: 22px; }
+  .asc-f { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 40px; }
+  .asc-f li { display: grid; grid-template-columns: 40px 1fr; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .asc-i { font-size: 13px; letter-spacing: .08em; color: var(--brass); padding-top: 4px; }
+  .asc-f h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .asc-f p { font-size: 15.5px; }
+  .asc-due { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; border-top: 1px solid var(--line); margin-top: 40px; }
+  .asc-testo p { font-size: 16px; margin-bottom: 14px; max-width: 620px; }
+  .asc-chi { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 760px; }
+  .asc-chi li { font-size: 16px; padding-left: 18px; position: relative; }
+  .asc-chi li::before { content: ''; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--brass); }
+  .asc-chi b { color: var(--ink); }
+  .asc-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; cursor: pointer; }
+  .asc-faq { max-width: 860px; padding-bottom: 96px; }
+  .asc-fh { font-family: var(--f-display); font-size: 30px; font-weight: 400; margin-bottom: 12px; }
+  .asc-faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .asc-faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .asc-faq details p { margin-top: 10px; }
+  .asc-g { margin: 28px 0 22px; font-size: 15px; }
+  @media (max-width: 860px) {
+    .asc-top { grid-template-columns: 1fr; gap: 12px; }
+    .asc-tav { max-width: 340px; }
+    .asc-due { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>

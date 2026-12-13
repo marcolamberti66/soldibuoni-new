@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { TASSI } from './src/data/tassi.js';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
-const DATE = { '/': '2026-12-08', '/casa': '2026-12-08', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-09', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
+const DATE = { '/': '2026-12-13', '/casa': '2026-12-13', '/app-spese-casa': '2026-12-13', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-09', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
   '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-12-09', '/tassi-mutui': '2026-12-09', '/spese-acquisto-casa': '2026-12-09', '/famiglia': '2026-11-27',
   '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-09', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-09' };
 for (const f of readdirSync('./src/pages/guida')) {
@@ -59,7 +59,7 @@ export default defineConfig({
         item.url = u;
         const d = dataPer(p || '/');
         if (d) item.lastmod = d;
-        item.priority = p === '' || p === '/' ? 1.0 : /^\/(casa|guida|notizie|bollette|tasse-casa|costi-casa|famiglia|tari)$/.test(p) ? 0.9 : /^\/(guida|tari)\//.test(p) ? 0.8 : /^\/notizie\//.test(p) ? 0.7 : /^\/(mutuo|affitto-vs-mutuo|calcolo-stipendio)\//.test(p) ? 0.5 : 0.7;
+        item.priority = p === '' || p === '/' ? 1.0 : /^\/(casa|app-spese-casa|guida|notizie|bollette|tasse-casa|costi-casa|famiglia|tari)$/.test(p) ? 0.9 : /^\/(guida|tari)\//.test(p) ? 0.8 : /^\/notizie\//.test(p) ? 0.7 : /^\/(mutuo|affitto-vs-mutuo|calcolo-stipendio)\//.test(p) ? 0.5 : 0.7;
         return item;
       },
     }),
