@@ -8,6 +8,9 @@
 //
 // Uso:   node scripts/omi/scarica.mjs 20261
 //        (semestre nel formato AAAAS: 20261 = primo semestre 2026)
+//        node scripts/omi/scarica.mjs 20261 capoluoghi
+//        (secondo argomento facoltativo: elenco scripts/omi/<nome>.json,
+//        file ops/omi/omi-<nome>-<semestre>.csv; senza, comuni.json)
 // Esce:  ops/omi/omi-<semestre>.csv, stesso tracciato del file VALORI
 //        delle "Forniture dati OMI" (separatore ; e virgola decimale),
 //        così converti.mjs legge indifferentemente questo file o il CSV
@@ -30,6 +33,8 @@ if (!/^20\d\d[12]$/.test(semestre || '')) {
   process.exit(1);
 }
 const anno = semestre.slice(0, 4), sem = semestre.slice(4);
+const elenco = process.argv[3] || 'comuni';
+if (!/^[a-z-]+$/.test(elenco)) { console.error('Nome elenco non valido'); process.exit(1); }
 
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
 async function leggi(url, tipo = 'text') {
@@ -57,7 +62,7 @@ function righeTabella(html) {
   return out;
 }
 
-const comuni = JSON.parse(await readFile(join(QUI, 'comuni.json'), 'utf8'));
+const comuni = JSON.parse(await readFile(join(QUI, `${elenco}.json`), 'utf8'));
 const intestazione = 'Comune_amm;Comune_descrizione;Fascia;Zona;LinkZona;Descr_Tipologia;Stato;Stato_prev;Compr_min;Compr_max;Sup_NL_compr;Loc_min;Loc_max;Sup_NL_loc';
 const righe = [];
 const problemi = [];
@@ -82,7 +87,7 @@ for (const c of comuni) {
   console.log(`${c.nome}: ${zone.length} zone, ${n} righe residenziali`);
 }
 
-const file = join(RADICE, 'ops', 'omi', `omi-${semestre}.csv`);
+const file = join(RADICE, 'ops', 'omi', elenco === 'comuni' ? `omi-${semestre}.csv` : `omi-${elenco}-${semestre}.csv`);
 await mkdir(dirname(file), { recursive: true });
 await writeFile(file, `# Agenzia delle Entrate - OMI, quotazioni ${sem === '1' ? 'primo' : 'secondo'} semestre ${anno}, residenziale. Scaricato da GEOPOI il ${new Date().toISOString().slice(0, 10)}. Licenza CC-BY 4.0.\n${intestazione}\n${righe.join('\n')}\n`);
 console.log(`\nScritto ${file}: ${righe.length} righe.`);

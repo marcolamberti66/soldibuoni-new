@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { TARI, FONTE_TARI } from '../../data/tari-2025.js';
+import { capoluogo } from '../../lib/capoluoghi.js';
 
 export function getStaticPaths() {
   return TARI.map((t) => ({ params: { citta: t.slug } }));
@@ -27,6 +28,7 @@ const sopraSotto = Math.abs(diffPct) < 3 ? 'in linea con la media nazionale' : d
 const vicine = ordinate.filter((x) => x.slug !== t.slug && x.area === t.area).sort((a, b) => Math.abs(a.t25 - t.t25) - Math.abs(b.t25 - t.t25)).slice(0, 4);
 const maxBar = ordinate[0].t25;
 const url = `https://soldibuoni.it/tari/${t.slug}`;
+const haDati = !!capoluogo(t.slug);
 
 const title = `TARI ${t.citta} 2025: quanto paga una famiglia | SoldiBuoni`;
 const description = `A ${t.citta} una famiglia di 3 persone in 100 m² paga ${eur(t.t25)} € di TARI l'anno (${pct(t.var)} sul 2024). Confronto con media italiana e altre città.`;
@@ -119,6 +121,8 @@ const schema = [
             ))}
           </tbody>
         </table>
+
+        {haDati && <p>Addizionali IRPEF, IMU sulla seconda casa e prezzi delle case di {t.citta} sono nella <a href={`/dati/citta/${t.slug}`}>scheda dei dati di {t.citta}</a>.</p>}
 
         <h2>Perché la tua TARI può essere diversa</h2>
         <p>Il numero di questa pagina è quello di una <strong>famiglia tipo</strong>: tre persone in una casa di proprietà di 100 m². Serve a confrontare le città, non a sapere quanto pagherai tu. Il Comune di {t.citta} calcola la TARI con due parti:</p>

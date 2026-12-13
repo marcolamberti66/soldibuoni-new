@@ -1,0 +1,120 @@
+---
+// Scheda di un capoluogo con i numeri delle pagine /dati: addizionali IRPEF, IMU sulla seconda casa,
+// anni di reddito per una casa di 80 m², TARI. Calcoli in src/lib/capoluoghi.js.
+import Layout from '../../../layouts/Layout.astro';
+import '../../../styles/dati.css';
+import { CAPOLUOGHI, capoluogo, addizionali, datiAddizionale, aliquotaMassima, imuSecondaCasa, anniPerCasa, classificaAddizionali, classificaImu, classificaAnni, posizione, REDDITI_ESEMPIO, MQ_CASA } from '../../../lib/capoluoghi.js';
+import { FONTE_ADDIZIONALI } from '../../../data/addizionali-comunali.js';
+import { FONTE_IMU } from '../../../data/imu-capoluoghi.js';
+import { FONTE_RENDITE } from '../../../data/rendite-capoluoghi.js';
+import { REDDITI_CAPOLUOGHI, FONTE_REDDITI } from '../../../data/redditi-capoluoghi.js';
+import { FONTE_OMI_CAPOLUOGHI } from '../../../data/prezzi-capoluoghi.js';
+import { TARI, FONTE_TARI } from '../../../data/tari-2025.js';
+import { carrelloCasa, meseTesto } from '../../../lib/inflazione-casa.js';
+import { eur } from '../../../data/energia.js';
+
+export function getStaticPaths() {
+  return CAPOLUOGHI.map((c) => ({ params: { citta: c.slug } }));
+}
+const { citta } = Astro.params;
+const c = capoluogo(citta);
+const N = CAPOLUOGHI.length;
+const add = Object.fromEntries(REDDITI_ESEMPIO.map((r) => [r, addizionali(citta, r)]));
+const d = datiAddizionale(citta);
+const lAdd = classificaAddizionali(30000), posAdd = posizione(lAdd, citta);
+const imu = imuSecondaCasa(citta);
+const lImu = classificaImu(), posImu = posizione(lImu, citta);
+const anni = anniPerCasa(citta);
+const lAnni = classificaAnni(), posAnni = posizione(lAnni, citta);
+const red = REDDITI_CAPOLUOGHI[citta];
+const tari = TARI.find((t) => t.slug === citta);
+const inf = carrelloCasa();
+const pct = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 3 }) + '%';
+const a1 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const p1 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const rango = (pos, tot, alto, basso, da) => (pos <= 10 ? `tra le dieci ${alto}` : pos > tot - 10 ? `tra le dieci ${basso}` : `${pos}ª su ${tot} ${da}`);
+const vicine = CAPOLUOGHI.filter((x) => x.regione === c.regione && x.slug !== citta);
+const url = `https://soldibuoni.it/dati/citta/${citta}`;
+const descr = [
+  `Addizionali IRPEF ${eur(add[30000].totale)} € su 30.000 €`,
+  imu?.imuDisposizione ? `IMU seconda casa ${eur(imu.imuDisposizione)} €` : null,
+  anni ? `${a1(anni.anniLordo)} anni di reddito per ${MQ_CASA} m²` : null,
+].filter(Boolean).join(', ');
+const schema = [
+  { '@type': 'WebPage', '@id': url, name: `${c.nome}: tasse e costi della casa`, url, inLanguage: 'it-IT', publisher: { '@id': 'https://soldibuoni.it/#org' }, about: { '@type': 'City', name: c.nome } },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: 'https://soldibuoni.it/dati' },
+    { '@type': 'ListItem', position: 3, name: c.nome, item: url } ] },
+];
+---
+<Layout title={`${c.nome}: addizionali IRPEF, IMU e prezzo della casa in numeri | SoldiBuoni`} description={`I numeri della casa a ${c.nome}: ${descr}. Confronto con gli altri ${N - 1} capoluoghi, con le fonti.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/dati">Dati</a> <span aria-hidden="true">/</span> {c.nome}</nav>
+    <p class="eyebrow">{c.nome} · {c.regione}</p>
+    <h1 class="display dt-t">La casa a <em>{c.nome}</em><br />in numeri</h1>
+    <p class="dt-s">A {c.nome} un reddito imponibile di 30.000 € paga <strong>{eur(add[30000].totale)} € di addizionali IRPEF</strong> l'anno{imu?.imuDisposizione ? <>, una seconda casa di {MQ_CASA} m² sfitta paga circa <strong>{eur(imu.imuDisposizione)} € di IMU</strong></> : ''}{anni ? <> e per comprare {MQ_CASA} m² servono <strong>{a1(anni.anniLordo)} anni</strong> di reddito medio da lavoro dipendente</> : ''}. Sono nostri calcoli su dati pubblici, con il confronto tra i {N} capoluoghi di provincia.</p>
+
+    <div class="dt-num" role="list">
+      <div role="listitem"><span class="dt-k">Addizionali IRPEF</span><span class="dt-v num">{eur(add[30000].totale)} €</span><span class="dt-d">su 30.000 € di reddito, {rango(posAdd, lAdd.length, 'più alte', 'più basse', 'dalla più alta')}</span></div>
+      <div role="listitem"><span class="dt-k">IMU seconda casa</span><span class="dt-v num">{imu?.imuDisposizione ? `${eur(imu.imuDisposizione)} €` : imu?.esclusa ? '—' : pct(imu.disposizione)}</span><span class="dt-d">{imu?.imuDisposizione ? `${MQ_CASA} m² sfitta, ${rango(posImu, lImu.length, 'più alte', 'più basse', 'dalla più alta')}` : imu?.esclusa ? 'IMU non applicata' : 'aliquota per la casa sfitta'}</span></div>
+      <div role="listitem"><span class="dt-k">Anni di reddito per {MQ_CASA} m²</span><span class="dt-v num">{anni ? a1(anni.anniLordo) : '—'}</span><span class="dt-d">{anni ? `${eur(anni.prezzo)} € di valore medio, ${rango(posAnni, lAnni.length, 'più care', 'meno care', 'dalla più cara')}` : 'dato non disponibile'}</span></div>
+    </div>
+
+    <h2 class="dt-h2">Addizionali IRPEF {FONTE_ADDIZIONALI.anno}</h2>
+    <p class="dt-p">{d.nonApplica ? `${c.nome} non applica l'addizionale comunale.` : <>L'addizionale comunale di {c.nome} è {d.scaglioni.length > 1 ? <>a scaglioni, dallo {pct(Math.min(...d.scaglioni.map((s) => s[1])))} al {pct(aliquotaMassima(d))}</> : <>dello {pct(aliquotaMassima(d))}</>}{d.esenzione ? <>, con esenzione per i redditi imponibili fino a {eur(d.esenzione)} €</> : ', senza soglia di esenzione'}. {d.anno < FONTE_ADDIZIONALI.anno ? `Per il ${FONTE_ADDIZIONALI.anno} il comune non ha pubblicato una nuova delibera: valgono le aliquote del ${d.anno}.` : d.delibera?.numero ? `Delibera n. ${d.delibera.numero} del ${d.delibera.data}.` : ''}</>} L'addizionale regionale è quella della regione {c.regione}.</p>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <thead><tr><th>Reddito imponibile</th><th class="num">Comunale</th><th class="num">Regionale</th><th class="num">Totale</th></tr></thead>
+        <tbody>{REDDITI_ESEMPIO.map((r) => <tr><td>{eur(r)} €</td><td class="num">{eur(add[r].comunale)} €</td><td class="num">{eur(add[r].regionale)} €</td><td class="num"><strong>{eur(add[r].totale)} €</strong></td></tr>)}</tbody>
+      </table>
+    </div>
+    {red && <p class="dt-note">Nelle dichiarazioni dei redditi {FONTE_REDDITI.annoImposta} chi ha pagato l'addizionale comunale a {c.nome} ha versato in media {eur(red.addizionaleComunaleMedia)} € (Dipartimento delle Finanze, nostro calcolo).</p>}
+    <p class="dt-p"><a href="/dati/addizionale-irpef">La classifica di tutti i capoluoghi</a> · <a href="/calcolo-stipendio">calcola il tuo stipendio netto</a></p>
+
+    <h2 class="dt-h2">IMU sulla seconda casa</h2>
+    {imu?.esclusa ? <p class="dt-p">A {c.nome} {imu.esclusa}.</p> : (
+      <>
+        <p class="dt-p">Per un'abitazione che non è abitazione principale e non è affittata l'aliquota IMU è <strong>{pct(imu.disposizione)}</strong>{imu.concordato !== imu.disposizione ? <>; se è affittata a canone concordato a chi ci abita è {pct(imu.concordato)}, con la riduzione di legge al 75%</> : <>; se è affittata a canone concordato si applica la riduzione di legge al 75%</>}.{imu.nota && ` Nel prospetto: ${imu.nota}.`} {imu.annoProspetto < FONTE_IMU.anno ? `Il comune non ha pubblicato il prospetto ${FONTE_IMU.anno}: valgono le aliquote del ${imu.annoProspetto}.` : ''}</p>
+        {imu.imuDisposizione && <p class="dt-p">Con la rendita catastale media delle abitazioni di {c.nome}, una casa di {MQ_CASA} m² ha una rendita di circa {eur(imu.rendita)} € e paga <strong>{eur(imu.imuDisposizione)} € l'anno se sfitta</strong> e {eur(imu.imuConcordato)} € se affittata a canone concordato (nostro calcolo).</p>}
+        <p class="dt-p"><a href={imu.url} rel="noopener nofollow">Prospetto delle aliquote del comune</a> · <a href="/dati/imu-seconda-casa">la classifica dei capoluoghi</a> · <a href="/guida/imu">guida all'IMU</a></p>
+      </>
+    )}
+
+    <h2 class="dt-h2">Quanti anni di stipendio per una casa</h2>
+    {anni ? (
+      <>
+        <p class="dt-p">Il valore medio di un'abitazione civile a {c.nome} è {eur(anni.prezzoMq)} € al m² (quotazioni OMI, {FONTE_OMI_CAPOLUOGHI.periodo}): {eur(anni.prezzo)} € per {MQ_CASA} m². Il reddito medio da lavoro dipendente dichiarato in città è {eur(anni.reddito)} € l'anno. Servono quindi <strong>{a1(anni.anniLordo)} anni di reddito</strong>, {a1(anni.anniNetto)} anni di stipendio netto stimato ({eur(anni.netto)} € l'anno).</p>
+        <p class="dt-p">Un affitto di {MQ_CASA} m² al canone medio OMI costa circa {eur(anni.affittoMese)} € al mese, il {Math.round(anni.quotaAffittoNetto * 100)}% di quello stipendio netto.</p>
+        <p class="dt-p"><a href="/dati/anni-stipendio-casa">La classifica dei capoluoghi</a> · <a href="/mutuo">simula la rata del mutuo</a></p>
+      </>
+    ) : <p class="dt-p">Per {c.nome} non abbiamo ancora un valore medio OMI con abbastanza zone quotate.</p>}
+
+    {tari && (<>
+      <h2 class="dt-h2">TARI</h2>
+      <p class="dt-p">Per una famiglia di tre persone in una casa di 100 m² la TARI 2025 a {c.nome} è {eur(tari.t25)} € l'anno ({FONTE_TARI.nome}). <a href={`/tari/${tari.slug}`}>TARI a {c.nome}</a>.</p>
+    </>)}
+
+    <h2 class="dt-h2">Inflazione della casa</h2>
+    <p class="dt-p">In Italia a {meseTesto(inf.mese)} le spese correnti della casa costano il {p1(inf.proprietario.variazione)} in più di un anno prima, contro un'inflazione generale del {p1(inf.generale)}. È un dato nazionale: <a href="/dati/inflazione-casa">l'inflazione della casa mese per mese</a>.</p>
+
+    <aside class="dt-box" aria-labelledby="cita">
+      <h2 id="cita">Per giornali, blog e social</h2>
+      <p>Puoi riprendere questi numeri citando la fonte con un link a questa pagina.</p>
+      <p class="dt-cit">Fonte: elaborazione SoldiBuoni.it su dati Dipartimento delle Finanze, Agenzia delle Entrate e ISTAT, {url}</p>
+    </aside>
+
+    {vicine.length > 0 && <><h2 class="dt-h2">Altri capoluoghi in {c.regione}</h2><p class="dt-reg">{vicine.map((x, i) => <>{i > 0 && ' · '}<a href={`/dati/citta/${x.slug}`}>{x.nome}</a></>)}</p></>}
+
+    <div class="dt-src">
+      <p>Fonti</p>
+      <ol>
+        <li><a href={FONTE_ADDIZIONALI.url} rel="noopener">{FONTE_ADDIZIONALI.nome}</a>, {FONTE_ADDIZIONALI.anno}.</li>
+        {!imu?.esclusa && <li><a href={FONTE_IMU.url} rel="noopener">{FONTE_IMU.nome}</a>; <a href={FONTE_RENDITE.url} rel="noopener">{FONTE_RENDITE.nome}</a> (rendita media al m², nostro calcolo).</li>}
+        {anni && <li><a href={FONTE_OMI_CAPOLUOGHI.url} rel="noopener">{FONTE_OMI_CAPOLUOGHI.nome}, {FONTE_OMI_CAPOLUOGHI.periodo}</a>, licenza {FONTE_OMI_CAPOLUOGHI.licenza} (media comunale nostro calcolo).</li>}
+        {red && <li><a href={FONTE_REDDITI.url} rel="noopener">{FONTE_REDDITI.nome}</a>, anno d'imposta {FONTE_REDDITI.annoImposta}, licenza {FONTE_REDDITI.licenza}.</li>}
+      </ol>
+      <p>Il metodo di ogni calcolo è spiegato nella pagina della classifica. Calcoli SoldiBuoni. Se trovi un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>.</p>
+    </div>
+  </section>
+</Layout>

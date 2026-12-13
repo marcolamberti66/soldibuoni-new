@@ -1,0 +1,76 @@
+---
+// Indice delle analisi su dati pubblici. Ogni scheda legge gli stessi calcoli delle pagine di dettaglio.
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/dati.css';
+import { CAPOLUOGHI, classificaAddizionali, classificaImu, classificaAnni, MQ_CASA } from '../../lib/capoluoghi.js';
+import { carrelloCasa, meseTesto } from '../../lib/inflazione-casa.js';
+import { FONTE_IMU } from '../../data/imu-capoluoghi.js';
+import { FONTE_ADDIZIONALI } from '../../data/addizionali-comunali.js';
+import { eur } from '../../data/energia.js';
+
+const c = carrelloCasa();
+const add = classificaAddizionali(30000);
+const imu = classificaImu();
+const anni = classificaAnni();
+const addMin = add.filter((x) => x.totale > 0).at(-1);
+const p1 = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const a1 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const regioni = [...new Set(CAPOLUOGHI.map((x) => x.regione))].sort((a, b) => a.localeCompare(b, 'it'));
+const url = 'https://soldibuoni.it/dati';
+const schema = [
+  { '@type': 'CollectionPage', name: 'Dati sulla casa e sulle tasse locali', url,
+    description: 'Analisi di SoldiBuoni su dati pubblici ISTAT, Dipartimento delle Finanze e Agenzia delle Entrate: inflazione della casa, addizionali IRPEF, IMU sulla seconda casa e anni di stipendio per comprare casa, per i capoluoghi di provincia.' },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: url } ] },
+];
+---
+<Layout title="Dati sulla casa e sulle tasse locali, città per città | SoldiBuoni" description={`Inflazione della casa ogni mese, addizionali IRPEF ${FONTE_ADDIZIONALI.anno}, IMU sulla seconda casa e anni di stipendio per ${MQ_CASA} m² nei ${CAPOLUOGHI.length} capoluoghi. Nostri calcoli su dati ISTAT, Finanze e Agenzia delle Entrate, scaricabili in CSV.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> Dati</nav>
+    <p class="eyebrow">Dati · {CAPOLUOGHI.length} capoluoghi</p>
+    <h1 class="display dt-t">I conti della casa<br /><em>nei numeri pubblici</em></h1>
+    <p class="dt-s">Quattro analisi che rifacciamo a ogni nuovo rilascio delle fonti: quanto sono cresciute le spese della casa, quanto si paga di addizionali IRPEF e di IMU sulla seconda casa, quanti anni di reddito servono per comprare {MQ_CASA} m². I dati di partenza sono di ISTAT, del Dipartimento delle Finanze e dell'Agenzia delle Entrate; i conti sono nostri e il metodo è spiegato in ogni pagina. Tutte le tabelle si scaricano in CSV e si possono riprendere citando la fonte.</p>
+
+    <div class="dt-cards">
+      <a class="dt-card" href="/dati/inflazione-casa">
+        <span class="dt-k">Inflazione della casa · {meseTesto(c.mese)}{c.provvisorio ? ', stima provvisoria' : ''}</span>
+        <span class="dt-v num">{p1(c.proprietario.variazione)}</span>
+        <p>Spese correnti della casa rispetto a un anno prima, contro il {p1(c.generale).replace('+', '')} dell'inflazione generale.</p>
+        <span class="dt-go">Il calcolo del mese</span>
+      </a>
+      <a class="dt-card" href="/dati/addizionale-irpef">
+        <span class="dt-k">Addizionali IRPEF {FONTE_ADDIZIONALI.anno} · 30.000 € di reddito</span>
+        <span class="dt-v num">{eur(add[0].totale)} €</span>
+        <p>Comunale più regionale a {add[0].nome}, il capoluogo più caro. Il meno caro è {addMin.nome}, con {eur(addMin.totale)} €, se si escludono {add.filter((x) => x.totale === 0).map((x) => x.nome).join(' e ')}, dove a questo reddito non si paga nulla.</p>
+        <span class="dt-go">La classifica dei capoluoghi</span>
+      </a>
+      <a class="dt-card" href="/dati/imu-seconda-casa">
+        <span class="dt-k">IMU {FONTE_IMU.anno} · seconda casa di {MQ_CASA} m²</span>
+        <span class="dt-v num">{eur(imu[0].imuDisposizione)} €</span>
+        <p>Casa sfitta con la rendita media della città, a {imu[0].nome}. A {imu.at(-1).nome} sono {eur(imu.at(-1).imuDisposizione)} €.</p>
+        <span class="dt-go">Aliquote e importi</span>
+      </a>
+      {anni.length > 0 && (
+        <a class="dt-card" href="/dati/anni-stipendio-casa">
+          <span class="dt-k">Anni di reddito per {MQ_CASA} m²</span>
+          <span class="dt-v num">{a1(anni[0].anniLordo)} anni</span>
+          <p>Di reddito medio da lavoro dipendente a {anni[0].nome}. A {anni.at(-1).nome} ne bastano {a1(anni.at(-1).anniLordo)}.</p>
+          <span class="dt-go">La classifica</span>
+        </a>
+      )}
+    </div>
+
+    <h2 class="dt-h2">La tua città</h2>
+    <p class="dt-p">Per ogni capoluogo una pagina con addizionali, IMU, prezzi delle case e redditi, e il confronto con gli altri capoluoghi della regione.</p>
+    {regioni.map((r) => (
+      <p class="dt-reg"><strong>{r}</strong>: {CAPOLUOGHI.filter((x) => x.regione === r).map((x, i, a) => <><a href={`/dati/citta/${x.slug}`}>{x.nome}</a>{i < a.length - 1 ? ', ' : ''}</>)}</p>
+    ))}
+
+    <div class="dt-box">
+      <h2>Riprendere i dati</h2>
+      <p>Le tabelle sono pubblicate con licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="noopener">CC-BY 4.0</a>: si possono usare anche in articoli e post, citando «Elaborazione SoldiBuoni.it su dati» della fonte indicata in pagina, con il link. Per segnalare un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>: le correzioni sono registrate nella pagina <a href="/metodo">Metodo e correzioni</a>.</p>
+      <p>CSV: <a href="/dati/csv/inflazione-casa.csv">inflazione della casa</a>, <a href="/dati/csv/addizionali-irpef.csv">addizionali IRPEF</a>, <a href="/dati/csv/imu-seconda-casa.csv">IMU seconda casa</a>, <a href="/dati/csv/anni-stipendio-casa.csv">anni di stipendio</a>.</p>
+    </div>
+  </section>
+</Layout>

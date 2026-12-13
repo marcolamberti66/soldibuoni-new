@@ -1,0 +1,112 @@
+---
+// Classifica delle addizionali IRPEF (comunale + regionale) nei capoluoghi. Dati in
+// src/data/addizionali-comunali.js (scripts/finanze/addizionali.mjs) e src/lib/stipendio.js.
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/dati.css';
+import { classificaAddizionali, datiAddizionale, aliquotaMassima, addizionali, REDDITI_ESEMPIO } from '../../lib/capoluoghi.js';
+import { FONTE_ADDIZIONALI } from '../../data/addizionali-comunali.js';
+import { FONTE_STIPENDIO_REGIONALI } from '../../lib/fonti-dati.js';
+import { eur } from '../../data/energia.js';
+
+const R = 30000;
+const lista = classificaAddizionali(R).map((c) => ({ ...c, d: datiAddizionale(c.slug), per: Object.fromEntries(REDDITI_ESEMPIO.map((r) => [r, addizionali(c.slug, r).totale])) }));
+// Il minimo si cerca tra i capoluoghi dove si paga qualcosa: dove l'addizionale è zero lo si dice a parte.
+const zero = lista.filter((x) => x.totale === 0);
+const max = lista[0], min = lista.filter((x) => x.totale > 0).at(-1);
+const zeroTesto = zero.length ? ` A ${zero.map((x) => x.nome).join(' e ')} con questo reddito non si paga nessuna addizionale.` : '';
+const media = lista.reduce((t, x) => t + x.totale, 0) / lista.length;
+const conDelibera = lista.filter((x) => x.d.anno === FONTE_ADDIZIONALI.anno).length;
+const zeroCom = lista.filter((x) => x.comunale === 0).length;
+const pct = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '%';
+const url = 'https://soldibuoni.it/dati/addizionale-irpef';
+const titolo = `Addizionali IRPEF ${FONTE_ADDIZIONALI.anno} nei capoluoghi: da ${eur(min.totale)} a ${eur(max.totale)} € su ${eur(R)} €`;
+const schema = [
+  { '@type': 'Dataset', name: `Addizionali IRPEF ${FONTE_ADDIZIONALI.anno} nei capoluoghi di provincia`, url,
+    description: `Addizionale comunale e regionale all'IRPEF per un reddito imponibile di 20.000, 30.000 e 50.000 euro in ${lista.length} capoluoghi di provincia. Calcolo SoldiBuoni sulle aliquote pubblicate dal Dipartimento delle Finanze.`,
+    temporalCoverage: String(FONTE_ADDIZIONALI.anno), spatialCoverage: { '@type': 'Place', name: 'Italia' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://soldibuoni.it/dati/csv/addizionali-irpef.csv' }] },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: 'https://soldibuoni.it/dati' },
+    { '@type': 'ListItem', position: 3, name: 'Addizionali IRPEF', item: url } ] },
+];
+---
+<Layout title={`${titolo} | SoldiBuoni`} description={`Con ${eur(R)} € di reddito imponibile le addizionali IRPEF ${FONTE_ADDIZIONALI.anno} vanno da ${eur(min.totale)} € a ${min.nome} a ${eur(max.totale)} € a ${max.nome}. Classifica dei ${lista.length} capoluoghi, comunale e regionale, con le delibere.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/dati">Dati</a> <span aria-hidden="true">/</span> Addizionali IRPEF</nav>
+    <p class="eyebrow">Addizionali IRPEF {FONTE_ADDIZIONALI.anno} · {lista.length} capoluoghi</p>
+    <h1 class="display dt-t">Le addizionali IRPEF<br /><em>città per città</em></h1>
+    <p class="dt-s">Con un reddito imponibile di {eur(R)} € le addizionali IRPEF {FONTE_ADDIZIONALI.anno}, comunale e regionale insieme, vanno da <strong>{eur(min.totale)} € a {min.nome}</strong> a <strong>{eur(max.totale)} € a {max.nome}</strong>: {eur(max.totale - min.totale)} € l'anno di differenza a parità di reddito.{zeroTesto} La media dei {lista.length} capoluoghi è {eur(media)} €. Sono nostri calcoli sulle aliquote pubblicate dal Dipartimento delle Finanze.</p>
+
+    <div class="dt-num" role="list">
+      <div role="listitem"><span class="dt-k">La più alta</span><span class="dt-v num">{eur(max.totale)} €</span><span class="dt-d">{max.nome}: {eur(max.comunale)} € comunale, {eur(max.regionale)} € regionale</span></div>
+      <div role="listitem"><span class="dt-k">La più bassa{zero.length ? ', se si paga' : ''}</span><span class="dt-v num">{eur(min.totale)} €</span><span class="dt-d">{min.nome}: {eur(min.comunale)} € comunale, {eur(min.regionale)} € regionale</span></div>
+      <div role="listitem"><span class="dt-k">Media dei capoluoghi</span><span class="dt-v num">{eur(media)} €</span><span class="dt-d">reddito imponibile di {eur(R)} € l'anno</span></div>
+    </div>
+
+    <div class="dt-hi">
+      <div><h2 class="dt-h">Le dieci più alte</h2><ol>{lista.slice(0, 10).map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{eur(c.totale)} €</span></li>)}</ol></div>
+      <div><h2 class="dt-h">Le dieci più basse</h2><ol>{lista.slice(-10).reverse().map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{eur(c.totale)} €</span></li>)}</ol></div>
+    </div>
+
+    <h2 class="dt-h2">Tutti i capoluoghi</h2>
+    <label class="dt-f"><span>Cerca la tua città</span><input type="search" id="dt-q" placeholder="Es. Bergamo" autocomplete="off" /></label>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <caption>Addizionali IRPEF annue, comunale più regionale, per reddito imponibile. Ordinate per il valore a {eur(R)} €.</caption>
+        <thead><tr><th>#</th><th>Capoluogo</th><th class="m-hide">Aliquota comunale</th><th class="m-hide">Esenzione fino a</th><th class="num">20.000 €</th><th class="num">30.000 €</th><th class="num m-hide">50.000 €</th></tr></thead>
+        <tbody>
+          {lista.map((c, i) => (
+            <tr data-q={(c.nome + ' ' + c.regione).toLowerCase()}>
+              <td class="num">{i + 1}</td>
+              <td><a href={`/dati/citta/${c.slug}`}>{c.nome}</a><span class="dt-bar" style={`width:${Math.round((c.totale / max.totale) * 100)}%`} aria-hidden="true"></span></td>
+              <td class="m-hide">{c.d.nonApplica ? 'non applicata' : c.d.scaglioni.length > 1 ? `da ${pct(Math.min(...c.d.scaglioni.map((s) => s[1])))} a ${pct(aliquotaMassima(c.d))}` : pct(aliquotaMassima(c.d))}</td>
+              <td class="m-hide">{c.d.esenzione ? `${eur(c.d.esenzione)} €` : 'nessuna'}</td>
+              <td class="num">{eur(c.per[20000])} €</td>
+              <td class="num"><strong>{eur(c.per[30000])} €</strong></td>
+              <td class="num m-hide">{eur(c.per[50000])} €</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="dt-note">Importi annui in euro, arrotondati. L'aliquota comunale è quella della delibera in vigore; con più aliquote vale quella dello scaglione di reddito. Sopra la soglia di esenzione l'addizionale comunale si paga su tutto il reddito.</p>
+
+    <h2 class="dt-h2">Come leggere la classifica</h2>
+    <p class="dt-p">Le addizionali si pagano in aggiunta all'IRPEF nazionale. La regionale dipende dalla regione di residenza al 1° gennaio, la comunale dal comune di residenza alla stessa data. Chi è dipendente le trova trattenute in busta paga: la regionale e il saldo della comunale nell'anno dopo, l'acconto della comunale (il 30%) già nell'anno in corso.</p>
+    <p class="dt-p">La differenza tra le città viene soprattutto dalla regione. A {eur(R)} € l'addizionale regionale va da {eur(Math.min(...lista.map((x) => x.regionale)))} € a {eur(Math.max(...lista.map((x) => x.regionale)))} €, la comunale da {eur(Math.min(...lista.map((x) => x.comunale)))} € a {eur(Math.max(...lista.map((x) => x.comunale)))} €. In {zeroCom} capoluoghi su {lista.length} un reddito di {eur(R)} € non paga addizionale comunale, per esenzione o perché il comune non la applica.</p>
+    <p class="dt-p">Per vedere quanto incide sul tuo stipendio netto c'è il <a href="/calcolo-stipendio">calcolo dello stipendio netto</a>. Le altre tasse sulla casa sono nella pagina <a href="/tasse-casa">tasse sulla casa</a>.</p>
+
+    <h2 class="dt-h2">Metodo</h2>
+    <ul class="dt-p">
+      <li>Aliquote ed esenzioni comunali: elenco generale del Dipartimento delle Finanze per il {FONTE_ADDIZIONALI.anno}, scaricato il {new Date(FONTE_ADDIZIONALI.scaricato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}. {conDelibera} capoluoghi hanno una delibera per il {FONTE_ADDIZIONALI.anno}; per gli altri valgono le aliquote dell'anno prima, come prevede la regola indicata dal Dipartimento.</li>
+      <li>Aliquote regionali {FONTE_ADDIZIONALI.anno}: le stesse del nostro calcolo dello stipendio, dal Dipartimento delle Finanze, con le regole che valgono per tutti i contribuenti. Non sono calcolate le detrazioni legate ai figli o alla disabilità.</li>
+      <li>Il reddito è il reddito imponibile IRPEF, cioè dopo i contributi e le deduzioni. Per un dipendente {eur(R)} € di imponibile corrispondono a circa {eur(Math.round(R / (1 - 0.0919) / 1000) * 1000)} € di retribuzione lorda.</li>
+      <li>Sono esclusi i casi particolari previsti da alcune delibere (esenzioni per ISEE, invalidità o categorie di reddito): il calcolo vale per chi non ne ha diritto.</li>
+    </ul>
+
+    <aside class="dt-box" aria-labelledby="cita">
+      <h2 id="cita">Per giornali, blog e social</h2>
+      <p>Puoi riprendere questi numeri citando la fonte con un link a questa pagina. I dati completi sono in un file CSV con licenza CC-BY 4.0: <a href="/dati/csv/addizionali-irpef.csv" download>addizionali-irpef.csv</a>.</p>
+      <p class="dt-cit">Fonte: elaborazione SoldiBuoni.it su dati del Dipartimento delle Finanze (aliquote {FONTE_ADDIZIONALI.anno}), https://soldibuoni.it/dati/addizionale-irpef</p>
+    </aside>
+
+    <div class="dt-src">
+      <p>Fonti</p>
+      <ol>
+        <li><a href={FONTE_ADDIZIONALI.url} rel="noopener">{FONTE_ADDIZIONALI.nome}, anno {FONTE_ADDIZIONALI.anno}</a> (aliquote ed esenzioni comunali, dalle delibere dei comuni).</li>
+        <li><a href={FONTE_STIPENDIO_REGIONALI.url} rel="noopener">{FONTE_STIPENDIO_REGIONALI.t}</a>.</li>
+      </ol>
+      <p>Calcoli SoldiBuoni. Se trovi un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>: le correzioni sono elencate nella pagina <a href="/metodo">metodo e correzioni</a>.</p>
+    </div>
+  </section>
+</Layout>
+<script>
+  const q = document.getElementById('dt-q') as HTMLInputElement | null;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('.dt-tab tbody tr')];
+  q?.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = !!v && !(r.dataset.q || '').includes(v); });
+  });
+</script>

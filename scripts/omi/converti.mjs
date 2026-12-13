@@ -4,6 +4,10 @@
 //
 // Uso:   node scripts/omi/converti.mjs <file.csv> "<data di pubblicazione>"
 //        es. node scripts/omi/converti.mjs ops/omi/omi-20261.csv "16 ottobre 2026"
+//        node scripts/omi/converti.mjs ops/omi/omi-capoluoghi-20261.csv "16 ottobre 2026" capoluoghi
+//        (terzo argomento facoltativo: con "capoluoghi" legge scripts/omi/capoluoghi.json e
+//        scrive src/data/prezzi-capoluoghi.js, letto dalle pagine /dati. Il file dei capoluoghi
+//        contiene anche le 20 città di comuni.json, quindi basta un solo download per entrambi.)
 //
 // Accetta due formati con lo stesso tracciato:
 //  - il CSV prodotto da scarica.mjs (servizio pubblico GEOPOI);
@@ -27,7 +31,8 @@ import { fileURLToPath } from 'node:url';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const RADICE = join(QUI, '..', '..');
-const [fileCsv, pubblicato] = process.argv.slice(2);
+const [fileCsv, pubblicato, elenco = 'comuni'] = process.argv.slice(2);
+const CAP = elenco === 'capoluoghi';
 if (!fileCsv || !pubblicato) {
   console.error('Uso: node scripts/omi/converti.mjs <file.csv> "<data di pubblicazione, es. 16 ottobre 2026>"');
   process.exit(1);
@@ -60,7 +65,7 @@ const mSem = fileCsv.match(/(20\d\d)([12])/) || testo.match(/(20\d\d)\s*[-/]?\s*
 if (!mSem) { console.error('Semestre non riconosciuto dal nome del file: rinominalo come omi-AAAAS.csv'); process.exit(1); }
 const periodo = `${mSem[2] === '1' ? 'primo' : 'secondo'} semestre ${mSem[1]}`;
 
-const comuni = JSON.parse(await readFile(join(QUI, 'comuni.json'), 'utf8'));
+const comuni = JSON.parse(await readFile(join(QUI, `${CAP ? 'capoluoghi' : 'comuni'}.json`), 'utf8'));
 const perCod = new Map(comuni.map((c) => [c.codcat, { ...c, zone: new Map() }]));
 
 for (const l of linee.slice(iInt + 1)) {
@@ -102,13 +107,13 @@ const js = `// ─────────────────────�
 // GENERATO da scripts/omi/converti.mjs il ${new Date().toISOString().slice(0, 10)}: non modificare a mano,
 // rigenerare con lo script (istruzioni in ops/AGENTI.md).
 //
-// Fonte: Agenzia delle Entrate - OMI, quotazioni ${periodo} (licenza CC-BY 4.0).
+// Fonte: Agenzia delle Entrate - OMI, quotazioni ${periodo} (licenza CC-BY 4.0).${CAP ? '\n// Capoluoghi di provincia (scripts/omi/capoluoghi.json), per le pagine /dati.' : ''}
 // Media comunale: NOSTRO CALCOLO. Abitazioni civili in stato normale,
 // zone rurali escluse, media semplice dei punti medi tra minimo e massimo
 // di ogni zona OMI. Sono valori di mercato stimati dall'Agenzia, non
 // prezzi chiesti negli annunci.
 // ─────────────────────────────────────────────────────────────
-export const FONTE_OMI = {
+export const ${CAP ? 'FONTE_OMI_CAPOLUOGHI' : 'FONTE_OMI'} = {
   nome: 'Agenzia delle Entrate - OMI',
   periodo: ${JSON.stringify(periodo)},
   pubblicato: ${JSON.stringify(pubblicato)},
@@ -117,8 +122,9 @@ export const FONTE_OMI = {
   licenzaUrl: 'https://creativecommons.org/licenses/by/4.0/deed.it',
 };
 
-export const PREZZI_CASA = ${JSON.stringify(out, null, 2)};
+export const ${CAP ? 'PREZZI_CAPOLUOGHI' : 'PREZZI_CASA'} = ${JSON.stringify(out, null, 2)};
 `;
-await writeFile(join(RADICE, 'src', 'data', 'prezzi-casa.js'), js);
-console.log(`Scritto src/data/prezzi-casa.js: ${Object.keys(out).length} comuni, ${periodo}.`);
+const destinazione = CAP ? 'prezzi-capoluoghi.js' : 'prezzi-casa.js';
+await writeFile(join(RADICE, 'src', 'data', destinazione), js);
+console.log(`Scritto src/data/${destinazione}: ${Object.keys(out).length} comuni, ${periodo}.`);
 for (const [s, v] of Object.entries(out)) console.log(`${v.nome.padEnd(9)} ${String(v.prezzoMq).padStart(5)} €/m²  ${String(v.affittoMq).padStart(5)} €/m² mese  ${v.zone} zone, ${v.zoneSenzaCanone} escluse perché senza vendita o canone`);

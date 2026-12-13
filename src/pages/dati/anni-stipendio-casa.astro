@@ -1,0 +1,106 @@
+---
+// Quanti anni di reddito servono per una casa da 80 m² in ogni capoluogo. Prezzi OMI
+// (src/data/prezzi-capoluoghi.js), redditi MEF (src/data/redditi-capoluoghi.js), calcoli in src/lib/capoluoghi.js.
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/dati.css';
+import { classificaAnni, MQ_CASA } from '../../lib/capoluoghi.js';
+import { FONTE_OMI_CAPOLUOGHI } from '../../data/prezzi-capoluoghi.js';
+import { FONTE_REDDITI } from '../../data/redditi-capoluoghi.js';
+import { eur } from '../../data/energia.js';
+
+const lista = classificaAnni();
+const max = lista[0], min = lista.at(-1);
+const a1 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const mediana = [...lista].sort((a, b) => a.anniLordo - b.anniLordo)[Math.floor(lista.length / 2)];
+const sopra10 = lista.filter((x) => x.anniNetto >= 10).length;
+const url = 'https://soldibuoni.it/dati/anni-stipendio-casa';
+const schema = [
+  { '@type': 'Dataset', name: `Anni di reddito per comprare una casa di ${MQ_CASA} m² nei capoluoghi`, url,
+    description: `Rapporto tra il valore medio OMI di un'abitazione di ${MQ_CASA} m² e il reddito medio da lavoro dipendente dichiarato nello stesso comune, in ${lista.length} capoluoghi di provincia. Calcolo SoldiBuoni.`,
+    spatialCoverage: { '@type': 'Place', name: 'Italia' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://soldibuoni.it/dati/csv/anni-stipendio-casa.csv' }] },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: 'https://soldibuoni.it/dati' },
+    { '@type': 'ListItem', position: 3, name: 'Anni di stipendio per una casa', item: url } ] },
+];
+---
+<Layout title={`Quanti anni di stipendio per una casa di ${MQ_CASA} m²: da ${a1(min.anniLordo)} a ${a1(max.anniLordo)} | SoldiBuoni`} description={`Per comprare ${MQ_CASA} m² a ${max.nome} servono ${a1(max.anniLordo)} anni di reddito medio da lavoro dipendente, a ${min.nome} ${a1(min.anniLordo)}. Classifica dei ${lista.length} capoluoghi su dati OMI e Dipartimento delle Finanze.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/dati">Dati</a> <span aria-hidden="true">/</span> Anni di stipendio per una casa</nav>
+    <p class="eyebrow">Casa e redditi · {lista.length} capoluoghi</p>
+    <h1 class="display dt-t">Quanti anni di stipendio<br /><em>per {MQ_CASA} m²</em></h1>
+    <p class="dt-s">Per comprare una casa di {MQ_CASA} m² al valore medio di mercato servono <strong>{a1(max.anniLordo)} anni di reddito a {max.nome}</strong> e <strong>{a1(min.anniLordo)} a {min.nome}</strong>, contando il reddito medio da lavoro dipendente dichiarato in città. A metà classifica c'è {mediana.nome}, con {a1(mediana.anniLordo)} anni. Se si usa lo stipendio netto, in {sopra10} capoluoghi su {lista.length} servono dieci anni o più. Sono nostri calcoli su dati dell'Agenzia delle Entrate e del Dipartimento delle Finanze.</p>
+
+    <div class="dt-num" role="list">
+      <div role="listitem"><span class="dt-k">Il più lontano</span><span class="dt-v num">{a1(max.anniLordo)} anni</span><span class="dt-d">{max.nome}: {eur(max.prezzo)} € per {MQ_CASA} m², reddito medio {eur(max.reddito)} €</span></div>
+      <div role="listitem"><span class="dt-k">Il più vicino</span><span class="dt-v num">{a1(min.anniLordo)} anni</span><span class="dt-d">{min.nome}: {eur(min.prezzo)} €, reddito medio {eur(min.reddito)} €</span></div>
+      <div role="listitem"><span class="dt-k">A metà classifica</span><span class="dt-v num">{a1(mediana.anniLordo)} anni</span><span class="dt-d">{mediana.nome}</span></div>
+    </div>
+
+    <div class="dt-hi">
+      <div><h2 class="dt-h">Dove servono più anni</h2><ol>{lista.slice(0, 10).map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{a1(c.anniLordo)}</span></li>)}</ol></div>
+      <div><h2 class="dt-h">Dove ne servono meno</h2><ol>{lista.slice(-10).reverse().map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{a1(c.anniLordo)}</span></li>)}</ol></div>
+    </div>
+
+    <h2 class="dt-h2">Tutti i capoluoghi</h2>
+    <label class="dt-f"><span>Cerca la tua città</span><input type="search" id="dt-q" placeholder="Es. Padova" autocomplete="off" /></label>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <caption>Casa di {MQ_CASA} m² al valore medio OMI e reddito medio da lavoro dipendente del comune</caption>
+        <thead><tr><th>#</th><th>Capoluogo</th><th class="num m-hide">Valore {MQ_CASA} m²</th><th class="num m-hide">Reddito medio</th><th class="num">Anni di reddito</th><th class="num">Anni di netto</th><th class="num m-hide">Affitto su netto</th></tr></thead>
+        <tbody>
+          {lista.map((c, i) => (
+            <tr data-q={(c.nome + ' ' + c.regione).toLowerCase()}>
+              <td class="num">{i + 1}</td>
+              <td><a href={`/dati/citta/${c.slug}`}>{c.nome}</a><span class="dt-bar" style={`width:${Math.round((c.anniLordo / max.anniLordo) * 100)}%`} aria-hidden="true"></span></td>
+              <td class="num m-hide">{eur(c.prezzo)} €</td>
+              <td class="num m-hide">{eur(c.reddito)} €</td>
+              <td class="num"><strong>{a1(c.anniLordo)}</strong></td>
+              <td class="num">{a1(c.anniNetto)}</td>
+              <td class="num m-hide">{Math.round(c.quotaAffittoNetto * 100)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="dt-note">Anni di reddito: valore della casa diviso il reddito medio da lavoro dipendente dichiarato, prima delle imposte. Anni di netto: stesso valore diviso lo stipendio netto stimato con le regole fiscali 2026. Affitto su netto: canone medio OMI di {MQ_CASA} m² per dodici mesi, in percentuale del netto.</p>
+
+    <h2 class="dt-h2">Come leggere la classifica</h2>
+    <p class="dt-p">Il numero non è il tempo per comprare casa: nessuno mette da parte tutto lo stipendio. Serve a confrontare le città con lo stesso metro. Il valore della casa e il reddito sono misurati nello stesso comune, quindi una città cara con redditi alti può stare più in basso di una meno cara con redditi bassi.</p>
+    <p class="dt-p">Per capire che mutuo ti serve e quanto pesa la rata sul tuo stipendio usa il <a href="/mutuo">simulatore mutuo</a> o <a href="/affitto-vs-mutuo">affitto o mutuo</a>, che usa gli stessi valori OMI. Le imposte e le spese per comprare sono nella pagina <a href="/spese-acquisto-casa">spese di acquisto della casa</a>.</p>
+
+    <h2 class="dt-h2">Metodo e limiti</h2>
+    <ul class="dt-p">
+      <li>Valore della casa: media comunale delle quotazioni OMI, {FONTE_OMI_CAPOLUOGHI.periodo}, per abitazioni civili in stato normale, zone rurali escluse. Per ogni zona il punto medio tra minimo e massimo, poi la media semplice tra le zone (nostro calcolo). È un valore al m² di superficie lorda, moltiplicato per {MQ_CASA} m².</li>
+      <li>Reddito: reddito medio da lavoro dipendente dichiarato dai residenti nell'anno d'imposta {FONTE_REDDITI.annoImposta} (ammontare diviso numero di dichiaranti, nostro calcolo). È al netto dei contributi a carico del lavoratore e prima delle imposte, e comprende part-time e chi ha lavorato solo una parte dell'anno: per un lavoratore a tempo pieno tutto l'anno gli anni sono meno.</li>
+      <li>Netto stimato: dal reddito si risale alla retribuzione lorda aggiungendo i contributi INPS (9,19%) e si applica il nostro <a href="/calcolo-stipendio">calcolo dello stipendio netto</a> 2026, con l'addizionale regionale e comunale della città. È una stima sul reddito medio, non il netto medio.</li>
+      <li>Sono esclusi i comuni con meno di tre zone OMI quotate sia per la vendita sia per l'affitto (nel {FONTE_OMI_CAPOLUOGHI.periodo}: Rovigo). A Venezia il canone è quotato solo in una parte delle zone, e la media usa solo quelle.</li>
+      <li>I due dati hanno periodi diversi: valori OMI del {FONTE_OMI_CAPOLUOGHI.periodo}, redditi del {FONTE_REDDITI.annoImposta}. Si aggiornano quando escono i dati nuovi.</li>
+    </ul>
+
+    <aside class="dt-box" aria-labelledby="cita">
+      <h2 id="cita">Per giornali, blog e social</h2>
+      <p>Puoi riprendere questi numeri citando la fonte con un link a questa pagina. Dati completi in CSV, licenza CC-BY 4.0: <a href="/dati/csv/anni-stipendio-casa.csv" download>anni-stipendio-casa.csv</a>.</p>
+      <p class="dt-cit">Fonte: elaborazione SoldiBuoni.it su dati Agenzia delle Entrate - OMI e Dipartimento delle Finanze, https://soldibuoni.it/dati/anni-stipendio-casa</p>
+    </aside>
+
+    <div class="dt-src">
+      <p>Fonti</p>
+      <ol>
+        <li><a href={FONTE_OMI_CAPOLUOGHI.url} rel="noopener">{FONTE_OMI_CAPOLUOGHI.nome}, quotazioni immobiliari, {FONTE_OMI_CAPOLUOGHI.periodo}</a>, pubblicate il {FONTE_OMI_CAPOLUOGHI.pubblicato}. Licenza <a href={FONTE_OMI_CAPOLUOGHI.licenzaUrl} rel="noopener">{FONTE_OMI_CAPOLUOGHI.licenza}</a>; medie comunali nostro calcolo.</li>
+        <li><a href={FONTE_REDDITI.url} rel="noopener">{FONTE_REDDITI.nome}</a>, anno d'imposta {FONTE_REDDITI.annoImposta}. Licenza <a href={FONTE_REDDITI.licenzaUrl} rel="noopener">{FONTE_REDDITI.licenza}</a>.</li>
+      </ol>
+      <p>Calcoli SoldiBuoni. Se trovi un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>: le correzioni sono elencate nella pagina <a href="/metodo">metodo e correzioni</a>.</p>
+    </div>
+  </section>
+</Layout>
+<script>
+  const q = document.getElementById('dt-q') as HTMLInputElement | null;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('.dt-tab tbody tr')];
+  q?.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = !!v && !(r.dataset.q || '').includes(v); });
+  });
+</script>

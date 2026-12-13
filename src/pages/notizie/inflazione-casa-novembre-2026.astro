@@ -1,0 +1,39 @@
+---
+import Articolo from '../../components/Articolo.astro';
+---
+<Articolo
+  sezione="notizie"
+  slug="inflazione-casa-novembre-2026"
+  title="Inflazione della casa a novembre 2026: +23,1% in un anno, 60 € al mese in più | SoldiBuoni"
+  description="A novembre 2026 le spese correnti della casa costano il 23,1% in più di un anno prima, contro un'inflazione generale del 5,5%. Per una famiglia in casa di proprietà sono 60 euro al mese in più, quasi tutti di luce e gas. Nostro calcolo su dati ISTAT."
+  eyebrow="Inflazione"
+  titolo="Inflazione della casa<br /><em>+23,1% in un anno</em>"
+  lead="A novembre 2026 le spese correnti della casa costano il 23,1% in più di novembre 2025, quattro volte l'inflazione generale, che ISTAT stima al 5,5%. Per una famiglia che vive in una casa di proprietà la differenza è di 60 euro al mese: 321 euro contro 260. È un nostro calcolo sui prezzi al consumo ISTAT e sulla spesa media delle famiglie."
+  aggiornato="2026-12-13"
+  pubblicato="2026-12-13"
+  fonti={[
+    { t: 'ISTAT, Prezzi al consumo, dati provvisori di novembre 2026, comunicato del 30 novembre 2026', url: 'https://www.istat.it/comunicato-stampa/prezzi-al-consumo-dati-provvisori-novembre-2026/', nota: 'Inflazione NIC al 5,5% su base annua; i dati definitivi escono il 16 dicembre 2026' },
+    { t: 'ISTAT, indici dei prezzi al consumo NIC base 2025=100 per voce ECOICOP 2, interrogazione della banca dati del 13 dicembre 2026', url: 'https://esploradati.istat.it/SDMXWS/rest/data/IT1,167_745_DF_DCSP_NIC1B2025_6,1.0/M.IT.85.4+7.00+04+041+043+0441+0442+0443+04441+0451+0452+0453+0454?startPeriod=2026-01&format=csv' },
+    { t: 'ISTAT, spese per consumi delle famiglie, spesa media mensile per voce, anno 2025', url: 'https://esploradati.istat.it/SDMXWS/rest/data/IT1,31_740_DF_DCCV_SPEMEFAM_COICOP_2018_8,1.0/A.IT.........?startPeriod=2025&format=csv' },
+    { t: 'SoldiBuoni, Inflazione della casa: metodo e serie mensile', url: 'https://soldibuoni.it/dati/inflazione-casa', nota: 'Nostro calcolo, aggiornato ogni mese' },
+  ]}
+>
+  <h2>Quanto costa in più</h2>
+  <p>Abbiamo preso la spesa media mensile delle famiglie italiane nel 2025 per ogni voce della casa (luce, gas, acqua, rifiuti, condominio, manutenzione) e l'abbiamo portata ai prezzi di novembre 2026 e di novembre 2025 con gli indici ISTAT. I consumi restano gli stessi, cambia solo il prezzo.</p>
+  <ul>
+    <li><strong>Casa di proprietà</strong> (senza la rata del mutuo): 321 euro al mese contro 260, cioè 60 euro e il 23,1% in più.</li>
+    <li><strong>Casa in affitto</strong> (le stesse voci più l'affitto medio di 438 euro pagato da chi è in affitto): 779 euro contro 705, cioè 74 euro e il 10,4% in più.</li>
+  </ul>
+  <p>Se i prezzi restassero quelli di novembre per dodici mesi, la famiglia in casa di proprietà spenderebbe 723 euro in più in un anno. Anche questo è un nostro calcolo.</p>
+
+  <h2>Da dove viene l'aumento</h2>
+  <p>Quasi tutto viene dall'energia. Rispetto a novembre 2025 l'elettricità costa il 41,4% in più e il gas il 41,6% in più: insieme valgono 56 dei 60 euro di aumento. Le altre voci crescono poco: affitti più 3,0%, spese condominiali più 3,7%, acqua più 3,3%, manutenzione più 2,9%, rifiuti più 1,5%.</p>
+  <p>A settembre la crescita delle spese della casa era del 12,1% e a ottobre del 20,7%. Nello stesso periodo ARERA ha alzato del 37,3% il <a href="/notizie/prezzo-luce-quarto-trimestre-2026">prezzo di riferimento della luce</a> per il trimestre da ottobre a dicembre.</p>
+
+  <h2>Perché il dato è diverso da quello ISTAT</h2>
+  <p>ISTAT pubblica anche la voce "abitazione, acqua, elettricità, gas e altri combustibili", che a novembre cresce del 21,4%. Quella voce pesa le spese su tutte le famiglie e comprende gli affitti. Noi separiamo chi è proprietario da chi è in affitto e usiamo la spesa media per voce delle famiglie, così il risultato si legge in euro al mese.</p>
+  <p>Il dato di novembre è provvisorio: ISTAT pubblica i definitivi il 16 dicembre e aggiorneremo il calcolo. La serie mese per mese, il metodo e il file CSV sono nella pagina <a href="/dati/inflazione-casa">inflazione della casa</a>.</p>
+
+  <h2>Cosa puoi fare</h2>
+  <p>La media nasconde molte differenze: chi ha un contratto a prezzo fisso firmato prima degli aumenti oggi paga meno della media. Per sapere quanto paghi davvero al kWh e al metro cubo puoi usare il <a href="/controlla-bolletta">controllo bolletta</a> o inserire le bollette nell'app <a href="/casa">La tua casa</a>.</p>
+</Articolo>

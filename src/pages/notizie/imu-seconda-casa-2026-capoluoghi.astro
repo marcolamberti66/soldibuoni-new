@@ -1,0 +1,44 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const L160 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2019-12-27;160';
+---
+<Articolo
+  sezione="notizie"
+  slug="imu-seconda-casa-2026-capoluoghi"
+  title="IMU 2026 sulla seconda casa: da 345 € a Catanzaro a 1.567 € a Roma | SoldiBuoni"
+  description="Su una seconda casa di 80 m² sfitta l'IMU 2026 va da 345 euro a Catanzaro a 1.567 euro a Roma, con la rendita catastale media di ogni città. Classifica di 97 capoluoghi, nostro calcolo sui prospetti delle aliquote dei comuni."
+  eyebrow="IMU"
+  titolo="IMU sulla seconda casa<br /><em>da 345 a 1.567 euro</em>"
+  lead="Su una seconda casa di 80 metri quadrati tenuta sfitta l'IMU 2026 costa 1.567 euro a Roma e 345 euro a Catanzaro, con la rendita catastale media delle abitazioni di ciascuna città. La media di 97 capoluoghi è 707 euro. È un nostro calcolo sulle aliquote che i comuni pubblicano sul sito del Dipartimento delle Finanze e sulle statistiche catastali dell'Agenzia delle Entrate."
+  aggiornato="2026-12-13"
+  pubblicato="2026-12-13"
+  fonti={[
+    { t: 'Dipartimento delle Finanze, IMU: prospetti delle aliquote dei comuni, consultati il 13 dicembre 2026', url: 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_imu/sceltaregione.htm' },
+    { t: "Agenzia delle Entrate, Statistiche catastali 2025, pubblicate il 9 luglio 2026", url: 'https://www.agenziaentrate.gov.it/portale/schede/fabbricatiterreni/omi/pubblicazioni/statistiche-catastali', nota: 'Rendita e superficie delle abitazioni (categorie da A/2 a A/7) per comune capoluogo' },
+    { t: 'Legge 27 dicembre 2019, n. 160, art. 1, commi 745, 757, 760 e 762', url: L160, nota: 'Base imponibile, prospetto delle aliquote, riduzione per il canone concordato, scadenze' },
+    { t: 'SoldiBuoni, IMU sulla seconda casa nei capoluoghi: classifica, metodo e dati', url: 'https://soldibuoni.it/dati/imu-seconda-casa', nota: 'Nostro calcolo' },
+  ]}
+>
+  <h2>Le città più care e le meno care</h2>
+  <p>Abbiamo calcolato l'IMU di un anno su una casa di 80 m² di superficie catastale con la rendita media al metro quadro delle abitazioni del capoluogo, tenuta a disposizione e quindi senza inquilino. Le più care:</p>
+  <ol>
+    <li>Roma: 1.567 euro (aliquota 1,14%)</li>
+    <li>Milano: 1.287 euro (1,14%)</li>
+    <li>Torino: 1.221 euro (1,06%)</li>
+    <li>Bologna: 1.215 euro (1,06%)</li>
+    <li>Siena: 1.203 euro (1,12%)</li>
+  </ol>
+  <p>Le meno care sono Catanzaro (345 euro), Messina (372) e Crotone (373), tutte con l'aliquota dell'1,06%. La differenza dipende soprattutto dalla rendita catastale: a Roma la rendita media di 80 m² è di 818 euro, a Catanzaro di 194.</p>
+
+  <h2>Le aliquote</h2>
+  <p>L'aliquota di base per le case che non sono abitazione principale è lo 0,86%; i comuni possono portarla fino all'1,06% e, in alcuni casi, all'1,14%. In 12 capoluoghi su 97 la seconda casa sfitta paga l'1,14% o più. In 52 capoluoghi non c'è ancora un prospetto 2026 e valgono le aliquote dell'anno prima, come prevede la legge.</p>
+
+  <h2>Con il canone concordato si paga meno</h2>
+  <p>Chi affitta la casa con un contratto a canone concordato paga il 75% dell'imposta, e molti comuni prevedono anche un'aliquota più bassa. Sulla casa tipo il risparmio medio è di 267 euro l'anno. A Milano, con l'aliquota dello 0,73%, l'IMU scende da 1.287 a 618 euro; a Torino, con lo 0,575%, da 1.221 a 497.</p>
+
+  <h2>Chi è escluso dal confronto</h2>
+  <p>Trento, Bolzano, Udine, Gorizia, Trieste e Pordenone non applicano l'IMU ma un'imposta provinciale o regionale (IMIS, IMI e ILIA). Monza, Fermo, Andria, Barletta, Trani e Carbonia non hanno una rendita media propria nelle statistiche catastali: per queste città c'è solo l'aliquota.</p>
+
+  <h2>Il saldo e la tua città</h2>
+  <p>Il saldo IMU 2026 si paga entro il 16 dicembre: le regole sono nella <a href="/notizie/saldo-imu-16-dicembre-2026">notizia sul saldo</a> e nella <a href="/guida/imu">guida all'IMU</a>. L'importo vero dipende dalla rendita della tua casa, che trovi nella visura catastale. Aliquote e importi di tutti i capoluoghi, con il link al prospetto di ogni comune e il file CSV, sono nella pagina <a href="/dati/imu-seconda-casa">IMU sulla seconda casa</a>.</p>
+</Articolo>

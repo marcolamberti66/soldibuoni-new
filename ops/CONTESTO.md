@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 10 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 13 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -21,7 +21,8 @@ Due parti, separate nella navigazione:
   `/guida`), notizie (attualità datata, `/notizie`, dal 30 novembre 2026, alimentate ogni giovedì dagli
   agenti), pagine dati
   (bollette, TARI per città, tasse sulla casa, costi casa, famiglia), strumenti (controlla bolletta,
-  mutuo, affitto vs mutuo, calcolo stipendio, Dividi le spese).
+  mutuo, affitto vs mutuo, calcolo stipendio, Dividi le spese), sezione Dati (`/dati`, dal 13 dicembre
+  2026): analisi su dati pubblici per i 109 capoluoghi, pensate per essere riprese da testate e social.
 - **L'app "La tua casa"** (`/casa`, installabile come PWA): account con email, cruscotto per tipo di
   spesa con andamento e calendario, lettura automatica di qualsiasi documento (bollette, rate e
   riparti del condominio, TARI, F24, piano del mutuo), spese fisse, avvisi, email del lunedì,
@@ -83,6 +84,12 @@ Note operative:
   `email.js`).
 - `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Aggiungi, Documento, Voce, Dividi,
   Accesso, Account...).
+- Sezione Dati: `src/pages/dati/` (indice, `inflazione-casa`, `addizionale-irpef`, `imu-seconda-casa`,
+  `anni-stipendio-casa`, schede `citta/[citta]` per 109 capoluoghi, CSV in `csv/[file].csv.ts`), calcoli in
+  `src/lib/capoluoghi.js` e `src/lib/inflazione-casa.js`, stili `src/styles/dati.css`. Dati generati dagli
+  script in `scripts/finanze/`, `scripts/catasto/`, `scripts/istat/` e `scripts/omi/` (elenco dei
+  capoluoghi in `scripts/omi/capoluoghi.json`, procedure in `ops/AGENTI.md`). Nell'app la schermata
+  «La tua città» (`#/citta`, da Pratiche, `DatiCitta.jsx` caricata a parte) usa gli stessi calcoli.
 - `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`.
 - `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
   agenti programmati.
@@ -130,6 +137,12 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 340 € (3 persone, 100 m²) | Cittadinanzattiva, Dossier Rifiuti 2025, comunicato del 24 novembre 2025 (il PDF non ha un URL stabile sul loro sito) | edizione 2026 attesa tra novembre e dicembre |
 | Affitto vs mutuo | 20 città | Agenzia delle Entrate - OMI, primo semestre 2026 (16 ottobre 2026), licenza CC-BY 4.0; media comunale nostro calcolo con `scripts/omi/` | secondo semestre 2026, verso metà marzo 2027 |
+| Inflazione della casa | novembre 2026 (provvisorio): casa di proprietà +23,1%, in affitto +10,4%, inflazione generale 5,5% | ISTAT, NIC base 2025 e spesa delle famiglie 2025 (CC-BY 4.0); nostro calcolo | definitivi di novembre il 16 dicembre 2026; dicembre a inizio gennaio 2027 |
+| Addizionale comunale IRPEF | 2026, 109 capoluoghi (34 con delibera 2026, gli altri con quella 2025) | Dipartimento delle Finanze, elenco generale delle aliquote | dopo il 20 dicembre 2026 (termine per le delibere 2026) e a gennaio |
+| IMU seconda casa | 2026, prospetti di 103 capoluoghi (6 esclusi: IMIS, IMI, ILIA) | Dipartimento delle Finanze, prospetti delle aliquote | dopo il 28 ottobre 2027 |
+| Redditi per comune | anno d'imposta 2024 | Dipartimento delle Finanze, open data dichiarazioni (CC-BY 3.0 IT) | primavera 2027 |
+| Rendite catastali medie | 2025, 103 capoluoghi | Agenzia delle Entrate, Statistiche catastali (9 luglio 2026); nessuna licenza dichiarata | luglio 2027 |
+| Prezzi casa dei capoluoghi | 109 capoluoghi | Agenzia delle Entrate - OMI, primo semestre 2026 (CC-BY 4.0) | con l'OMI, metà marzo 2027 |
 | Bonus casa | legge 199/2025; per il 2027 la proroga è nel DDL di Bilancio | Normattiva, Infobuild | gennaio 2027 |
 
 Calcolo stipendio riverificato il 30 novembre 2026 (PR 17), con le aliquote 2026 di regioni e grandi

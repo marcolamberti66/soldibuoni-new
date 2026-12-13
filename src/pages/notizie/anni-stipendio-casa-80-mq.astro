@@ -1,0 +1,43 @@
+---
+import Articolo from '../../components/Articolo.astro';
+---
+<Articolo
+  sezione="notizie"
+  slug="anni-stipendio-casa-80-mq"
+  title="Quanti anni di stipendio per una casa di 80 m²: 11,9 a Bolzano, 2,1 a Biella | SoldiBuoni"
+  description="Per comprare 80 m² al valore medio di mercato servono 11,9 anni di reddito medio da lavoro dipendente a Bolzano, 10,7 a Venezia, 10,2 a Milano e 2,1 a Biella. Classifica di 108 capoluoghi, nostro calcolo su dati OMI e Dipartimento delle Finanze."
+  eyebrow="Casa"
+  titolo="Anni di stipendio<br /><em>per 80 metri quadri</em>"
+  lead="Per comprare una casa di 80 metri quadri al valore medio di mercato servono 11,9 anni di reddito medio da lavoro dipendente a Bolzano e 2,1 anni a Biella. Dopo Bolzano vengono Venezia (10,7) e Milano (10,2). A metà dei 108 capoluoghi c'è Siracusa, con 4,6 anni. È un nostro calcolo sulle quotazioni OMI dell'Agenzia delle Entrate e sui redditi dichiarati nello stesso comune."
+  aggiornato="2026-12-13"
+  pubblicato="2026-12-13"
+  fonti={[
+    { t: "Agenzia delle Entrate - OMI, quotazioni immobiliari del primo semestre 2026, pubblicate il 16 ottobre 2026, licenza CC-BY 4.0", url: 'https://www.agenziaentrate.gov.it/portale/schede/fabbricatiterreni/omi/banche-dati/quotazioni-immobiliari', nota: 'Abitazioni civili in stato normale; media comunale delle zone: nostro calcolo' },
+    { t: "Dipartimento delle Finanze, Open Data Dichiarazioni: redditi e principali variabili IRPEF su base comunale, anno d'imposta 2024, licenza CC-BY 3.0 IT", url: 'https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes' },
+    { t: 'SoldiBuoni, Anni di stipendio per una casa nei capoluoghi: classifica, metodo e dati', url: 'https://soldibuoni.it/dati/anni-stipendio-casa', nota: 'Nostro calcolo' },
+  ]}
+>
+  <h2>La classifica</h2>
+  <p>Abbiamo diviso il valore medio di 80 m² nel comune per il reddito medio da lavoro dipendente dichiarato da chi ci vive. Le città dove servono più anni:</p>
+  <ol>
+    <li>Bolzano: 11,9 anni (casa da 328.800 euro, reddito medio 27.704 euro)</li>
+    <li>Venezia: 10,7 anni (263.200 euro, 24.505 euro)</li>
+    <li>Milano: 10,2 anni (396.240 euro, 38.766 euro)</li>
+    <li>Firenze: 9,2 anni (251.040 euro, 27.250 euro)</li>
+    <li>Rimini e Napoli: 8,7 anni</li>
+  </ol>
+  <p>Roma è a 8,5 anni, Bologna a 8,3, Torino a 6,1. Le città dove ne servono meno sono Biella (2,1 anni), Alessandria (2,2) e Caltanissetta (2,5).</p>
+
+  <h2>Milano costa di più, ma Bolzano e Venezia sono più lontane</h2>
+  <p>Milano ha il valore al metro quadro più alto (4.953 euro), ma anche il reddito medio da lavoro dipendente più alto tra tutti i capoluoghi. A Venezia e a Bolzano le case costano meno che a Milano, con redditi molto più bassi. A Napoli una casa costa meno che a Roma, ma servono più anni perché il reddito medio è di 22.164 euro contro 29.490.</p>
+
+  <h2>Con lo stipendio netto</h2>
+  <p>Se si usa il netto stimato con le regole fiscali 2026, gli anni aumentano: 13,7 a Milano, 13,5 a Bolzano, 12,2 a Venezia, 10,6 a Firenze e 10,2 a Roma. Sono i cinque capoluoghi dove servono dieci anni di netto o più.</p>
+  <p>Anche l'affitto pesa di più nelle stesse città. A Milano il canone medio OMI di 80 m² è di 1.312 euro al mese, il 54% del netto stimato sul reddito medio; a Bolzano il 51%, a Roma il 49%. In 39 capoluoghi l'affitto medio supera il 30% del netto.</p>
+
+  <h2>Come leggere il numero</h2>
+  <p>Gli anni di reddito non sono il tempo per comprare casa: nessuno mette da parte tutto lo stipendio. Servono a confrontare le città con lo stesso metro. Il reddito medio comprende chi lavora part-time e chi ha lavorato solo una parte dell'anno, quindi per un dipendente a tempo pieno gli anni sono meno. I valori OMI sono del primo semestre 2026, i redditi del 2024: i due dati non sono dello stesso anno. Rovigo è esclusa perché l'OMI quota vendita e affitto in meno di tre zone.</p>
+
+  <h2>La tua città</h2>
+  <p>La classifica completa, con il file CSV, è nella pagina <a href="/dati/anni-stipendio-casa">anni di stipendio per una casa</a>. Per capire che mutuo ti serve usa il <a href="/mutuo">simulatore mutuo</a> o il confronto <a href="/affitto-vs-mutuo">affitto o mutuo</a>.</p>
+</Articolo>

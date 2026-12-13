@@ -1,0 +1,110 @@
+---
+// IMU sulla seconda casa nei capoluoghi: aliquote dai prospetti del Dipartimento delle Finanze
+// (src/data/imu-capoluoghi.js), rendite dalle Statistiche catastali (src/data/rendite-capoluoghi.js).
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/dati.css';
+import { classificaImu, CAPOLUOGHI, MQ_CASA, IMU_MOLTIPLICATORE } from '../../lib/capoluoghi.js';
+import { FONTE_IMU, IMU_CAPOLUOGHI } from '../../data/imu-capoluoghi.js';
+import { FONTE_RENDITE } from '../../data/rendite-capoluoghi.js';
+import { eur } from '../../data/energia.js';
+
+const lista = classificaImu();
+const max = lista[0], min = lista.at(-1);
+const pct = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 3 }) + '%';
+const media = lista.reduce((t, x) => t + x.imuDisposizione, 0) / lista.length;
+const escluse = CAPOLUOGHI.filter((c) => IMU_CAPOLUOGHI[c.slug]?.esclusa);
+const senzaRendita = CAPOLUOGHI.filter((c) => IMU_CAPOLUOGHI[c.slug] && !IMU_CAPOLUOGHI[c.slug].esclusa && !lista.find((x) => x.slug === c.slug));
+const alMassimo = lista.filter((x) => x.disposizione >= 1.14).length;
+const conAnnoPrima = lista.filter((x) => x.annoProspetto < FONTE_IMU.anno).length;
+const risparmio = lista.map((x) => x.imuDisposizione - x.imuConcordato);
+const url = 'https://soldibuoni.it/dati/imu-seconda-casa';
+const schema = [
+  { '@type': 'Dataset', name: `IMU ${FONTE_IMU.anno} sulla seconda casa nei capoluoghi di provincia`, url,
+    description: `Aliquota IMU ${FONTE_IMU.anno} per un'abitazione che non è abitazione principale e IMU annua stimata per una casa di ${MQ_CASA} m² con la rendita catastale media del capoluogo, sfitta o affittata a canone concordato. Calcolo SoldiBuoni.`,
+    temporalCoverage: String(FONTE_IMU.anno), spatialCoverage: { '@type': 'Place', name: 'Italia' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://soldibuoni.it/dati/csv/imu-seconda-casa.csv' }] },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: 'https://soldibuoni.it/dati' },
+    { '@type': 'ListItem', position: 3, name: 'IMU sulla seconda casa', item: url } ] },
+];
+---
+<Layout title={`IMU ${FONTE_IMU.anno} seconda casa nei capoluoghi: da ${eur(min.imuDisposizione)} a ${eur(max.imuDisposizione)} € | SoldiBuoni`} description={`Su una seconda casa di ${MQ_CASA} m² l'IMU ${FONTE_IMU.anno} va da ${eur(min.imuDisposizione)} € a ${min.nome} a ${eur(max.imuDisposizione)} € a ${max.nome}. Aliquote di ${lista.length} capoluoghi dai prospetti comunali, anche per l'affitto a canone concordato.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/dati">Dati</a> <span aria-hidden="true">/</span> IMU sulla seconda casa</nav>
+    <p class="eyebrow">IMU {FONTE_IMU.anno} · {lista.length} capoluoghi</p>
+    <h1 class="display dt-t">L'IMU sulla seconda casa<br /><em>città per città</em></h1>
+    <p class="dt-s">Su una seconda casa di {MQ_CASA} m² tenuta a disposizione l'IMU {FONTE_IMU.anno} va da <strong>{eur(min.imuDisposizione)} € a {min.nome}</strong> a <strong>{eur(max.imuDisposizione)} € a {max.nome}</strong>, con la rendita catastale media delle abitazioni di ogni città. La media dei {lista.length} capoluoghi è {eur(media)} €. Le aliquote vengono dai prospetti che i comuni pubblicano sul sito del Dipartimento delle Finanze; le rendite medie e gli importi sono nostri calcoli.</p>
+
+    <div class="dt-num" role="list">
+      <div role="listitem"><span class="dt-k">La più alta</span><span class="dt-v num">{eur(max.imuDisposizione)} €</span><span class="dt-d">{max.nome}: aliquota {pct(max.disposizione)}, rendita stimata {eur(max.rendita)} €</span></div>
+      <div role="listitem"><span class="dt-k">La più bassa</span><span class="dt-v num">{eur(min.imuDisposizione)} €</span><span class="dt-d">{min.nome}: aliquota {pct(min.disposizione)}, rendita stimata {eur(min.rendita)} €</span></div>
+      <div role="listitem"><span class="dt-k">Aliquota massima</span><span class="dt-v num">{alMassimo}</span><span class="dt-d">capoluoghi su {lista.length} applicano l'1,14% o più alla seconda casa sfitta</span></div>
+    </div>
+
+    <div class="dt-hi">
+      <div><h2 class="dt-h">Le dieci più care</h2><ol>{lista.slice(0, 10).map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{eur(c.imuDisposizione)} €</span></li>)}</ol></div>
+      <div><h2 class="dt-h">Le dieci meno care</h2><ol>{lista.slice(-10).reverse().map((c) => <li><a href={`/dati/citta/${c.slug}`}>{c.nome}</a> <span class="num">{eur(c.imuDisposizione)} €</span></li>)}</ol></div>
+    </div>
+
+    <h2 class="dt-h2">Tutti i capoluoghi</h2>
+    <label class="dt-f"><span>Cerca la tua città</span><input type="search" id="dt-q" placeholder="Es. Lecce" autocomplete="off" /></label>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <caption>IMU annua su un'abitazione di {MQ_CASA} m² che non è abitazione principale, con la rendita media del capoluogo</caption>
+        <thead><tr><th>#</th><th>Capoluogo</th><th class="num m-hide">Aliquota sfitta</th><th class="num">IMU sfitta</th><th class="num m-hide">Aliquota concordato</th><th class="num">IMU concordato</th><th class="m-hide">Prospetto</th></tr></thead>
+        <tbody>
+          {lista.map((c, i) => (
+            <tr data-q={(c.nome + ' ' + c.regione).toLowerCase()}>
+              <td class="num">{i + 1}</td>
+              <td><a href={`/dati/citta/${c.slug}`}>{c.nome}</a><span class="dt-bar" style={`width:${Math.round((c.imuDisposizione / max.imuDisposizione) * 100)}%`} aria-hidden="true"></span></td>
+              <td class="num m-hide">{pct(c.disposizione)}</td>
+              <td class="num"><strong>{eur(c.imuDisposizione)} €</strong></td>
+              <td class="num m-hide">{pct(c.concordato)}</td>
+              <td class="num">{eur(c.imuConcordato)} €</td>
+              <td class="m-hide"><a href={c.url} rel="noopener nofollow">{c.annoProspetto}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="dt-note">IMU sfitta: casa tenuta a disposizione, non affittata e non data in comodato. IMU concordato: casa affittata con contratto a canone concordato (art. 2, comma 3, della legge 431/1998) a chi ci abita, con l'aliquota del comune e la riduzione al 75% prevista dalla legge. Il link porta al prospetto del comune; dove il prospetto {FONTE_IMU.anno} non c'è valgono le aliquote dell'anno prima ({conAnnoPrima} capoluoghi).</p>
+
+    <h2 class="dt-h2">Affittare a canone concordato</h2>
+    <p class="dt-p">Con il canone concordato l'IMU scende in tutti i capoluoghi, anche dove il comune non prevede un'aliquota agevolata, perché la legge riduce l'imposta del 25%. Sulla casa tipo il risparmio va da {eur(Math.min(...risparmio))} € a {eur(Math.max(...risparmio))} € l'anno rispetto alla casa sfitta. Il canone concordato però è più basso di quello libero: il risparmio d'imposta va messo a confronto con l'affitto che si incassa in meno.</p>
+    <p class="dt-p">Come si calcola e quando si paga l'IMU è spiegato nella <a href="/guida/imu">guida all'IMU</a>. La prima casa non paga, salvo le categorie di lusso A/1, A/8 e A/9.</p>
+
+    <h2 class="dt-h2">Metodo e limiti</h2>
+    <ul class="dt-p">
+      <li>Aliquote: prospetti delle aliquote IMU pubblicati dai comuni sul sito del Dipartimento delle Finanze (art. 1, comma 757, legge 160/2019), letti il {new Date(FONTE_IMU.scaricato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}. Per la casa sfitta vale l'aliquota per le abitazioni a disposizione, se il comune la prevede, altrimenti quella degli altri fabbricati.</li>
+      <li>Rendita: rendita catastale media al m² delle abitazioni del comune capoluogo, categorie da A/2 a A/7, dalle {FONTE_RENDITE.nome} (nostro calcolo), moltiplicata per {MQ_CASA} m² di superficie catastale. La rendita della tua casa è nella visura catastale e può essere molto diversa.</li>
+      <li>IMU: rendita rivalutata del 5% per il moltiplicatore {IMU_MOLTIPLICATORE} per l'aliquota, per un anno intero e un solo proprietario.</li>
+      <li>Esclusi: {escluse.map((c) => c.nome).join(', ')}, dove al posto dell'IMU c'è un'imposta provinciale o regionale. Senza rendita media propria nelle statistiche catastali, e quindi senza importo: {senzaRendita.map((c) => c.nome).join(', ')}; l'aliquota è nella pagina della città.</li>
+    </ul>
+
+    <aside class="dt-box" aria-labelledby="cita">
+      <h2 id="cita">Per giornali, blog e social</h2>
+      <p>Puoi riprendere questi numeri citando la fonte con un link a questa pagina. Dati completi in CSV, licenza CC-BY 4.0: <a href="/dati/csv/imu-seconda-casa.csv" download>imu-seconda-casa.csv</a>.</p>
+      <p class="dt-cit">Fonte: elaborazione SoldiBuoni.it su prospetti IMU dei comuni (Dipartimento delle Finanze) e Statistiche catastali dell'Agenzia delle Entrate, https://soldibuoni.it/dati/imu-seconda-casa</p>
+    </aside>
+
+    <div class="dt-src">
+      <p>Fonti</p>
+      <ol>
+        <li><a href={FONTE_IMU.url} rel="noopener">{FONTE_IMU.nome}</a>, anno {FONTE_IMU.anno}.</li>
+        <li><a href={FONTE_RENDITE.url} rel="noopener">{FONTE_RENDITE.nome}</a>, dati al 31 dicembre {FONTE_RENDITE.anno}, pubblicate il {FONTE_RENDITE.pubblicato}: tabelle per comune capoluogo.</li>
+        <li>Legge 27 dicembre 2019, n. 160, art. 1, commi 745 (base imponibile), 757 (prospetto) e 760 (riduzione per il canone concordato); legge 9 dicembre 1998, n. 431, art. 2, comma 3.</li>
+      </ol>
+      <p>Calcoli SoldiBuoni. Se trovi un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>: le correzioni sono elencate nella pagina <a href="/metodo">metodo e correzioni</a>.</p>
+    </div>
+  </section>
+</Layout>
+<script>
+  const q = document.getElementById('dt-q') as HTMLInputElement | null;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('.dt-tab tbody tr')];
+  q?.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    rows.forEach((r) => { r.hidden = !!v && !(r.dataset.q || '').includes(v); });
+  });
+</script>

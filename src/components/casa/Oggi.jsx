@@ -111,6 +111,7 @@ const PRATICHE = [
   { r: 'trasloco', i: 'chiave', t: 'Trasloco', d: "Utenze, TARI, residenza e canone nell'ordine giusto" },
   { r: 'lettere', i: 'documento', t: 'Lettere pronte', d: "Disdetta di una polizza, reclamo sulla bolletta, richiesta all'amministratore, garanzia" },
   { r: 'registro/garanzia', i: 'scudo', t: 'Un apparecchio si è rotto', d: 'Modello, seriale e garanzia in una scheda da mandare al tecnico' },
+  { r: 'citta', i: 'casa', t: 'La tua città', d: 'IMU, addizionali IRPEF, prezzi delle case e inflazione della casa' },
   { r: 'quanto-costa', i: 'luce', t: 'Quanto costa davvero', d: 'Una doccia, la stufetta, il phon, il forno: il costo di ogni gesto' },
 ];
 const CAPIRE = [
