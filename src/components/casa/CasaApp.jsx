@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa, useEsempio, entraEsempio, esciEsempio } from '../../casa/store.js';
 import { casaEsempio } from '../../casa/esempio.js';
@@ -22,6 +22,8 @@ import Accesso from './Accesso.jsx';
 import { LeTueCase } from './Case.jsx';
 import { Rendimento, Soggiorni, ImportaSoggiorni, SOTTO_AFFITTO } from './Rendimento.jsx';
 import { rende } from '../../data/affitti.js';
+// I dati dei capoluoghi si caricano solo quando si apre la schermata.
+const DatiCitta = lazy(() => import('./DatiCitta.jsx'));
 
 function useRotta() {
   const leggi = () => (typeof location === 'undefined' ? '' : location.hash.replace(/^#\/?/, ''));
@@ -49,7 +51,7 @@ const TABS = [
   { r: 'oggi', l: 'Oggi', i: 'calendario', anche: ['scadenze'] },
   { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
   { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi', 'rendimento', 'soggiorni', 'soggiorni/importa', 'case'] },
-  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa', 'lettere'] },
+  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', 'citta', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa', 'lettere'] },
 ];
 
 export default function CasaApp() {
@@ -154,6 +156,7 @@ export default function CasaApp() {
   else if (percorso.startsWith('quanto-costa')) vista = <QuantoCostaCasa stato={stato} vai={vai} />;
   else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
   else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
+  else if (percorso === 'citta') vista = <Suspense fallback={<section className="ca-page"><p className="ca-muted">Carico i dati della città…</p></section>}><DatiCitta stato={stato} vai={vai} /></Suspense>;
   else if (percorso === 'anno') vista = <><Sottonav voci={sottoConti} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
   else if (percorso === 'impostazioni' || percorso === 'casa') vista = <Casa stato={stato} vai={vai} />;
   else if (percorso === 'pratiche' || percorso === 'altro') vista = <Pratiche vai={vai} />;

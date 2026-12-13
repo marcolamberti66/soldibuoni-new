@@ -1,0 +1,13 @@
+{
+  "_leggimi": "Scelte fatte leggendo il prospetto quando la lettura automatica trova più righe o un'imposta diversa dall'IMU. Rivedere a ogni aggiornamento annuale.",
+  "bolzano": { "esclusa": "in provincia di Bolzano al posto dell'IMU si applica l'IMI (legge provinciale 23 aprile 2014, n. 3)" },
+  "trento": { "esclusa": "in provincia di Trento al posto dell'IMU si applica l'IMIS (legge provinciale 30 dicembre 2014, n. 14)" },
+  "udine": { "esclusa": "in Friuli-Venezia Giulia dal 2023 al posto dell'IMU si applica l'ILIA (legge regionale 14 novembre 2022, n. 17)" },
+  "gorizia": { "esclusa": "in Friuli-Venezia Giulia dal 2023 al posto dell'IMU si applica l'ILIA (legge regionale 14 novembre 2022, n. 17)" },
+  "trieste": { "esclusa": "in Friuli-Venezia Giulia dal 2023 al posto dell'IMU si applica l'ILIA (legge regionale 14 novembre 2022, n. 17)" },
+  "pordenone": { "esclusa": "in Friuli-Venezia Giulia dal 2023 al posto dell'IMU si applica l'ILIA (legge regionale 14 novembre 2022, n. 17)" },
+  "asti": { "concordato": 0.86, "nota": "per il canone concordato 0,86% sulle categorie A/2 e A/7, 0,56% sulle A/3, A/4, A/5 e A/6" },
+  "verbania": { "concordato": 0.76, "nota": "0,76% se l'inquilino vi ha la residenza, altrimenti 1,06%" },
+  "padova": { "concordato": 0.82, "nota": "0,82% se l'inquilino vi ha la residenza, altrimenti 1,02%" },
+  "ravenna": { "concordato": 0.96, "nota": "0,96% se l'inquilino vi ha la residenza, altrimenti 1,02%" }
+}

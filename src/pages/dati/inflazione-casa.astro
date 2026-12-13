@@ -1,0 +1,98 @@
+---
+// Inflazione della casa, aggiornata ogni mese da scripts/istat/inflazione-casa.mjs (src/data/inflazione-casa.json).
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/dati.css';
+import { carrelloCasa, storicoCarrello, meseTesto, INFLAZIONE, AFFITTO_INQUILINI } from '../../lib/inflazione-casa.js';
+import { ISTAT, eur } from '../../data/energia.js';
+
+const c = carrelloCasa();
+const M = meseTesto(c.mese);
+const p1 = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const e2 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const storico = storicoCarrello().reverse();
+const voci = [...c.proprietario.dettaglio].sort((a, b) => b.diff - a.diff);
+const maxDiff = Math.max(...voci.map((v) => Math.abs(v.diff)));
+const energia = c.proprietario.dettaglio.filter((v) => ['0451', '0452', '0453', '0454'].includes(v.codice)).reduce((t, v) => t + v.diff, 0);
+const url = 'https://soldibuoni.it/dati/inflazione-casa';
+const schema = [
+  { '@type': 'Dataset', name: 'Inflazione della casa: spese correnti della casa rispetto a un anno prima', url,
+    description: 'Variazione mensile del costo delle spese correnti della casa (energia, acqua, rifiuti, condominio, manutenzione, affitto) per due famiglie tipo, calcolata da SoldiBuoni sugli indici dei prezzi al consumo e sulla spesa media delle famiglie ISTAT.',
+    temporalCoverage: `${INFLAZIONE.mesi[0].mese}/${c.mese}`, spatialCoverage: { '@type': 'Place', name: 'Italia' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true, dateModified: INFLAZIONE.generato,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://soldibuoni.it/dati/csv/inflazione-casa.csv' }] },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
+    { '@type': 'ListItem', position: 2, name: 'Dati', item: 'https://soldibuoni.it/dati' },
+    { '@type': 'ListItem', position: 3, name: 'Inflazione della casa', item: url } ] },
+];
+---
+<Layout title={`Inflazione della casa a ${M}: ${p1(c.proprietario.variazione)} in un anno | SoldiBuoni`} description={`A ${M} le spese correnti della casa costano il ${p1(c.proprietario.variazione).replace('+', '')} in più di un anno prima, contro un'inflazione generale del ${p1(c.generale).replace('+', '')}: ${e2(c.proprietario.diff)} € al mese per una famiglia in casa di proprietà. Calcolo mensile su dati ISTAT.`} schema={schema}>
+  <section class="wrap dt">
+    <nav class="dt-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/dati">Dati</a> <span aria-hidden="true">/</span> Inflazione della casa</nav>
+    <p class="eyebrow">Inflazione della casa · {M}{c.provvisorio && ', dati provvisori'}</p>
+    <h1 class="display dt-t">L'inflazione<br /><em>della casa</em></h1>
+    <p class="dt-s">A {M} le spese correnti della casa costano <strong>il {p1(c.proprietario.variazione).replace('+', '')} in più</strong> di un anno prima, contro un'inflazione generale del {p1(c.generale).replace('+', '')}. Per una famiglia che vive in una casa di proprietà sono <strong>{e2(c.proprietario.diff)} € in più al mese</strong>, a parità di consumi; per una famiglia in affitto, compreso il canone, {e2(c.inquilino.diff)} €. È un nostro calcolo sugli indici dei prezzi e sulla spesa media delle famiglie pubblicati da ISTAT.{c.provvisorio && ' Il dato del mese è la stima preliminare ISTAT, confermata a metà del mese dopo.'}</p>
+
+    <div class="dt-num" role="list">
+      <div role="listitem"><span class="dt-k">Casa di proprietà</span><span class="dt-v num">{p1(c.proprietario.variazione)}</span><span class="dt-d">{e2(c.proprietario.ora)} € al mese, {e2(c.proprietario.diff)} € più di {meseTesto(String(Number(c.mese.slice(0, 4)) - 1) + c.mese.slice(4))}</span></div>
+      <div role="listitem"><span class="dt-k">Casa in affitto</span><span class="dt-v num">{p1(c.inquilino.variazione)}</span><span class="dt-d">{e2(c.inquilino.ora)} € al mese con l'affitto, {e2(c.inquilino.diff)} € in più</span></div>
+      <div role="listitem"><span class="dt-k">Inflazione generale</span><span class="dt-v num">{p1(c.generale)}</span><span class="dt-d">indice ISTAT dei prezzi al consumo (NIC)</span></div>
+    </div>
+
+    <h2 class="dt-h2">Voce per voce</h2>
+    <p class="dt-p">Di quanto è cambiato il costo di ogni voce in un anno, con la spesa media mensile delle famiglie italiane. L'energia (luce, gas, gasolio e legna) vale {e2(energia)} dei {e2(c.proprietario.diff)} € in più.</p>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <caption>Spese correnti della casa a {M}, famiglia media in casa di proprietà</caption>
+        <thead><tr><th>Voce</th><th class="num">Variazione in un anno</th><th class="num">Costo al mese</th><th class="num">Differenza al mese</th></tr></thead>
+        <tbody>
+          {voci.map((v) => (
+            <tr><td>{v.nome}<span class="dt-bar" style={`width:${Math.max(1, Math.round((Math.abs(v.diff) / maxDiff) * 100))}%`} aria-hidden="true"></span></td><td class="num">{p1(v.variazione)}</td><td class="num">{v.ora.toLocaleString('it-IT', { maximumFractionDigits: 0 })} €</td><td class="num">{v.diff >= 0 ? '+' : '−'}{Math.abs(v.diff).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td></tr>
+          ))}
+          <tr><td><strong>Totale</strong></td><td class="num"><strong>{p1(c.proprietario.variazione)}</strong></td><td class="num"><strong>{e2(c.proprietario.ora)} €</strong></td><td class="num"><strong>+{c.proprietario.diff.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dt-note">Per la famiglia in affitto si aggiunge il canone medio di {AFFITTO_INQUILINI} € al mese pagato da chi è in affitto (ISTAT, {ISTAT.anno}), aumentato del {p1(c.inquilino.dettaglio.find((v) => v.codice === '041').variazione).replace('+', '')} in un anno secondo l'indice degli affitti.</p>
+
+    <h2 class="dt-h2">Mese per mese</h2>
+    <div class="dt-tw">
+      <table class="dt-tab">
+        <caption>Variazione sullo stesso mese dell'anno prima</caption>
+        <thead><tr><th>Mese</th><th class="num">Casa di proprietà</th><th class="num">Casa in affitto</th><th class="num">Inflazione generale</th><th class="num m-hide">In più al mese (proprietà)</th></tr></thead>
+        <tbody>
+          {storico.map((m) => (
+            <tr><td>{meseTesto(m.mese)}{m.provvisorio && '*'}</td><td class="num">{p1(m.proprietario.variazione)}</td><td class="num">{p1(m.inquilino.variazione)}</td><td class="num">{p1(m.generale)}</td><td class="num m-hide">{m.proprietario.diff >= 0 ? '+' : '−'}{e2(Math.abs(m.proprietario.diff))} €</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {storico.some((m) => m.provvisorio) && <p class="dt-note">* Stima preliminare ISTAT.</p>}
+
+    <h2 class="dt-h2">Metodo</h2>
+    <ul class="dt-p">
+      <li>Prezzi: indici ISTAT dei prezzi al consumo per l'intera collettività (NIC), base 2025=100, classificazione ECOICOP 2, e variazioni sullo stesso mese dell'anno prima pubblicate da ISTAT per ogni voce.</li>
+      <li>Pesi: spesa media mensile delle famiglie per ogni voce nel {INFLAZIONE.annoSpesa} (ISTAT, spese per consumi delle famiglie). Le spese condominiali sono la voce "altri servizi per l'abitazione".</li>
+      <li>Il costo del mese è la spesa media {INFLAZIONE.annoSpesa} portata ai prezzi del mese con l'indice; quello di un anno prima si ricava dalla variazione ISTAT. I consumi sono quelli medi dell'anno: in inverno la spesa per il riscaldamento reale è più alta, in estate più bassa.</li>
+      <li>Famiglia in casa di proprietà: senza rata del mutuo, che non è un consumo e non entra negli indici dei prezzi. Famiglia in affitto: le stesse voci più il canone medio di chi paga un affitto.</li>
+      <li>La voce ISTAT "abitazione, acqua, elettricità, gas e altri combustibili" (a {M} {p1(c.abitazione)}) pesa anche gli affitti figurativi e le famiglie che non pagano un affitto: per questo il nostro dato è diverso.</li>
+    </ul>
+    <p class="dt-p">Se vuoi il calcolo con le tue bollette, <a href="/casa">la tua casa</a> confronta i prezzi che paghi con quelli di riferimento. Per capire le voci della bolletta ci sono le guide su <a href="/guida/bolletta-luce">bolletta della luce</a> e <a href="/guida/bolletta-gas">bolletta del gas</a>.</p>
+
+    <aside class="dt-box" aria-labelledby="cita">
+      <h2 id="cita">Per giornali, blog e social</h2>
+      <p>Puoi riprendere questi numeri citando la fonte con un link a questa pagina, che si aggiorna ogni mese. Serie completa in CSV, licenza CC-BY 4.0: <a href="/dati/csv/inflazione-casa.csv" download>inflazione-casa.csv</a>.</p>
+      <p class="dt-cit">Fonte: elaborazione SoldiBuoni.it su dati ISTAT (prezzi al consumo e spese delle famiglie), https://soldibuoni.it/dati/inflazione-casa</p>
+    </aside>
+
+    <div class="dt-src">
+      <p>Fonti</p>
+      <ol>
+        <li><a href={INFLAZIONE.url} rel="noopener">{INFLAZIONE.fonte}</a> (API pubblica ISTAT; i comunicati mensili sono su <a href={INFLAZIONE.urlComunicati} rel="noopener">istat.it</a>), scaricati il {new Date(INFLAZIONE.generato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}. Licenza CC-BY 4.0.</li>
+        <li><a href={INFLAZIONE.urlSpesa} rel="noopener">{INFLAZIONE.fonteSpesa}</a> (dati scaricati dall'API pubblica ISTAT).</li>
+        <li><a href={ISTAT.url} rel="noopener">{ISTAT.fonte}</a>: affitto medio di chi è in affitto.</li>
+      </ol>
+      <p>Calcoli SoldiBuoni. Se trovi un errore scrivi a <a href="mailto:clart.mgmt@gmail.com">clart.mgmt@gmail.com</a>: le correzioni sono elencate nella pagina <a href="/metodo">metodo e correzioni</a>.</p>
+    </div>
+  </section>
+</Layout>

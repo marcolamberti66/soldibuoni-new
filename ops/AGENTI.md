@@ -77,12 +77,16 @@ data attesa del nuovo semestre OMI è passata, l'agente Dati controlla nei comun
 dell'Agenzia delle Entrate se le quotazioni sono uscite, oppure interroga il servizio
 (`https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/zoneomi.php?richiesta=5` elenca i semestri
 disponibili, il primo è il più recente). Se il semestre nuovo c'è:
-1. `node scripts/omi/scarica.mjs AAAAS` (es. `20262`): scarica dal servizio pubblico GEOPOI le
-   quotazioni residenziali dei comuni in `scripts/omi/comuni.json` e scrive `ops/omi/omi-AAAAS.csv`.
-   Circa 900 richieste, una ogni 700 ms: lasciarlo finire, non accelerarlo. Le zone scartate
-   (semestre o comune diverso) vanno nel registro.
-2. `node scripts/omi/converti.mjs ops/omi/omi-AAAAS.csv "<data del comunicato>"`: rigenera
-   `src/data/prezzi-casa.js`. Non si modifica a mano.
+1. `NODE_USE_ENV_PROXY=1 node scripts/omi/scarica.mjs AAAAS capoluoghi` (es. `20262`): scarica dal
+   servizio pubblico GEOPOI le quotazioni residenziali dei 109 capoluoghi in
+   `scripts/omi/capoluoghi.json` (comprende le 20 città di `comuni.json`) e scrive
+   `ops/omi/omi-capoluoghi-AAAAS.csv`. Circa 4.000 richieste, una ogni 700 ms (più di un'ora):
+   lasciarlo finire, non accelerarlo. Le zone scartate (semestre o comune diverso) vanno nel registro.
+2. Dallo stesso file, due conversioni (non si modificano a mano):
+   `node scripts/omi/converti.mjs ops/omi/omi-capoluoghi-AAAAS.csv "<data del comunicato>"` rigenera
+   `src/data/prezzi-casa.js` (le 20 città di `/affitto-vs-mutuo`);
+   `node scripts/omi/converti.mjs ops/omi/omi-capoluoghi-AAAAS.csv "<data del comunicato>" capoluoghi`
+   rigenera `src/data/prezzi-capoluoghi.js` (pagine `/dati`, anni di stipendio per una casa).
 3. Confronta i valori nuovi con i precedenti: una variazione oltre il 15% in un semestre per una
    città va ricontrollata aprendo due zone di quella città su GEOPOI prima di pubblicare.
 4. Nel corpo della PR la tabella "città | prima | ora" per acquisto e affitto, e la data del comunicato.
@@ -90,6 +94,49 @@ Se il servizio GEOPOI non risponde, si usa il file VALORI delle "Forniture dati 
 riservata, lo scarica il proprietario con SPID): `converti.mjs` legge lo stesso tracciato.
 Attribuzione obbligatoria (licenza CC-BY 4.0): «Agenzia delle Entrate - OMI» accanto al dato, con
 il periodo e l'indicazione che la media comunale è un nostro calcolo.
+
+**Dati per capoluogo e inflazione della casa (pagine `/dati`, dal 13 dicembre 2026).** Quattro analisi
+su dati pubblici, con una notizia per ogni aggiornamento importante. Gli script scrivono i file in
+`src/data`; nessun valore si corregge a mano. Fonti e licenze sono verificate: ISTAT CC-BY 4.0,
+Dipartimento delle Finanze open data CC-BY 3.0 IT (redditi) e atti dei comuni (aliquote), Agenzia
+delle Entrate OMI CC-BY 4.0 e Statistiche catastali (dati pubblici, nessuna licenza dichiarata).
+Tutti gli script si lanciano con `NODE_USE_ENV_PROXY=1` davanti.
+1. **Inflazione della casa, ogni mese.** ISTAT pubblica la stima preliminare dei prezzi al consumo a
+   fine mese (o nei primi giorni del successivo) e i dati definitivi verso metà mese successivo (date
+   nel calendario dei comunicati su istat.it). Dopo ciascuna: `node scripts/istat/inflazione-casa.mjs`
+   riscrive `src/data/inflazione-casa.json`; il mese nuovo è segnato `provvisorio` finché ISTAT
+   non pubblica i definitivi. Se l'API risponde 500, riprovare più tardi (lo script ritenta già 5 volte).
+   Se la variazione della casa di proprietà cambia di oltre 5 punti rispetto al mese prima, va
+   ricontrollata sul comunicato ISTAT prima di pubblicare. Ogni mese nuovo è una notizia da scrivere
+   («Inflazione della casa a <mese>»), con i numeri di `/dati/inflazione-casa`. A gennaio di ogni anno
+   ISTAT può cambiare base o pesi: controllare che il dataflow nello script esista ancora.
+   Lo script usa da solo l'anno più recente della spesa delle famiglie: quando ISTAT ne pubblica uno
+   nuovo (ottobre), va aggiornato nello stesso PR anche `src/data/energia.js` (ISTAT, affitto medio),
+   che il calcolo per chi è in affitto usa insieme alla spesa.
+2. **Addizionale comunale IRPEF, ogni anno.** Le delibere per l'anno valgono se pubblicate entro il
+   20 dicembre (D.Lgs. 23/2011, art. 14, c. 8). Il primo lunedì dopo il 20 dicembre:
+   `node scripts/finanze/addizionali.mjs AAAA` (anno in corso) rigenera `src/data/addizionali-comunali.js`.
+   A gennaio si rilancia con l'anno nuovo, quando le prime delibere sono uscite. Le aliquote
+   regionali sono in `src/lib/stipendio.js` (stessa revisione annuale del calcolo dello stipendio).
+3. **IMU, ogni anno.** I prospetti valgono se pubblicati entro il 28 ottobre. Dopo il 28 ottobre (e
+   per controllo a gennaio): `node scripts/finanze/imu.mjs AAAA` scarica i prospetti dei capoluoghi
+   in `ops/finanze/imu-AAAA.json` (un PDF ogni 0,8 secondi, circa 3 minuti); poi si rilegge
+   `scripts/finanze/imu-scelte.json` (casi in cui il prospetto ha più aliquote per la stessa casa e
+   abbiamo scelto quale mostrare, con la nota) confrontandolo con i prospetti nuovi, e infine
+   `node scripts/finanze/imu-dati.mjs AAAA` rigenera `src/data/imu-capoluoghi.js`. Lo script segnala
+   i capoluoghi dove non trova l'aliquota base: vanno guardati a mano sul PDF e, se serve, aggiunti
+   alle scelte con la motivazione. Una variazione di aliquota va verificata aprendo il prospetto.
+4. **Redditi per comune, ogni anno.** Il Dipartimento delle Finanze pubblica in primavera i redditi
+   dell'anno d'imposta precedente (open data "Dichiarazioni fiscali"). Quando esce l'anno nuovo:
+   `node scripts/finanze/redditi.mjs AAAA` (anno d'imposta) rigenera `src/data/redditi-capoluoghi.js`.
+5. **Rendite catastali, ogni anno.** Le Statistiche catastali escono a luglio:
+   `node scripts/catasto/rendite.mjs AAAA "<data di pubblicazione>"` rigenera
+   `src/data/rendite-capoluoghi.js`.
+6. **Prezzi OMI dei capoluoghi**: con la procedura OMI qui sopra, stesso download.
+Per ogni aggiornamento, nel corpo della PR la tabella "capoluogo | prima | ora" per i dieci valori
+che cambiano di più, e nel registro la riga del calendario. Le pagine `/dati`, le schede delle 109
+città, i CSV in `/dati/csv/` e la schermata «La tua città» dell'app si aggiornano da sole. Le notizie
+già pubblicate non si toccano: i numeri nuovi vanno in una notizia nuova.
 
 **Tassi dei mutui (ogni mese, dal 9 dicembre 2026).** Fonte unica: statistiche BCE sui tassi bancari
 (MIR), dati dell'Italia raccolti dalla Banca d'Italia. Facile.it, Euribor ed Eurirs non si usano più:

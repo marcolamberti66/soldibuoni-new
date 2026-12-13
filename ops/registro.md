@@ -13,7 +13,12 @@ aperta degli agenti, se c'è, altrimenti da `main`) e lo aggiorna alla fine nell
 | Decisioni BCE | guida mutuo fisso o variabile e una notizia per decisione | 29 ottobre 2026, tassi invariati (depositi 2,50%) | riunione del 16 e 17 dicembre 2026 | ecb.europa.eu, comunicati in italiano su bancaditalia.it |
 | Spesa delle famiglie | `src/data/energia.js` (ISTAT) | anno 2025, pubblicato 8 ottobre 2026 | anno 2026, ottobre 2027 | istat.it |
 | TARI capoluoghi | `src/data/tari-2025.js` | Dossier Rifiuti 2025, novembre 2025 | edizione 2026: il 7 dicembre non è sul sito di Cittadinanzattiva (sezione Rifiuti e comunicati controllati); il Sole 24 Ore del 6 dicembre 2026 la cita (344 € nel 2026, più 1,8% sui 338 € del 2025, 107 capoluoghi) senza link. Il 10 dicembre una ricerca web non trova ancora il rapporto 2026 sul sito di Cittadinanzattiva: lunedì ricontrollare sul sito | cittadinanzattiva.it |
-| Prezzi casa per città | `src/data/prezzi-casa.js` (generato da `scripts/omi/converti.mjs`) | quotazioni OMI, primo semestre 2026 (pubblicate il 16 ottobre 2026), 20 comuni | secondo semestre 2026, atteso verso metà marzo 2027 (i comunicati degli anni scorsi: 15 marzo 2023, 15 marzo 2024, 15 ottobre 2024, 16 ottobre 2026) | comunicati stampa Agenzia delle Entrate; procedura in `ops/AGENTI.md`, sezione OMI |
+| Prezzi casa per città | `src/data/prezzi-casa.js` e `src/data/prezzi-capoluoghi.js` (generati da `scripts/omi/converti.mjs`) | quotazioni OMI, primo semestre 2026 (pubblicate il 16 ottobre 2026), 20 comuni | secondo semestre 2026, atteso verso metà marzo 2027 (i comunicati degli anni scorsi: 15 marzo 2023, 15 marzo 2024, 15 ottobre 2024, 16 ottobre 2026) | comunicati stampa Agenzia delle Entrate; procedura in `ops/AGENTI.md`, sezione OMI |
+| Inflazione della casa | `src/data/inflazione-casa.json` (da `scripts/istat/inflazione-casa.mjs`) | novembre 2026 provvisorio (ISTAT, stima preliminare del 30 novembre 2026) | definitivi di novembre il 16 dicembre 2026; stima di dicembre a inizio gennaio 2027 (calendario ISTAT) | istat.it, API esploradati; procedura in `ops/AGENTI.md`, sezione Dati per capoluogo |
+| Addizionale comunale IRPEF | `src/data/addizionali-comunali.js` (da `scripts/finanze/addizionali.mjs`) | 2026, scaricato il 13 dicembre 2026: 34 capoluoghi con delibera 2026 | rilanciare dopo il 20 dicembre 2026 (termine per le delibere 2026), poi a gennaio per il 2027 | Dipartimento delle Finanze |
+| IMU capoluoghi | `src/data/imu-capoluoghi.js` (da `scripts/finanze/imu.mjs` e `imu-dati.mjs`) | prospetti 2026 letti il 13 dicembre 2026 (49 capoluoghi con prospetto 2026) | prospetti 2027 dopo il 28 ottobre 2027 | Dipartimento delle Finanze |
+| Redditi per comune | `src/data/redditi-capoluoghi.js` (da `scripts/finanze/redditi.mjs`) | anno d'imposta 2024 | anno d'imposta 2025, primavera 2027 | Dipartimento delle Finanze, open data |
+| Rendite catastali | `src/data/rendite-capoluoghi.js` (da `scripts/catasto/rendite.mjs`) | Statistiche catastali 2025 (9 luglio 2026) | edizione 2026, luglio 2027 | agenziaentrate.gov.it |
 | Bonus casa e detrazioni | guide 730 e detrazioni | legge 199/2025; DDL Bilancio 2027 | legge di bilancio 2027, entro il 31 dicembre 2026: aggiornare a gennaio | Normattiva, Gazzetta Ufficiale |
 
 ## Notizie: da scrivere
@@ -24,6 +29,8 @@ Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e togli
 - Luce, prezzo vulnerabili da gennaio a marzo 2027 (ARERA, fine dicembre 2026).
 - Legge di bilancio 2027: cosa cambia per bonus casa, detrazioni e casa (Gazzetta Ufficiale, entro il 31 dicembre 2026). Al 10 dicembre il DDL è ancora all'esame della commissione Bilancio della Camera (votazioni dal 3 dicembre, secondo pmi.it del 4 dicembre): si scrive solo dopo la pubblicazione in Gazzetta.
 - Tassi dei mutui di novembre 2026 (statistiche BCE, inizio gennaio 2027): seguito di `tassi-mutui-ottobre-2026`.
+- Inflazione della casa: dati definitivi di novembre (ISTAT, 16 dicembre 2026) solo se cambiano i numeri della notizia del 13 dicembre; poi stima di dicembre (inizio gennaio 2027).
+- Addizionali IRPEF: classifica aggiornata dopo il termine del 20 dicembre 2026 per le delibere 2026, se cambia qualcosa.
 - Canone TV: scadenza del 31 gennaio 2027 per la dichiarazione di non detenzione (pubblicare a metà gennaio).
 - TARI: Rapporto 2026 di Cittadinanzattiva. Il Sole 24 Ore (6 dicembre 2026) lo cita con 344 € di media; si scrive solo quando il comunicato o il PDF è su cittadinanzattiva.it, e insieme si aggiorna `src/data/tari-2025.js`. Attenzione: il Sole riporta 338 € per il 2025, il comunicato 2025 diceva 340 €; usare i valori del nuovo comunicato e dire che il dato 2025 è stato rivisto, se lo è.
 
@@ -31,6 +38,7 @@ Fatti con fonte e data attesa. Il lunedì aggiunge, il giovedì pubblica e togli
 
 - 2026-11-30: cambio fornitore luce in un giorno; saldo IMU 16 dicembre; BCE tassi fermi il 29 ottobre; prezzo luce da ottobre a dicembre 2026.
 - 2026-12-03: gas, prezzo di riferimento di novembre 2026 (179,01 c€/Smc, più 1,2%).
+- 2026-12-13 (sessione dedicata, PR della sezione Dati): inflazione della casa a novembre 2026; addizionali IRPEF 2026 nei capoluoghi; IMU 2026 sulla seconda casa nei capoluoghi; anni di stipendio per una casa di 80 m².
 - 2026-12-10: tassi dei mutui di ottobre 2026 (fisso oltre 10 anni 3,75%, variabile 3,48%, TAEG 4,16%, dati provvisori BCE del 2 dicembre).
 
 ## Contenuti: coda
