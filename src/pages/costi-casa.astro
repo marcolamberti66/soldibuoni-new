@@ -1,7 +1,7 @@
 ---
 import Hub from '../components/Hub.astro';
 import { LUCE, GAS, ISTAT, eur } from '../data/energia.js';
-import { FONTE_TARI } from '../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../data/tari.js';
 const luceMese = LUCE.spesaAnno2026 / 12;
 const gasMese = (GAS.prezzoSmc * GAS.consumoTipo) / 12;
 const tariMese = FONTE_TARI.media / 12;
@@ -22,7 +22,7 @@ const faq = [
   aggiornato="2026-11-27"
   strumenti={[
     { href: '/casa', t: 'Calcola la tua casa', d: 'Inserisci le tue spese: vedi il costo mensile reale e le prossime scadenze.' },
-    { href: '/tari', t: 'TARI nella tua città', d: 'L\'importo della famiglia tipo in 110 capoluoghi.' },
+    { href: '/tari', t: 'TARI nella tua città', d: `L'importo della famiglia tipo in ${TARI.length} capoluoghi.` },
     { href: '/affitto-vs-mutuo', t: 'Affitto o mutuo', d: 'Il punto di pareggio per la tua città e il tuo budget.' },
   ]}
   guide={['costi-casa', 'spese-condominiali', 'tari', 'imu', 'bolletta-luce-media', 'mutuo-fisso-o-variabile', 'trasloco-utenze', 'riscaldamento-centralizzato']}
@@ -36,7 +36,7 @@ const faq = [
       <tr><td>Affitto (in alternativa)</td><td class="num">{ISTAT.affittoMedio} €</td><td>affitto medio delle {ISTAT.famiglieAffitto} di famiglie in affitto, ISTAT 2025</td></tr>
       <tr><td>Luce</td><td class="num">{eur(luceMese)} €</td><td>spesa 2026 del cliente tipo da {eur(LUCE.consumoTipo)} kWh, <a href={LUCE.url} rel="noopener">ARERA</a></td></tr>
       <tr><td>Gas</td><td class="num">{eur(gasMese)} €</td><td>{eur(GAS.consumoTipo)} m³ l'anno al prezzo di {GAS.periodo}, <a href={GAS.url} rel="noopener">ARERA</a> (nostro calcolo)</td></tr>
-      <tr><td>TARI</td><td class="num">{eur(tariMese)} €</td><td>media nazionale 2025 di {FONTE_TARI.media} € l'anno, famiglia di 3 persone, Cittadinanzattiva</td></tr>
+      <tr><td>TARI</td><td class="num">{eur(tariMese)} €</td><td>media nazionale {FONTE_TARI.anno} di {FONTE_TARI.media} € l'anno, famiglia di 3 persone, Cittadinanzattiva</td></tr>
       <tr><td>Condominio, acqua, manutenzione</td><td>dipende</td><td>non esiste una media nazionale affidabile: vedi <a href="/guida/spese-condominiali">spese condominiali</a> e <a href="/guida/costi-casa">elenco delle spese fisse</a></td></tr>
       <tr><td>IMU</td><td>0 € sulla prima casa</td><td>solo seconde case e abitazioni di lusso, vedi <a href="/guida/imu">IMU</a></td></tr>
     </tbody>

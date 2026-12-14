@@ -1,20 +1,21 @@
 ---
 import Articolo from '../../components/Articolo.astro';
-import { TARI, FONTE_TARI } from '../../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../../data/tari.js';
 const max = TARI[0], min = TARI[TARI.length - 1];
+const pctTxt = (n) => (n > 0 ? '+' : '') + n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
 const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12-27;147';
 ---
 <Articolo
   slug="tari"
-  title={`TARI 2025: ${FONTE_TARI.media} € in media, chi la paga, come si calcola e bonus del 25% | SoldiBuoni`}
-  description={`La TARI la paga chi abita la casa, anche in affitto. Nel 2025 la famiglia tipo paga in media ${FONTE_TARI.media} €, da ${min.t25} € a ${min.citta} a ${max.t25} € a ${max.citta}. Calcolo, scadenze e bonus del 25%.`}
+  title={`TARI ${FONTE_TARI.anno}: ${FONTE_TARI.media} € in media, chi la paga, come si calcola e bonus del 25% | SoldiBuoni`}
+  description={`La TARI la paga chi abita la casa, anche in affitto. Nel ${FONTE_TARI.anno} la famiglia tipo paga in media ${FONTE_TARI.media} €, da ${min.t} € a ${min.citta} a ${max.t} € a ${max.citta}. Calcolo, scadenze e bonus del 25%.`}
   eyebrow="TARI"
   titolo="TARI: la tassa<br /><em>sui rifiuti</em>"
-  lead={`La TARI è la tassa comunale sui rifiuti e la paga chi abita la casa, anche se è in affitto. Dipende dai metri quadri e dal numero di persone, e ogni Comune decide tariffe e rate. Nel 2025 una famiglia di tre persone in 100 m² ha pagato in media ${FONTE_TARI.media} euro.`}
-  aggiornato="2026-11-28"
+  lead={`La TARI è la tassa comunale sui rifiuti e la paga chi abita la casa, anche se è in affitto. Dipende dai metri quadri e dal numero di persone, e ogni Comune decide tariffe e rate. Nel ${FONTE_TARI.anno} una famiglia di tre persone in 100 m² paga in media ${FONTE_TARI.media} euro.`}
+  aggiornato="2026-12-14"
   fonti={[
     { t: 'Legge 27 dicembre 2013, n. 147, art. 1, commi 639 e seguenti (disciplina della TARI)', url: L147 },
-    { t: `${FONTE_TARI.nome}, comunicato del 24 novembre 2025`, url: FONTE_TARI.url, nota: 'Famiglia di 3 persone in una casa di 100 m², capoluoghi di provincia' },
+    { t: `${FONTE_TARI.nome}, comunicato del ${FONTE_TARI.data}`, url: FONTE_TARI.url, nota: 'Famiglia di 3 persone in una casa di 100 m², capoluoghi di provincia' },
     { t: 'ARERA, bonus sociale rifiuti', url: 'https://www.arera.it/consumatori/bonus-sociale/bonus-sociale-per-disagio-economico/bonus-sociale-rifiuti-2-1' },
     { t: 'ARERA, comunicato del 23 gennaio 2026 (delibera 2/2026/R/com, soglia ISEE a 9.796 euro)', url: 'https://www.arera.it/comunicati-stampa/dettaglio/bonus-sociali-arera-alza-a-9796-euro-la-soglia-isee-per-laccesso-alle-agevolazioni-per-acqua-luce-gas-e-rifiuti' },
   ]}
@@ -39,7 +40,7 @@ const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12
   <p>Non esiste una data nazionale. Il <strong>Comune</strong> decide numero e date delle rate, in genere da due a quattro l'anno. L'avviso arriva con i modelli F24 o PagoPA già compilati, e di solito si può pagare tutto in un'unica soluzione alla prima scadenza.</p>
 
   <h2>Quanto si paga nella tua città</h2>
-  <p>Secondo il Dossier Rifiuti 2025 di Cittadinanzattiva, per una famiglia di tre persone in una casa di 100 m² la TARI 2025 va da {min.t25} euro a {min.citta} a {max.t25} euro a {max.citta}, con una media nazionale di {FONTE_TARI.media} euro, il 3,3% in più del 2024 ({FONTE_TARI.media2024} euro). L'importo di ogni capoluogo è nella <a href="/tari">classifica TARI città per città</a>.</p>
+  <p>Secondo il Rapporto Rifiuti {FONTE_TARI.anno} di Cittadinanzattiva, per una famiglia di tre persone in una casa di 100 m² la TARI {FONTE_TARI.anno} va da {min.t} euro a {min.citta} a {max.t} euro a {max.citta}, con una media nazionale di {FONTE_TARI.media} euro, {pctTxt(FONTE_TARI.varMedia)} sul {FONTE_TARI.annoPrec} ({FONTE_TARI.mediaPrec} euro). L'importo di ogni capoluogo è nella <a href="/tari">classifica TARI città per città</a>.</p>
 
   <h2>Il bonus sociale rifiuti</h2>
   <p>Dal 2026 le famiglie con ISEE basso hanno uno <strong>sconto del 25%</strong> sulla TARI, applicato in automatico senza domanda. Le soglie sono le stesse dei bonus per luce, gas e acqua. Lo sconto del 2026 spetta a chi nel 2025 ha ottenuto un <strong>ISEE fino a 9.530 euro</strong>, o fino a 20.000 euro con almeno quattro figli a carico. Per gli ISEE attestati dal 1° gennaio 2026 la soglia sale a <strong>9.796 euro</strong> (delibera ARERA 2/2026/R/com), e lo sconto corrispondente arriverà nel 2027.</p>

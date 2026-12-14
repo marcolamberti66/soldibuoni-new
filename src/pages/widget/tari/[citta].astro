@@ -2,7 +2,7 @@
 // Widget TARI da incorporare in blog e giornali locali (iframe).
 // Una città per widget: importo della famiglia tipo, posizione e fonte.
 // Pagina autonoma, senza layout del sito, senza cookie, noindex.
-import { TARI, FONTE_TARI } from '../../../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../../../data/tari.js';
 
 export function getStaticPaths() {
   return TARI.map((t) => ({ params: { citta: t.slug } }));
@@ -22,7 +22,7 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY || 'sb_publishable_Bli_D
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{`TARI 2025 a ${t.citta} · SoldiBuoni`}</title>
+  <title>{`TARI ${FONTE_TARI.anno} a ${t.citta} · SoldiBuoni`}</title>
   <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href={url} />
   <style is:inline>
@@ -44,10 +44,10 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_KEY || 'sb_publishable_Bli_D
 </head>
 <body>
   <div class="w">
-    <p class="k">TARI 2025 · {t.citta}</p>
-    <p class="v"><b>{eur(t.t25)} €</b><span>l'anno</span></p>
-    <p class="s">Famiglia di 3 persone in una casa di 100 m². <strong>{pos}° su {tot}</strong> capoluoghi (1° = la più cara), {pct(t.var)} sul 2024. Media italiana {eur(FONTE_TARI.media)} €.</p>
-    <p class="f"><span>Fonte: Cittadinanzattiva, Dossier Rifiuti 2025 ({FONTE_TARI.data})</span><a href={url} target="_blank" rel="noopener">Confronto su SoldiBuoni</a></p>
+    <p class="k">TARI {FONTE_TARI.anno} · {t.citta}</p>
+    <p class="v"><b>{eur(t.t)} €</b><span>l'anno</span></p>
+    <p class="s">Famiglia di 3 persone in una casa di 100 m². <strong>{pos}° su {tot}</strong> capoluoghi (1° = la più cara), {pct(t.var)} sul {FONTE_TARI.annoPrec}. Media italiana {eur(FONTE_TARI.media)} €.</p>
+    <p class="f"><span>Fonte: Cittadinanzattiva, Rapporto Rifiuti {FONTE_TARI.anno} ({FONTE_TARI.data})</span><a href={url} target="_blank" rel="noopener">Confronto su SoldiBuoni</a></p>
   </div>
   <script is:inline define:vars={{ slug: t.slug, supabaseUrl, supabaseKey }}>
     // Conteggio anonimo delle visualizzazioni: città e sito che ospita il widget, nient'altro. Nessun cookie.

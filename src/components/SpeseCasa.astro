@@ -3,7 +3,7 @@
 // porta chi arriva per un calcolo alle pagine sulla casa. Tutti i numeri vengono da src/data.
 import { LUCE, GAS, ISTAT } from '../data/energia.js';
 import { eur } from '../lib/mutuo.js';
-import { FONTE_TARI, TARI } from '../data/tari-2025.js';
+import { FONTE_TARI, TARI } from '../data/tari.js';
 
 interface Props { titolo?: string; intro?: string }
 const { titolo = 'Le altre spese della casa', intro = 'Rata o affitto sono solo una parte del conto. Le altre voci, con i dati ufficiali più recenti:' } = Astro.props;
@@ -12,7 +12,7 @@ const piuCara = TARI[0], menoCara = TARI[TARI.length - 1];
 const voci = [
   { href: '/bollette', t: 'Luce', v: `${eur(LUCE.spesaAnno2026)} € l'anno`, d: `famiglia tipo ARERA, ${eur(LUCE.consumoTipo)} kWh, spesa stimata per il 2026` },
   { href: '/bollette', t: 'Gas', v: `${eur(gasAnno)} € l'anno`, d: `${eur(GAS.consumoTipo)} m³ al prezzo ARERA di ${GAS.periodo} (nostro calcolo)` },
-  { href: '/tari', t: 'TARI', v: `${eur(FONTE_TARI.media)} € l'anno`, d: `media dei capoluoghi, da ${eur(menoCara.t25)} € a ${menoCara.citta} a ${eur(piuCara.t25)} € a ${piuCara.citta}` },
+  { href: '/tari', t: 'TARI', v: `${eur(FONTE_TARI.media)} € l'anno`, d: `media dei capoluoghi, da ${eur(menoCara.t)} € a ${menoCara.citta} a ${eur(piuCara.t)} € a ${piuCara.citta}` },
   { href: '/guida/imu', t: 'IMU', v: 'prima casa esclusa', d: 'salvo le case di lusso; sulle altre il saldo è entro il 16 dicembre' },
   { href: '/famiglia', t: 'Spesa di una famiglia', v: `${eur(ISTAT.spesaMese)} € al mese`, d: `ISTAT ${ISTAT.anno}, il ${eur(ISTAT.quotaAbitazione)}% va alla casa` },
 ];

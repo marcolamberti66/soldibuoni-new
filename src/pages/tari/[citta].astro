@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { TARI, FONTE_TARI } from '../../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../../data/tari.js';
 
 export function getStaticPaths() {
   return TARI.map((t) => ({ params: { citta: t.slug } }));
@@ -15,34 +15,34 @@ const regione = ordinate.filter((x) => x.regione === t.regione);
 const posReg = regione.indexOf(t) + 1;
 const media = FONTE_TARI.media;
 const mediaArea = FONTE_TARI.aree[t.area];
-const diff = t.t25 - media;
+const diff = t.t - media;
 const diffPct = Math.round((diff / media) * 100);
-const diffArea = t.t25 - mediaArea;
-const mese = (t.t25 / 12).toFixed(2).replace('.', ',');
+const diffArea = t.t - mediaArea;
+const mese = (t.t / 12).toFixed(2).replace('.', ',');
 const eur = (n) => n.toLocaleString('it-IT');
 const pct = (n) => (n > 0 ? '+' : '') + n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
 const segno = t.var > 0.05 ? 'aumentata' : t.var < -0.05 ? 'diminuita' : 'rimasta stabile';
 const fascia = pos <= 10 ? 'tra le dieci più care d\'Italia' : pos > tot - 10 ? 'tra le dieci più economiche d\'Italia' : pos <= tot / 3 ? 'nel terzo più caro dei capoluoghi' : pos > (2 * tot) / 3 ? 'nel terzo più economico dei capoluoghi' : 'a metà classifica';
 const sopraSotto = Math.abs(diffPct) < 3 ? 'in linea con la media nazionale' : diff > 0 ? `il ${diffPct}% sopra la media nazionale` : `il ${Math.abs(diffPct)}% sotto la media nazionale`;
-const vicine = ordinate.filter((x) => x.slug !== t.slug && x.area === t.area).sort((a, b) => Math.abs(a.t25 - t.t25) - Math.abs(b.t25 - t.t25)).slice(0, 4);
-const maxBar = ordinate[0].t25;
+const vicine = ordinate.filter((x) => x.slug !== t.slug && x.area === t.area).sort((a, b) => Math.abs(a.t - t.t) - Math.abs(b.t - t.t)).slice(0, 4);
+const maxBar = ordinate[0].t;
 const url = `https://soldibuoni.it/tari/${t.slug}`;
 
-const title = `TARI ${t.citta} 2025: quanto paga una famiglia | SoldiBuoni`;
-const description = `A ${t.citta} una famiglia di 3 persone in 100 m² paga ${eur(t.t25)} € di TARI l'anno (${pct(t.var)} sul 2024). Confronto con media italiana e altre città.`;
+const title = `TARI ${t.citta} ${FONTE_TARI.anno}: quanto paga una famiglia | SoldiBuoni`;
+const description = `A ${t.citta} una famiglia di 3 persone in 100 m² paga ${eur(t.t)} € di TARI l'anno (${pct(t.var)} sul ${FONTE_TARI.annoPrec}). Confronto con media italiana e altre città.`;
 
 const faq = [
-  { q: `Quanto costa la TARI a ${t.citta}?`, a: `Per una famiglia di 3 persone in una casa di 100 m² la TARI 2025 a ${t.citta} è di ${eur(t.t25)} euro l'anno, circa ${mese} euro al mese. Il dato è dell'Osservatorio Prezzi & Tariffe di Cittadinanzattiva (${FONTE_TARI.data}).` },
-  { q: `La TARI a ${t.citta} è aumentata?`, a: `Rispetto al 2024 (${eur(t.t24)} euro) la TARI per la famiglia tipo è ${segno}: ${pct(t.var)}. In media in Italia l'aumento è stato del 3,3%.` },
-  { q: `${t.citta} è una città cara per la TARI?`, a: `Con ${eur(t.t25)} euro ${t.citta} è al ${pos}° posto su ${tot} capoluoghi, ${fascia}: ${sopraSotto} (${eur(media)} euro). In ${t.regione} è al ${posReg}° posto su ${regione.length}.` },
+  { q: `Quanto costa la TARI a ${t.citta}?`, a: `Per una famiglia di 3 persone in una casa di 100 m² la TARI ${FONTE_TARI.anno} a ${t.citta} è di ${eur(t.t)} euro l'anno, circa ${mese} euro al mese. Il dato è dell'Osservatorio Prezzi & Tariffe di Cittadinanzattiva (${FONTE_TARI.data}).` },
+  { q: `La TARI a ${t.citta} è aumentata?`, a: `Rispetto al ${FONTE_TARI.annoPrec} (${eur(t.tp)} euro) la TARI per la famiglia tipo è ${segno}: ${pct(t.var)}. In media in Italia la variazione è stata del ${pct(FONTE_TARI.varMedia)}.` },
+  { q: `${t.citta} è una città cara per la TARI?`, a: `Con ${eur(t.t)} euro ${t.citta} è al ${pos}° posto su ${tot} capoluoghi, ${fascia}: ${sopraSotto} (${eur(media)} euro). In ${t.regione} è al ${posReg}° posto su ${regione.length}.` },
   { q: `Quanto pago io di TARI a ${t.citta}?`, a: `Dipende dai metri quadri e dal numero di persone in casa: il Comune applica una quota fissa sulla superficie e una variabile sui componenti. L'importo esatto è sull'avviso del Comune; quello della famiglia tipo serve per confrontare le città.` },
 ];
 
 const schema = [
   {
-    '@type': 'Dataset', name: `TARI 2025 a ${t.citta} per una famiglia tipo`, url,
-    description: `Importo annuo della TARI 2025 a ${t.citta} per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², con confronto 2024.`,
-    temporalCoverage: '2024/2025', spatialCoverage: { '@type': 'Place', name: `${t.citta}, ${t.regione}, Italia` },
+    '@type': 'Dataset', name: `TARI ${FONTE_TARI.anno} a ${t.citta} per una famiglia tipo`, url,
+    description: `Importo annuo della TARI ${FONTE_TARI.anno} a ${t.citta} per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², con confronto ${FONTE_TARI.annoPrec}.`,
+    temporalCoverage: `${FONTE_TARI.annoPrec}/${FONTE_TARI.anno}`, spatialCoverage: { '@type': 'Place', name: `${t.citta}, ${t.regione}, Italia` },
     creator: { '@type': 'Organization', name: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe' },
     publisher: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true, inLanguage: 'it-IT',
   },
@@ -63,16 +63,16 @@ const schema = [
     <nav class="tc-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/tasse-casa">Tasse sulla casa</a> <span aria-hidden="true">/</span> <a href="/tari">TARI per città</a> <span aria-hidden="true">/</span> {t.citta}</nav>
 
     <header class="tc-hd">
-      <p class="eyebrow">TARI 2025 · {t.regione}</p>
+      <p class="eyebrow">TARI {FONTE_TARI.anno} · {t.regione}</p>
       <h1 class="display tc-t">La TARI a {t.citta}</h1>
-      <p class="tc-lead">Una famiglia di tre persone in una casa di 100 m² paga <strong>{eur(t.t25)} € l'anno</strong>, cioè circa {mese} € al mese. È {sopraSotto} e {t.citta} è {fascia}.</p>
+      <p class="tc-lead">Una famiglia di tre persone in una casa di 100 m² paga <strong>{eur(t.t)} € l'anno</strong>, cioè circa {mese} € al mese. È {sopraSotto} e {t.citta} è {fascia}.</p>
     </header>
 
     <section class="tc-cards" aria-label="I numeri">
       <div class="tc-card tc-main">
-        <span class="tc-k">TARI 2025, famiglia tipo</span>
-        <span class="tc-v num">{eur(t.t25)}<span class="tc-u">€/anno</span></span>
-        <span class="tc-s">{pct(t.var)} rispetto al 2024 ({eur(t.t24)} €)</span>
+        <span class="tc-k">TARI {FONTE_TARI.anno}, famiglia tipo</span>
+        <span class="tc-v num">{eur(t.t)}<span class="tc-u">€/anno</span></span>
+        <span class="tc-s">{pct(t.var)} rispetto al {FONTE_TARI.annoPrec} ({eur(t.tp)} €)</span>
       </div>
       <div class="tc-card">
         <span class="tc-k">Classifica</span>
@@ -90,12 +90,12 @@ const schema = [
       <div class="prose">
         <h2>{t.citta} a confronto</h2>
         <p>Le barre mostrano la TARI della famiglia tipo nelle città dell'area {t.area} con l'importo più vicino a {t.citta}, insieme alla media italiana e al capoluogo più caro e a quello più economico.</p>
-        <div class="tc-bars" role="img" aria-label={`TARI 2025 a ${t.citta} confrontata con altre città`}>
-          {[ordinate[0], t, ...vicine, ordinate[tot - 1]].filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => b.t25 - a.t25).map((x) => (
+        <div class="tc-bars" role="img" aria-label={`TARI ${FONTE_TARI.anno} a ${t.citta} confrontata con altre città`}>
+          {[ordinate[0], t, ...vicine, ordinate[tot - 1]].filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => b.t - a.t).map((x) => (
             <div class={'tc-bar' + (x.slug === t.slug ? ' on' : '')}>
               <span class="tc-bar-l">{x.slug === t.slug ? <strong>{x.citta}</strong> : <a href={`/tari/${x.slug}`}>{x.citta}</a>}</span>
-              <span class="tc-bar-t"><span class="tc-bar-f" style={`width:${(x.t25 / maxBar) * 100}%`}></span></span>
-              <span class="tc-bar-v num">{eur(x.t25)} €</span>
+              <span class="tc-bar-t"><span class="tc-bar-f" style={`width:${(x.t / maxBar) * 100}%`}></span></span>
+              <span class="tc-bar-v num">{eur(x.t)} €</span>
             </div>
           ))}
           <div class="tc-bar avg">
@@ -107,13 +107,13 @@ const schema = [
 
         <h2>Le altre città della regione {t.regione}</h2>
         <table>
-          <thead><tr><th>Capoluogo</th><th>TARI 2025</th><th>TARI 2024</th><th>Variazione</th></tr></thead>
+          <thead><tr><th>Capoluogo</th><th>TARI {FONTE_TARI.anno}</th><th>TARI {FONTE_TARI.annoPrec}</th><th>Variazione</th></tr></thead>
           <tbody>
             {regione.map((x) => (
               <tr class={x.slug === t.slug ? 'tc-row-on' : ''}>
                 <td>{x.slug === t.slug ? <strong>{x.citta}</strong> : <a href={`/tari/${x.slug}`}>{x.citta}</a>}</td>
-                <td class="num">{eur(x.t25)} €</td>
-                <td class="num">{eur(x.t24)} €</td>
+                <td class="num">{eur(x.t)} €</td>
+                <td class="num">{eur(x.tp)} €</td>
                 <td class="num">{pct(x.var)}</td>
               </tr>
             ))}
@@ -137,15 +137,15 @@ const schema = [
         <section class="tc-emb" aria-labelledby="tc-emb-t">
           <h2 id="tc-emb-t">Pubblica questo dato sul tuo sito</h2>
           <p>Hai un blog o un giornale locale? Puoi mostrare la TARI di {t.citta} ai tuoi lettori con questo riquadro, gratis e senza registrazione. Si aggiorna da solo quando esce il nuovo rapporto e riporta sempre la fonte. Non usa cookie.</p>
-          <iframe class="tc-emb-prev" src={`/widget/tari/${t.slug}`} title={`TARI 2025 a ${t.citta}, anteprima del riquadro`} width="420" height="260" loading="lazy"></iframe>
+          <iframe class="tc-emb-prev" src={`/widget/tari/${t.slug}`} title={`TARI ${FONTE_TARI.anno} a ${t.citta}, anteprima del riquadro`} width="420" height="260" loading="lazy"></iframe>
           <label class="tc-emb-l" for="tc-emb-code">Codice da incollare nella pagina</label>
-          <textarea id="tc-emb-code" class="tc-emb-code" readonly rows="4">{`<iframe src="https://soldibuoni.it/widget/tari/${t.slug}" title="TARI 2025 a ${t.citta}" width="100%" height="260" style="border:0;max-width:420px" loading="lazy"></iframe>
+          <textarea id="tc-emb-code" class="tc-emb-code" readonly rows="4">{`<iframe src="https://soldibuoni.it/widget/tari/${t.slug}" title="TARI ${FONTE_TARI.anno} a ${t.citta}" width="100%" height="260" style="border:0;max-width:420px" loading="lazy"></iframe>
 <p style="font-size:13px;margin:4px 0 0"><a href="https://soldibuoni.it/tari/${t.slug}">Dati TARI di SoldiBuoni</a></p>`}</textarea>
           <button type="button" class="btn btn-line tc-emb-b" data-copia="tc-emb-code">Copia il codice</button>
           <span class="tc-emb-ok" role="status"></span>
         </section>
 
-        <p class="tc-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Importi annui per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², comprensivi di IVA e addizionali. Altre rilevazioni (per esempio UIL o Utilitalia) usano ipotesi diverse e arrivano a cifre diverse. Aggiorneremo la pagina con il rapporto 2026.</p>
+        <p class="tc-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Importi annui per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², comprensivi di IVA e addizionali. Altre rilevazioni (per esempio UIL o Utilitalia) usano ipotesi diverse e arrivano a cifre diverse. Gli importi dell'anno prima sono quelli pubblicati nel rapporto più recente.</p>
       </div>
       <aside class="tc-side">
         <div class="tc-cta">

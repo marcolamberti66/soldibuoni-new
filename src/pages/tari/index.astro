@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { TARI, FONTE_TARI } from '../../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../../data/tari.js';
 const eur = (n) => n.toLocaleString('it-IT');
 const pct = (n) => (n > 0 ? '+' : '') + n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
 const regioni = [...new Set(TARI.map((t) => t.regione))].sort((a, b) => a.localeCompare(b, 'it'));
@@ -8,9 +8,9 @@ const piuCare = TARI.slice(0, 5), piuEco = TARI.slice(-5).reverse();
 const aumenti = [...TARI].sort((a, b) => b.var - a.var).slice(0, 3);
 const url = 'https://soldibuoni.it/tari';
 const schema = [
-  { '@type': 'Dataset', name: 'TARI 2025 nei capoluoghi di provincia italiani', url,
-    description: 'Importo annuo della TARI 2025 per una famiglia di 3 persone in un\'abitazione di proprietà di 100 m², in 110 capoluoghi di provincia, con confronto 2024.',
-    temporalCoverage: '2024/2025', spatialCoverage: { '@type': 'Place', name: 'Italia' },
+  { '@type': 'Dataset', name: `TARI ${FONTE_TARI.anno} nei capoluoghi di provincia italiani`, url,
+    description: `Importo annuo della TARI ${FONTE_TARI.anno} per una famiglia di 3 persone in un'abitazione di proprietà di 100 m², in ${TARI.length} capoluoghi di provincia, con confronto ${FONTE_TARI.annoPrec}.`,
+    temporalCoverage: `${FONTE_TARI.annoPrec}/${FONTE_TARI.anno}`, spatialCoverage: { '@type': 'Place', name: 'Italia' },
     creator: { '@type': 'Organization', name: 'Cittadinanzattiva, Osservatorio Prezzi e Tariffe' }, publisher: { '@id': 'https://soldibuoni.it/#org' }, isAccessibleForFree: true },
   { '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'SoldiBuoni', item: 'https://soldibuoni.it/' },
@@ -18,16 +18,16 @@ const schema = [
     { '@type': 'ListItem', position: 3, name: 'TARI per città', item: url } ] },
 ];
 ---
-<Layout title="TARI 2025 città per città: la classifica dei capoluoghi | SoldiBuoni" description="Quanto costa la TARI in 110 capoluoghi: da 602 € a Catania a 196 € a Cremona per una famiglia di 3 persone. Media 340 €. Cerca la tua città." schema={schema}>
+<Layout title={`TARI ${FONTE_TARI.anno} città per città: la classifica dei capoluoghi | SoldiBuoni`} description={`Quanto costa la TARI in ${TARI.length} capoluoghi: da ${eur(TARI[0].t)} € a ${TARI[0].citta} a ${eur(TARI[TARI.length - 1].t)} € a ${TARI[TARI.length - 1].citta} per una famiglia di 3 persone. Media ${eur(FONTE_TARI.media)} €. Cerca la tua città.`} schema={schema}>
   <section class="wrap tx">
     <nav class="tx-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/tasse-casa">Tasse sulla casa</a> <span aria-hidden="true">/</span> TARI per città</nav>
-    <p class="eyebrow">TARI 2025</p>
+    <p class="eyebrow">TARI {FONTE_TARI.anno}</p>
     <h1 class="display tx-t">La TARI in <em>ogni capoluogo</em></h1>
-    <p class="tx-s">Per una famiglia di tre persone in una casa di 100 m² la TARI 2025 va da {eur(TARI[TARI.length - 1].t25)} € a {TARI[TARI.length - 1].citta} a {eur(TARI[0].t25)} € a {TARI[0].citta}. La media italiana è {eur(FONTE_TARI.media)} €, il 3,3% in più del 2024. Al Nord si pagano in media {eur(FONTE_TARI.aree['Nord'])} €, al Centro {eur(FONTE_TARI.aree['Centro'])} €, al Sud e nelle Isole {eur(FONTE_TARI.aree['Sud e Isole'])} €.</p>
+    <p class="tx-s">Per una famiglia di tre persone in una casa di 100 m² la TARI {FONTE_TARI.anno} va da {eur(TARI[TARI.length - 1].t)} € a {TARI[TARI.length - 1].citta} a {eur(TARI[0].t)} € a {TARI[0].citta}. La media italiana è {eur(FONTE_TARI.media)} €, {pct(FONTE_TARI.varMedia)} sul {FONTE_TARI.annoPrec} ({eur(FONTE_TARI.mediaPrec)} €). Al Nord si pagano in media {eur(FONTE_TARI.aree['Nord'])} €, al Centro {eur(FONTE_TARI.aree['Centro'])} €, al Sud e nelle Isole {eur(FONTE_TARI.aree['Sud e Isole'])} €.</p>
 
     <div class="tx-hi">
-      <div><h2 class="tx-h">Le più care</h2><ol>{piuCare.map((t) => <li><a href={`/tari/${t.slug}`}>{t.citta}</a> <span class="num">{eur(t.t25)} €</span></li>)}</ol></div>
-      <div><h2 class="tx-h">Le più economiche</h2><ol>{piuEco.map((t) => <li><a href={`/tari/${t.slug}`}>{t.citta}</a> <span class="num">{eur(t.t25)} €</span></li>)}</ol></div>
+      <div><h2 class="tx-h">Le più care</h2><ol>{piuCare.map((t) => <li><a href={`/tari/${t.slug}`}>{t.citta}</a> <span class="num">{eur(t.t)} €</span></li>)}</ol></div>
+      <div><h2 class="tx-h">Le più economiche</h2><ol>{piuEco.map((t) => <li><a href={`/tari/${t.slug}`}>{t.citta}</a> <span class="num">{eur(t.t)} €</span></li>)}</ol></div>
       <div><h2 class="tx-h">Gli aumenti più forti</h2><ol>{aumenti.map((t) => <li><a href={`/tari/${t.slug}`}>{t.citta}</a> <span class="num">{pct(t.var)}</span></li>)}</ol></div>
     </div>
 
@@ -38,14 +38,14 @@ const schema = [
 
     <div class="tx-tw">
       <table class="tx-tab">
-        <thead><tr><th>#</th><th>Capoluogo</th><th>Regione</th><th>TARI 2025</th><th>Var. sul 2024</th></tr></thead>
+        <thead><tr><th>#</th><th>Capoluogo</th><th>Regione</th><th>TARI {FONTE_TARI.anno}</th><th>Var. sul {FONTE_TARI.annoPrec}</th></tr></thead>
         <tbody>
           {TARI.map((t, i) => (
             <tr data-q={(t.citta + ' ' + t.regione).toLowerCase()}>
               <td class="num">{i + 1}</td>
               <td><a href={`/tari/${t.slug}`}>{t.citta}</a></td>
               <td>{t.regione}</td>
-              <td class="num">{eur(t.t25)} €</td>
+              <td class="num">{eur(t.t)} €</td>
               <td class="num">{pct(t.var)}</td>
             </tr>
           ))}
@@ -56,7 +56,7 @@ const schema = [
     <h2 class="tx-h2">Per regione</h2>
     <p class="tx-reg">{regioni.map((r, i) => <>{i > 0 && ' · '}{r}: {TARI.filter((t) => t.regione === r).map((t, j) => <>{j > 0 && ', '}<a href={`/tari/${t.slug}`}>{t.citta}</a></>)}</>)}</p>
 
-    <p class="tx-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Famiglia di 3 persone, abitazione di proprietà di 100 m², importi annui con IVA e addizionali. Treviso non è presente nella rilevazione. Come si calcola e come si paga: <a href="/guida/tari">guida alla TARI</a>.</p>
+    <p class="tx-src">Fonte: <a href={FONTE_TARI.url} rel="noopener">{FONTE_TARI.nome}</a>, {FONTE_TARI.data}. Famiglia di 3 persone, abitazione di proprietà di 100 m², importi annui con IVA e addizionali. {FONTE_TARI.assenti} non sono nella rilevazione. Come si calcola e come si paga: <a href="/guida/tari">guida alla TARI</a>.</p>
     <p class="tx-src">Per blog e giornali locali: nella pagina di ogni città c'è un riquadro con la TARI della famiglia tipo da pubblicare sul proprio sito, con la fonte.</p>
   </section>
 </Layout>
