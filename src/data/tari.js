@@ -16,8 +16,9 @@ export const FONTE_TARI = {
   anno: 2026, annoPrec: 2025,
   media: 344, mediaPrec: 338, varMedia: 1.8,
   aree: { 'Nord': 299, 'Centro': 376, 'Sud e Isole': 381 },
-  // Capoluoghi di provincia che non sono nella rilevazione
-  assenti: 'Treviso, Andria, Barletta e Trani',
+  // Capoluoghi di provincia senza importo nel rapporto: Andria, Barletta e Trani non sono rilevati;
+  // per Treviso il comunicato del Veneto scrive "tariffa TARI non disponibile (gestione a tariffa puntuale di bacino)"
+  assenti: 'Andria, Barletta e Trani non sono nella rilevazione. Per Treviso il rapporto non pubblica la TARI (tariffa puntuale di bacino).',
 };
 export const TARI = [
 {"slug":"catania","citta":"Catania","regione":"Sicilia","area":"Sud e Isole","t":602,"tp":602,"var":0},
