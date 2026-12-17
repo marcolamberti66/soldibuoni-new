@@ -51,10 +51,12 @@ if (tipo === 'durata') {
   ralLink = piuVicino(RAL_PAGINE, ral);
   altreDurate = righe.filter((r) => r.d !== durata);
 
-  title = `Mutuo ${imp} euro in ${durata} anni: rata di ${eur(p.rata)} € al mese`;
-  description = `Un mutuo di ${imp} € in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso (${PF}) o ${eur(rv)} € a variabile (${PV}). Interessi anno per anno e stipendio necessario.`;
-  h1 = `Mutuo di ${imp} € in ${durata} anni`;
-  lead = `Un mutuo di ${imp} € in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso e ${eur(rv)} € al mese a tasso variabile, con i tassi medi di ${TASSI.aggiornatoTesto} (fisso ${PF}, variabile ${PV}). In ${durata * 12} rate restituisci ${eur(p.totale)} €, di cui ${eur(p.interessi)} € di interessi.`;
+  // Dal 17 dicembre 2026: "mila" nella description, interessi e RAL nel title, h1 e lead (agente Crescita).
+  const milaD = `${(importo / 1000).toLocaleString('it-IT')} mila euro`;
+  title = `Mutuo ${imp} euro in ${durata} anni: rata ${eur(p.rata)} € al mese, interessi e stipendio`;
+  description = `Un mutuo di ${milaD} in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso (TAN ${PF}, dalla media di ${TASSI.aggiornatoTesto}) o ${eur(rv)} € a variabile (${PV}). ${eur(p.interessi)} € di interessi, piano anno per anno e RAL necessaria.`;
+  h1 = `Mutuo di ${imp} € in ${durata} anni: rata, interessi e stipendio`;
+  lead = `Un mutuo di ${imp} € in ${durata} anni costa ${eur(p.rata)} € al mese a tasso fisso e ${eur(rv)} € al mese a tasso variabile, con i tassi medi di ${TASSI.aggiornatoTesto} (fisso ${PF}, variabile ${PV}). In ${durata * 12} rate restituisci ${eur(p.totale)} €, di cui ${eur(p.interessi)} € di interessi. Perché la rata fissa non superi il 30% dello stipendio netto serve una RAL di circa ${eur(ral)} € (nostra convenzione prudente).`;
   faqs = [
     { q: `Quanto costa un mutuo di ${imp} euro in ${durata} anni?`, a: `${eur(p.rata)} € al mese a tasso fisso (${PF}) e ${eur(rv)} € a tasso variabile (${PV}), con i tassi medi di ${TASSI.aggiornatoTesto}. A tasso fisso gli interessi totali sono ${eur(p.interessi)} €, il ${pct((p.interessi / importo) * 100)} del capitale.` },
     { q: `Che stipendio serve per un mutuo di ${imp} euro in ${durata} anni?`, a: `Perché la rata di ${eur(p.rata)} € non superi il 30% del netto servono circa ${eur((p.rata / QUOTA_REDDITO))} € netti al mese, cioè una RAL di circa ${eur(ral)} € per un lavoratore dipendente. Il 30% è una nostra convenzione prudente: ogni banca applica i propri criteri.` },
@@ -68,7 +70,7 @@ if (tipo === 'durata') {
   // Dal 10 dicembre 2026: "mila" nella description (ricerche come "mutuo 200 mila euro"), stipendio necessario nel lead.
   const mila = `${(importo / 1000).toLocaleString('it-IT')} mila euro`;
   title = `Mutuo ${imp} euro: rata da ${eur(min.rataF)} € al mese, interessi e stipendio`;
-  description = `Un mutuo di ${mila} costa ${eur(min.rataF)} € al mese in 30 anni e ${eur(r20.rataF)} € in 20 a tasso fisso (${PF}, media di ${TASSI.aggiornatoTesto}). Rata per ogni durata, fisso e variabile, interessi totali e stipendio necessario.`;
+  description = `Un mutuo di ${mila} costa ${eur(min.rataF)} € al mese in 30 anni e ${eur(r20.rataF)} € in 20 a tasso fisso (TAN ${PF}, dalla media di ${TASSI.aggiornatoTesto}). Rata per ogni durata, fisso e variabile, interessi totali e stipendio necessario.`;
   h1 = `Mutuo di ${imp} euro: rata, interessi e stipendio`;
   lead = `Un mutuo di ${imp} € costa da ${eur(min.rataF)} € al mese in 30 anni a ${eur(max.rataF)} € al mese in 10 anni, a tasso fisso con il tasso medio di ${TASSI.aggiornatoTesto} (${PF}). Passare da 20 a 30 anni abbassa la rata di ${eur(Math.round(r20.rataF) - Math.round(r30.rataF))} € al mese e aggiunge ${eur(Math.round(r30.interessi) - Math.round(r20.interessi))} € di interessi. Con la rata a 30 anni serve una RAL di circa ${eur(min.ral)} € perché la rata non superi il 30% dello stipendio netto (nostra convenzione prudente).`;
   faqs = [
@@ -132,7 +134,7 @@ const schema = [
 
         <section class="info-card">
           <h2>Se estingui prima</h2>
-          <p>Se dopo {meta} anni restituisci tutto il debito residuo, {eur(residuoMeta)} €, non paghi più {eur(interessiEvitati)} € di interessi (nostro calcolo sul piano a tasso fisso). Per i mutui stipulati da persone fisiche per comprare o ristrutturare un'abitazione la banca non può chiedere penali di estinzione anticipata (art. 120-ter del Testo unico bancario).</p>
+          <p>Se dopo {meta} anni restituisci tutto il debito residuo, {eur(residuoMeta)} €, non paghi più {eur(interessiEvitati)} € di interessi (nostro calcolo sul piano a tasso fisso). Per i mutui stipulati da persone fisiche per comprare o ristrutturare un'abitazione la banca non può chiedere penali di estinzione anticipata (art. 120-ter del Testo unico bancario). Se un'altra banca ti offre un tasso più basso del tuo, puoi spostare il mutuo senza penali né spese (art. 120-quater del Testo unico bancario): lo spiega la guida sulla <a href="/guida/surroga-mutuo">surroga del mutuo</a>.</p>
         </section>
 
         <section class="info-card">
@@ -174,7 +176,7 @@ const schema = [
               </tbody>
             </table>
           </div>
-          <p class="mt-note">La RAL necessaria è quella di un lavoratore dipendente con un solo reddito per cui la rata fissa vale il 30% del netto (nostra convenzione prudente, regole fiscali 2026). Ogni durata ha una pagina con il piano anno per anno.</p>
+          <p class="mt-note">La RAL necessaria è quella di un lavoratore dipendente con un solo reddito per cui la rata fissa vale il 30% del netto (nostra convenzione prudente, regole fiscali 2026). Ogni durata ha una pagina con il piano anno per anno. L'andamento dei tassi mese per mese è nella pagina sui <a href="/tassi-mutui">tassi dei mutui</a>.</p>
         </section>
 
         <section class="info-card">

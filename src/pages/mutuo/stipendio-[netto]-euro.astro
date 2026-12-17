@@ -33,8 +33,10 @@ const idx = NETTI_MUTUO.indexOf(netto);
 const vicini = [NETTI_MUTUO[idx - 1], NETTI_MUTUO[idx + 1]].filter(Boolean);
 const importoLink = piuVicino(IMPORTI_MUTUO, r25.f);
 
-const title = `Mutuo con stipendio di ${n} euro: fino a ${eur(r30.f)} € in 30 anni`;
-const description = `Con ${n} € netti al mese la rata prudente è ${eur(rataMax)} €: in 30 anni sostiene un mutuo di circa ${eur(r30.f)} € a tasso fisso (${PF}), ${eur(r20.f)} € in 20 anni. Calcolo con i tassi di ${TASSI.aggiornatoTesto}.`;
+// Dal 17 dicembre 2026 (agente Crescita): title e h1 nella forma della domanda ("quanto mutuo con 1500 euro di stipendio"),
+// description con l'importo scritto anche senza punto e la RAL corrispondente.
+const title = `Quanto mutuo con ${n} euro di stipendio? Fino a ${eur(r30.f)} € in 30 anni`;
+const description = `Con ${netto} euro netti al mese la rata prudente è ${eur(rataMax)} €: in 30 anni regge un mutuo di circa ${eur(r30.f)} € a tasso fisso (TAN ${PF}, dalla media di ${TASSI.aggiornatoTesto}), ${eur(r20.f)} € in 20 anni. Prezzo della casa e RAL corrispondente (${eur(ral)} €).`;
 const lead = `Con uno stipendio di ${n} € netti al mese puoi sostenere un mutuo di circa ${eur(r30.f)} € in 30 anni a tasso fisso, se la rata non supera il ${q}% del netto, cioè ${eur(rataMax)} € al mese. In 20 anni lo stesso stipendio regge circa ${eur(r20.f)} €. Usiamo il tasso fisso medio dei nuovi mutui di ${TASSI.aggiornatoTesto}, ${PF}.`;
 const faqs = [
   { q: `Che mutuo posso chiedere con uno stipendio di ${n} euro?`, a: `Circa ${eur(r30.f)} € in 30 anni, ${eur(r25.f)} € in 25 anni e ${eur(r20.f)} € in 20 anni a tasso fisso (${PF}), con una rata di ${eur(rataMax)} € al mese. Il ${q}% del netto è una nostra convenzione prudente: ogni banca applica i propri criteri.` },
@@ -58,7 +60,7 @@ const schema = [
 
     <header class="tool-head">
       <p class="eyebrow">Mutuo e stipendio</p>
-      <h1 class="display tool-title">Mutuo con uno stipendio di {n} €</h1>
+      <h1 class="display tool-title">Quanto mutuo con uno stipendio di {n} € netti?</h1>
     </header>
     <p class="mt-lead">{lead}</p>
     <p class="mt-src">Tassi: <a href={TASSI.fonteUrl} rel="noopener">{TASSI.fonte}</a>, {TASSI.fonteNota}. Mutuo sostenibile, casa e RAL sono nostri calcoli.</p>
