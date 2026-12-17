@@ -1,0 +1,58 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const COMUNICATO = 'https://www.cittadinanzattiva.it/comunicati/18204-rapporto-tari-2026-le-famiglie-pagano-l1-8-in-piu-chiediamo-la-tariffazione-puntuale.html';
+const DOSSIER = 'https://www.cittadinanzattiva.it/rapporti-osservatori-e-indagini/477-dossier-rifiuti-2026/download.html';
+// Notizia datata: i valori sono quelli pubblicati da Cittadinanzattiva il 7 dicembre 2026 e non seguono src/data.
+---
+<Articolo
+  sezione="notizie"
+  slug="tari-2026-cittadinanzattiva"
+  title="TARI 2026: 344 euro in media, più 1,8% sul 2025 | SoldiBuoni"
+  description="Nel 2026 una famiglia di tre persone in una casa di 100 m² paga in media 344 euro di TARI nei capoluoghi, l'1,8% in più del 2025. Rapporto di Cittadinanzattiva del 7 dicembre 2026: città più care, più economiche, aumenti e cali."
+  eyebrow="TARI"
+  titolo="TARI 2026, 344 euro in media:<br /><em>più 1,8% sul 2025</em>"
+  lead="Nel 2026 una famiglia di tre persone in una casa di proprietà di 100 m² paga in media 344 euro l'anno di tassa rifiuti nei capoluoghi di provincia, l'1,8% in più dei 338 euro del 2025. Lo dice il rapporto annuale dell'Osservatorio Prezzi e Tariffe di Cittadinanzattiva, presentato il 7 dicembre 2026."
+  aggiornato="2026-12-17"
+  pubblicato="2026-12-17"
+  fonti={[
+    { t: 'Cittadinanzattiva, comunicato "Rapporto Tari 2026, le famiglie pagano l\'1,8% in più", 7 dicembre 2026', url: COMUNICATO, nota: 'Media 344 € (2025: 338 €), Nord 299 €, Centro 376 €, Sud 381 €; 107 capoluoghi, 66 in aumento, 26 in calo, 15 invariati; regioni e città più care ed economiche' },
+    { t: 'Cittadinanzattiva, Osservatorio Prezzi & Tariffe, Rapporto Rifiuti 2026 (dossier PDF)', url: DOSSIER, nota: 'Importi dei singoli capoluoghi, appendice "Dati regionali"' },
+    { t: 'Cittadinanzattiva, Dossier Rifiuti 2026, comunicati regionali (archivio zip)', url: 'https://www.cittadinanzattiva.it/component/edocman/478-dossier-rifiuti-2026-comunicati-regionali/download.html', nota: 'Veneto: per Treviso "tariffa TARI non disponibile (gestione a tariffa puntuale di bacino)"' },
+    { t: 'Cittadinanzattiva, comunicato "Presentato il Rapporto 2025 di Cittadinanzattiva sui rifiuti", 24 novembre 2025', url: 'https://www.cittadinanzattiva.it/comunicati/17448-presentato-il-rapporto-2025-di-cittadinanzattiva-sui-rifiuti.html', nota: 'Media 2025 come pubblicata allora: 340 € (2024: 329 €)' },
+  ]}
+>
+  <h2>I numeri del rapporto</h2>
+  <p>Cittadinanzattiva calcola ogni anno la TARI di una famiglia tipo: tre persone in una casa di proprietà di 100 m², con IVA, addizionale provinciale e le componenti perequative di ARERA, compresi i 6 euro l'anno della componente UR3 che finanzia il bonus sociale rifiuti.</p>
+  <table>
+    <thead><tr><th>Area</th><th>TARI 2026</th><th>Variazione sul 2025</th></tr></thead>
+    <tbody>
+      <tr><td>Nord</td><td class="num">299 €</td><td class="num">+1,9%</td></tr>
+      <tr><td>Centro</td><td class="num">376 €</td><td class="num">+2,9%</td></tr>
+      <tr><td>Sud</td><td class="num">381 €</td><td class="num">+0,9%</td></tr>
+      <tr><td>Italia</td><td class="num">344 €</td><td class="num">+1,8%</td></tr>
+    </tbody>
+  </table>
+  <p>Al Sud una famiglia paga 82 euro l'anno in più che al Nord. Tra le regioni la più cara è la Puglia, con 441 euro, la meno cara il Trentino-Alto Adige, con 238 euro.</p>
+  <p>Il rapporto dell'anno scorso, presentato il 24 novembre 2025, indicava per il 2025 una media di 340 euro. Nel rapporto 2026 il dato del 2025 è stato rivisto a 338 euro, e la variazione dell'1,8% è calcolata su questo valore.</p>
+
+  <h2>Le città</h2>
+  <p>Dei 107 capoluoghi rilevati, 66 hanno una TARI più alta del 2025, 26 più bassa e 15 uguale. Catania resta la città più cara, con 602 euro; seguono Pisa con 550 e Genova con 537. Le meno care sono Isernia con 213 euro, Udine con 215 e Cremona con 219.</p>
+  <p>Gli aumenti più alti sono a Messina (più 13%), Forlì (più 11,8%) e Urbino (più 11,5%). I cali più forti a Benevento e Nuoro (meno 6,2%) e a Salerno (meno 6%).</p>
+  <table>
+    <thead><tr><th>Città</th><th>TARI 2026</th><th>TARI 2025</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/tari/napoli">Napoli</a></td><td class="num">497 €</td><td class="num">496 €</td></tr>
+      <tr><td><a href="/tari/roma">Roma</a></td><td class="num">417 €</td><td class="num">396 €</td></tr>
+      <tr><td><a href="/tari/torino">Torino</a></td><td class="num">377 €</td><td class="num">377 €</td></tr>
+      <tr><td><a href="/tari/palermo">Palermo</a></td><td class="num">374 €</td><td class="num">366 €</td></tr>
+      <tr><td><a href="/tari/firenze">Firenze</a></td><td class="num">328 €</td><td class="num">312 €</td></tr>
+      <tr><td><a href="/tari/bologna">Bologna</a></td><td class="num">294 €</td><td class="num">294 €</td></tr>
+      <tr><td><a href="/tari/milano">Milano</a></td><td class="num">283 €</td><td class="num">291 €</td></tr>
+    </tbody>
+  </table>
+  <p>Andria, Barletta e Trani non sono nella rilevazione. Per Treviso il rapporto non pubblica un importo, perché la tariffa è puntuale e gestita a livello di bacino.</p>
+
+  <h2>Cosa cambia per chi paga</h2>
+  <p>La TARI si paga al Comune, in rate e scadenze che ogni Comune decide. L'importo dipende dai metri quadri, dal numero di persone e dalle tariffe comunali: con una casa più grande o una famiglia più numerosa la cifra è diversa da quella del rapporto. Se hai un ISEE basso puoi avere il bonus sociale rifiuti del 25%, che la <a href="/guida/tari">guida sulla TARI</a> spiega insieme a quota fissa, quota variabile e riduzioni.</p>
+  <p>L'importo della tua città, con il confronto con l'anno prima e con la media, è nella <a href="/tari">classifica della TARI nei capoluoghi</a>. Per mettere la TARI accanto alle altre spese fisse usa la <a href="/costi-casa">pagina sui costi della casa</a>; le scadenze della rata le tiene l'<a href="/casa">app La tua casa</a>.</p>
+</Articolo>

@@ -7,9 +7,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { TASSI } from './src/data/tassi.js';
 
 // Data di modifica reale per ogni pagina (Google ignora le date se cambiano a ogni build).
-const DATE = { '/': '2026-12-13', '/casa': '2026-12-13', '/app-spese-casa': '2026-12-13', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-09', '/quanto-costa': '2026-12-01', '/strumenti': '2026-11-26',
-  '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-11-30', '/costi-casa': '2026-12-09', '/tassi-mutui': '2026-12-09', '/spese-acquisto-casa': '2026-12-09', '/famiglia': '2026-11-27',
-  '/tari': '2026-11-27', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-09', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-09' };
+const DATE = { '/': '2026-12-14', '/casa': '2026-12-13', '/app-spese-casa': '2026-12-13', '/controlla-bolletta': '2026-12-08', '/scadenze-casa': '2026-12-08', '/metodo': '2026-12-09', '/quanto-costa': '2026-12-01', '/strumenti': '2026-12-14',
+  '/guida': '2026-11-30', '/bollette': '2026-11-30', '/tasse-casa': '2026-12-14', '/costi-casa': '2026-12-14', '/tassi-mutui': '2026-12-09', '/spese-acquisto-casa': '2026-12-09', '/famiglia': '2026-11-27',
+  '/tari': '2026-12-14', '/calcolo-stipendio': '2026-12-01', '/mutuo': '2026-12-09', '/affitto-vs-mutuo': '2026-12-08', '/chi-siamo': '2026-12-09' };
 for (const f of readdirSync('./src/pages/guida')) {
   const m = readFileSync(`./src/pages/guida/${f}`, 'utf8').match(/aggiornato="(\d{4}-\d{2}-\d{2})"/);
   if (m) DATE['/guida/' + f.replace('.astro', '')] = m[1];
@@ -24,7 +24,7 @@ DATE['/notizie'] = Object.entries(DATE).filter(([p]) => p.startsWith('/notizie/'
 // recente tra l'ultima modifica del testo e l'aggiornamento dei tassi.
 const piuRecente = (...d) => d.filter(Boolean).sort().pop();
 for (const p of ['/', '/mutuo', '/affitto-vs-mutuo', '/tassi-mutui']) DATE[p] = piuRecente(DATE[p], TASSI.aggiornato);
-const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-11-27'
+const dataPer = (p) => DATE[p] || (p.startsWith('/tari/') ? '2026-12-14'
   : /^\/affitto-vs-mutuo\//.test(p) ? piuRecente('2026-12-01', TASSI.aggiornato)
   : /^\/mutuo\/stipendio-/.test(p) ? piuRecente('2026-12-09', TASSI.aggiornato)
   : /^\/mutuo\//.test(p) ? piuRecente('2026-11-30', TASSI.aggiornato)

@@ -12,7 +12,7 @@ import { SchedaTelefono } from './Telefono.jsx';
 import { SchedaCondivisa } from './Condivisa.jsx';
 import { useAccount, eliminaCasaRemota } from '../../casa/sync.js';
 import { conta } from '../../casa/dispositivo.js';
-import { TARI } from '../../data/tari-2025.js';
+import { TARI } from '../../data/tari.js';
 import { USI } from '../../data/affitti.js';
 
 // ── Scadenze ────────────────────────────────────────────────

@@ -3,7 +3,7 @@
 // Numeri inventati ma plausibili, costruiti attorno ai riferimenti che il sito già usa:
 // consumi del cliente tipo ARERA (2.000 kWh di luce, circa 1.000 Smc di gas l'anno),
 // prezzi di riferimento ARERA di src/data/energia.js, TARI vicina alla media
-// Cittadinanzattiva (340 € l'anno), rata del mutuo della stima in home.
+// Cittadinanzattiva (344 € l'anno nel 2026), rata del mutuo della stima in home.
 // Le date sono relative a oggi, così Radar, Oggi e calendario hanno sempre qualcosa da mostrare.
 // Nessun dato personale: nessun nome di persona, indirizzo, codice o telefono.
 // ─────────────────────────────────────────────────────────────

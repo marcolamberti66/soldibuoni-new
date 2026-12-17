@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stimaCasa } from '../data/stima-casa.js';
-import { TARI, FONTE_TARI } from '../data/tari-2025.js';
+import { TARI, FONTE_TARI } from '../data/tari.js';
 import { ISTAT } from '../data/energia.js';
 import TavolaCasa from './TavolaCasa.jsx';
 import '../styles/casa-stima.css';
@@ -145,7 +145,7 @@ export default function CasaStima() {
                 <i className="tav-bar"><em style={{ width: (totale ? (scelto.mese / totale) * 100 : 0) + '%' }} /></i>
               </> : <p className="tav-num"><span className="num cs-tua-n">la tua cifra</span></p>}
               <p className="tav-nota">{scelto.nota}{scelto.fonte && <>{/[.!?]$/.test(scelto.nota || '') ? '' : '.'} Fonte: {scelto.url ? <a href={scelto.url} rel={scelto.url.startsWith('http') ? 'noopener' : undefined}>{scelto.fonte}</a> : scelto.fonte}.</>}</p>
-              {attivo === 'tari' && st.citta && <p className="tav-nota">A {st.citta.citta} la TARI per 3 persone in 100 m² è {st.citta.t25} €, {st.citta.t25 > FONTE_TARI.media ? 'sopra' : st.citta.t25 < FONTE_TARI.media ? 'sotto' : 'in linea con'} la media dei capoluoghi ({FONTE_TARI.media} €).</p>}
+              {attivo === 'tari' && st.citta && <p className="tav-nota">A {st.citta.citta} la TARI per 3 persone in 100 m² è {st.citta.t} €, {st.citta.t > FONTE_TARI.media ? 'sopra' : st.citta.t < FONTE_TARI.media ? 'sotto' : 'in linea con'} la media dei capoluoghi ({FONTE_TARI.media} €).</p>}
               <p className="tav-cosa">{scelto.cosa}</p>
               <p className="tav-noi"><span>In SoldiBuoni</span><span>{scelto.noi}</span></p>
               {scelto.noto || scelto.vuoto
@@ -154,7 +154,7 @@ export default function CasaStima() {
             </div>
           )}
         </div>
-        <figcaption>Luce e gas: prezzi ARERA di questo trimestre, consumi per numero di persone secondo nostre ipotesi. TARI: Cittadinanzattiva 2025. Mutuo e affitto: medie ISTAT nazionali. <a href="/metodo#stima-casa">Come lo calcoliamo</a></figcaption>
+        <figcaption>Luce e gas: prezzi ARERA di questo trimestre, consumi per numero di persone secondo nostre ipotesi. TARI: Cittadinanzattiva {FONTE_TARI.anno}. Mutuo e affitto: medie ISTAT nazionali. <a href="/metodo#stima-casa">Come lo calcoliamo</a></figcaption>
       </figure>
     </div>
   );
