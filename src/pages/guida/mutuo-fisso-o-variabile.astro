@@ -23,13 +23,15 @@ const E = TASSI.effettivi;
 <Articolo
   slug="mutuo-fisso-o-variabile"
   title={`Mutuo fisso o variabile a fine 2026: tassi (${fmtPerc(TASSI.fisso)} e ${fmtPerc(TASSI.variabile)}), rata e tasso di pareggio | SoldiBuoni`}
-  description="Mutuo a tasso fisso o variabile: i tassi di novembre 2026, quanto cambia la rata su 150.000 € in 25 anni, il tasso di pareggio e quando il variabile conviene."
+  description={`Mutuo a tasso fisso o variabile: i tassi di ${TASSI.aggiornatoTesto}, quanto cambia la rata su 150.000 € in 25 anni, il tasso di pareggio e quando il variabile conviene.`}
   eyebrow="Mutuo"
   titolo="Mutuo fisso<br /><em>o variabile</em>"
   lead={`Nei mutui per la casa firmati a ${TASSI.aggiornatoTesto} il fisso costava in media il ${fmtPerc(TASSI.fisso)} di TAN e il variabile il ${fmtPerc(TASSI.variabile)} (nostro calcolo sui dati Banca d'Italia). La scelta dipende da quanto un aumento della rata pesa sul tuo bilancio: il calcolo del tasso di pareggio aiuta a quantificarlo.`}
-  aggiornato="2026-12-09"
+  aggiornato="2026-12-21"
   fonti={[
     { t: TASSI.fonte, url: TASSI.fonteUrl, nota: `TAN fisso ${fmtPerc(TASSI.fisso)} e variabile ${fmtPerc(TASSI.variabile)}: ${TASSI.fonteNota}. Serie MIR della BCE, riuso secondo le condizioni della BCE` },
+    { t: 'BCE, decisione di politica monetaria del 17 dicembre 2026', url: 'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.it.html', nota: 'Rialzo di 25 punti base dal 23 dicembre 2026: depositi 2,75%, rifinanziamento principale 2,90%, rifinanziamento marginale 3,15%' },
+    { t: 'BCE, calendario delle riunioni del Consiglio direttivo', url: 'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.it.html', nota: 'Prossima riunione di politica monetaria il 3 e 4 febbraio 2027' },
     { t: 'BCE, decisione di politica monetaria del 29 ottobre 2026', url: 'https://www.bancaditalia.it/media/bce-comunicati/documenti/2026/ecb.mp261029.it.pdf', nota: 'Tassi invariati: depositi 2,50%, rifinanziamento principale 2,65%, rifinanziamento marginale 2,90%' },
     { t: 'BCE, decisione di politica monetaria del 10 settembre 2026', url: 'https://www.bancaditalia.it/media/bce-comunicati/documenti/2026/ecb.mp260910.it.pdf', nota: 'Tasso sui depositi al 2,50% dal 16 settembre 2026' },
     { t: 'BCE, decisione di politica monetaria dell\'11 giugno 2026', url: 'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.it.html', nota: 'Primo rialzo dal 2023, tasso sui depositi al 2,25%' },
@@ -48,7 +50,7 @@ const E = TASSI.effettivi;
 
   <h2>I tassi di oggi</h2>
   <p>Secondo la Banca d'Italia, nei nuovi mutui per la casa stipulati a {TASSI.aggiornatoTesto} il tasso medio era il <strong>{fmtPerc(E.fisso10)} per il fisso oltre 10 anni</strong> e il <strong>{fmtPerc(E.variabile)} per il variabile</strong>, come tasso annuo effettivo{TASSI.provvisorio ? ' (dati provvisori)' : ''}. Con la rata mensile corrispondono a un TAN del {fmtPerc(TASSI.fisso)} e del {fmtPerc(TASSI.variabile)} (nostro calcolo). Il TAEG medio, che comprende le spese, era il {fmtPerc(E.taeg)}. Lo storico mese per mese è nella pagina <a href="/tassi-mutui">tassi dei mutui</a>.</p>
-  <p>Nel 2026 la BCE ha alzato i tassi due volte, a giugno e a settembre, portando il tasso sui depositi al 2,50%. Nella riunione del 29 ottobre 2026 li ha lasciati invariati (<a href="/notizie/bce-tassi-fermi-ottobre-2026">la notizia</a>; la prossima decisione è il 17 dicembre).</p>
+  <p>Nel 2026 la BCE ha alzato i tassi tre volte, a giugno, a settembre e a dicembre. Nella riunione del 17 dicembre 2026 li ha alzati di 0,25 punti percentuali: il tasso sui depositi sale al 2,75% dal 23 dicembre. Il 29 ottobre li aveva lasciati invariati (<a href="/notizie/bce-tassi-fermi-ottobre-2026">la notizia</a>). La prossima decisione è il 4 febbraio 2027.</p>
   <p class="note">Sono medie dei contratti firmati in Italia nel mese. Il tuo tasso dipende da durata, rapporto tra mutuo e valore della casa, reddito e banca.</p>
 
   <h2>Quanto cambia la rata</h2>
