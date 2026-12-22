@@ -1,0 +1,84 @@
+---
+import Articolo from '../../components/Articolo.astro';
+import { TASSI, fmtPerc, meseTesto } from '../../data/tassi.js';
+import { piano, eur } from '../../lib/mutuo.js';
+
+const NORM = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:';
+const TUB = NORM + 'decreto.legislativo:1993-09-01;385~art120quater';
+const CC1202 = NORM + 'regio.decreto:1942-03-16;262:2~art1202';
+const DL7 = NORM + 'decreto.legge:2007-01-31;7~art8';
+
+// Esempio (ipotesi SoldiBuoni): debito residuo di 120.000 € con 20 anni ancora da pagare, tasso del
+// contratto attuale 4,50% TAN, nuovo tasso uguale al fisso medio del mese (TAN, nostro calcolo da BCE).
+const RESIDUO = 120000, ANNI = 20, VECCHIO = 4.5;
+const pVecchio = piano(RESIDUO, ANNI, VECCHIO), pNuovo = piano(RESIDUO, ANNI, TASSI.fisso);
+const dRata = pVecchio.rata - pNuovo.rata, dInt = pVecchio.interessi - pNuovo.interessi;
+
+// Fisso medio oltre 10 anni negli ultimi mesi disponibili (valori pubblicati, tasso annuo effettivo).
+const storico = TASSI.storico;
+const minimo = storico.reduce((a, b) => (b.fisso10 < a.fisso10 ? b : a));
+const E = TASSI.effettivi;
+---
+<Articolo
+  slug="surroga-mutuo"
+  title="Surroga del mutuo: come funziona, costi zero, tempi e quando conviene | SoldiBuoni"
+  description="La surroga sposta il mutuo in un'altra banca a un tasso nuovo, senza penali, spese di istruttoria e accertamenti catastali né imposta sostitutiva. Si chiude entro 30 giorni lavorativi; se il ritardo dipende dalla vecchia banca, lei ti deve l'1% del finanziamento per ogni mese. Norme, passi e un esempio di calcolo."
+  eyebrow="Mutuo"
+  titolo="Surroga del mutuo:<br /><em>come funziona e quanto costa</em>"
+  lead="La surroga del mutuo ti permette di spostare il mutuo in un'altra banca che ti offre un tasso migliore, senza pagare penali, spese o imposte: la nuova banca estingue il debito residuo con la vecchia e prende il suo posto, ipoteca compresa. Lo prevede l'art. 120-quater del Testo unico bancario."
+  aggiornato="2026-12-17"
+  pubblicato="2026-12-17"
+  fonti={[
+    { t: 'D.lgs. 1° settembre 1993, n. 385 (Testo unico bancario), art. 120-quater, testo vigente su Normattiva, consultato il 17 dicembre 2026', url: TUB, nota: 'Surroga senza penali né oneri (c. 3 e 6), nessuna spesa per nuovo finanziamento, istruttoria, accertamenti catastali e formalità (c. 4), rinegoziazione senza spese (c. 5), 30 giorni lavorativi e indennizzo dell\'1% al mese (c. 7), benefici fiscali mantenuti (c. 8), persone fisiche e microimprese (c. 9)' },
+    { t: 'Codice civile, art. 1202 (surrogazione per volontà del debitore), testo vigente su Normattiva, consultato il 17 dicembre 2026', url: CC1202, nota: 'Prestito preso per pagare il debito, anche senza il consenso del creditore' },
+    { t: 'D.l. 31 gennaio 2007, n. 7, art. 8, c. 4-bis, testo vigente su Normattiva, consultato il 17 dicembre 2026', url: DL7, nota: 'Nei casi dell\'art. 120-quater TUB, commi 2 e 3, non si applicano l\'imposta sostitutiva (DPR 601/1973, art. 17) né le imposte dell\'art. 15' },
+    { t: 'DPR 29 settembre 1973, n. 601, art. 15, testo vigente su Normattiva, consultato il 17 dicembre 2026', url: NORM + 'decreto.del.presidente.della.repubblica:1973-09-29;601~art15', nota: 'Imposte di registro, di bollo, ipotecarie e catastali e tasse sulle concessioni governative' },
+    { t: `BCE, statistiche MIR: tasso sui nuovi mutui per la casa in Italia, fisso oltre 10 anni (dati Banca d'Italia)`, url: TASSI.fonteUrl, nota: `${meseTesto(E.mese)} ${String(E.fisso10).replace('.', ',')}%${E.provvisorio ? ' (provvisorio)' : ''}; valori dei mesi precedenti dalla stessa serie` },
+    { t: 'BCE, condizioni di riuso delle statistiche', url: TASSI.licenzaUrl, nota: 'Riuso consentito citando la fonte e senza modificare i valori' },
+  ]}
+>
+  <h2>Cos'è la surroga</h2>
+  <p>Con la surroga prendi un prestito da una nuova banca per pagare il mutuo che hai con la vecchia. La nuova banca prende il posto della vecchia nel contratto, con le stesse garanzie, ipoteca compresa (art. 120-quater, c. 2, del Testo unico bancario). Il codice civile chiama questa operazione surrogazione per volontà del debitore e la permette anche senza il consenso della vecchia banca (art. 1202).</p>
+  <p>Il mutuo passa alla nuova banca alle condizioni che concordi con lei (c. 3). Con la surroga prendi un prestito per pagare il debito che hai (art. 1202 del codice civile), cioè il debito residuo che la nuova banca si fa comunicare dalla vecchia (c. 7).</p>
+  <p>La regola vale per i mutui e i finanziamenti di banche e intermediari finanziari a persone fisiche e microimprese, e per i prestiti degli enti di previdenza obbligatoria ai loro iscritti. Non vale per il leasing (c. 9).</p>
+
+  <h2>Quanto costa</h2>
+  <p>Per te la surroga è gratuita. Il Testo unico bancario lo dice in tre punti:</p>
+  <ul>
+    <li>niente penali né altri oneri di qualsiasi natura per il trasferimento del contratto (c. 3);</li>
+    <li>niente spese o commissioni per il nuovo finanziamento, per l'istruttoria e per gli accertamenti catastali, e nessun costo di alcun genere, nemmeno indiretto, per le formalità della surroga (c. 4);</li>
+    <li>è nullo ogni patto, anche firmato dopo il contratto, che impedisce la surroga o la rende costosa (c. 6).</li>
+  </ul>
+  <p>Non si pagano nemmeno le imposte. Sul subentro della nuova banca nelle garanzie e sull'atto di surroga non si applicano l'imposta sostitutiva sui finanziamenti né le imposte di registro, di bollo, ipotecarie e catastali e le tasse sulle concessioni governative (d.l. 7/2007, art. 8, c. 4-bis, che rinvia all'art. 120-quater, commi 2 e 3, e al DPR 601/1973, artt. 15 e 17).</p>
+  <p>La detrazione del 19% degli interessi resta: la surroga e la rinegoziazione non fanno perdere i benefici fiscali (c. 8). Come funziona la detrazione lo spiega la guida sulla <a href="/guida/detrazione-interessi-mutuo">detrazione degli interessi del mutuo</a>.</p>
+
+  <h2>Tempi</h2>
+  <p>La surroga deve chiudersi entro 30 giorni lavorativi dal giorno in cui chiedi alla nuova banca di farsi dare dalla vecchia l'importo esatto del debito residuo (c. 7). Se il ritardo dipende dalla vecchia banca, questa ti deve un indennizzo pari all'1% del valore del finanziamento per ogni mese o frazione di mese di ritardo.</p>
+
+  <h2>Come si fa</h2>
+  <ol>
+    <li>Prendi l'ultimo piano di ammortamento: ti servono debito residuo, tasso e anni che mancano.</li>
+    <li>Chiedi le offerte di surroga a una o più banche e confrontale sul tasso e sulla rata, a parità di debito residuo e durata.</li>
+    <li>Quando scegli, chiedi alla nuova banca di farsi comunicare dalla vecchia l'importo esatto del debito residuo. I 30 giorni lavorativi partono dalla tua richiesta (c. 7).</li>
+    <li>Si firma l'atto di surroga, per atto pubblico o scrittura privata, e la surroga viene annotata nei registri immobiliari (c. 3). Il nuovo mutuo parte con le condizioni concordate.</li>
+  </ol>
+  <p>Prima di cambiare banca puoi anche chiedere alla tua di modificare le condizioni del mutuo. Se la banca è d'accordo, la modifica è senza spese e basta una scrittura privata, anche non autenticata (c. 5).</p>
+
+  <h2>Quando conviene: un esempio</h2>
+  <p>Prendiamo un debito residuo di {eur(RESIDUO)} euro con {ANNI} anni ancora da pagare e un tasso del contratto del {fmtPerc(VECCHIO)} (ipotesi SoldiBuoni). Con il tasso fisso medio dei nuovi mutui di {TASSI.aggiornatoTesto}, pari a un TAN di circa {fmtPerc(TASSI.fisso)}, la rata passa da {eur(pVecchio.rata)} a {eur(pNuovo.rata)} euro al mese{dRata > 0 ? `: ${eur(dRata)} euro in meno al mese e circa ${eur(dInt)} euro di interessi in meno in ${ANNI} anni` : ''} (nostro calcolo, ammortamento alla francese).</p>
+  <p>Il fisso medio è una media dei contratti firmati nel mese: il tasso che una banca offre a te può essere diverso. Per decidere conta la differenza tra il tasso che paghi e quello che ti offrono, e quanti anni mancano: a parità di differenza di tasso, più anni mancano e più interessi risparmi.</p>
+  <p>Negli ultimi {storico.length} mesi pubblicati il fisso medio oltre 10 anni è andato da un minimo del {String(minimo.fisso10).replace('.', ',')}% ({meseTesto(minimo.mese)}) al {String(E.fisso10).replace('.', ',')}% di {meseTesto(E.mese)}{E.provvisorio ? ', dato provvisorio' : ''} (statistiche BCE, dati Banca d'Italia, tassi annui effettivi). Se il tasso del tuo contratto è più basso del fisso medio di {TASSI.aggiornatoTesto}, una surroga a un tasso in linea con la media non abbassa la rata. Chi ha un variabile può usare la surroga per passare al fisso, o viceversa: la guida su <a href="/guida/mutuo-fisso-o-variabile">mutuo fisso o variabile</a> spiega come confrontarli.</p>
+
+  <h2>Strumenti</h2>
+  <p>Il tasso medio di ogni mese è nella pagina sui <a href="/tassi-mutui">tassi dei mutui</a>. Per calcolare la rata nuova con il tuo debito residuo, gli anni che mancano e il tasso dell'offerta usa il <a href="/mutuo">simulatore mutuo</a>. Se hai già inserito il mutuo in <a href="/casa">La tua casa</a>, trovi rate residue e quota interessi dell'anno. Il mutuo è una delle <a href="/guida/costi-casa">spese fisse della casa</a>.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>La vecchia banca può rifiutare la surroga?</h3>
+    <p>No. La surroga è possibile anche senza il consenso della vecchia banca (art. 1202 del codice civile) e ogni patto che la impedisce è nullo (art. 120-quater, c. 6, del Testo unico bancario).</p>
+    <h3>Con la surroga posso chiedere più soldi?</h3>
+    <p>No. La surroga serve a pagare il debito residuo (art. 1202 del codice civile). Se chiedi una somma più alta non è più una surroga, e le regole dell'art. 120-quater su costi e imposte non valgono per quel finanziamento.</p>
+    <h3>Si perde la detrazione degli interessi?</h3>
+    <p>No. La surroga e la rinegoziazione non fanno perdere i benefici fiscali (art. 120-quater, c. 8).</p>
+  </div>
+</Articolo>

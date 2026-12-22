@@ -441,3 +441,54 @@
     Content-Type = "text/calendar; charset=utf-8"
     Cache-Control = "public, max-age=3600"
     Access-Control-Allow-Origin = "*"
+
+# TARI: Andria, Barletta e Trani non sono nel Rapporto Rifiuti 2026 di Cittadinanzattiva (7 dicembre 2026).
+# Le loro pagine vanno alla classifica dei capoluoghi.
+[[redirects]]
+  from = "/tari/andria"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/tari/andria.html"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/andria"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/andria.html"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/tari/barletta"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/tari/barletta.html"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/barletta"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/barletta.html"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/tari/trani"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/tari/trani.html"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/trani"
+  to = "/tari"
+  status = 301
+[[redirects]]
+  from = "/widget/tari/trani.html"
+  to = "/tari"
+  status = 301

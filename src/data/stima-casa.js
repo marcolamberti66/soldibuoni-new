@@ -6,7 +6,7 @@
 // a dare un ordine di grandezza, non a sostituire le bollette.
 // ─────────────────────────────────────────────────────────────
 import { LUCE, GAS } from './energia.js';
-import { TARI, FONTE_TARI } from './tari-2025.js';
+import { TARI, FONTE_TARI } from './tari.js';
 
 // Ipotesi SoldiBuoni: consumi rispetto alla famiglia tipo ARERA (≈ 3 persone).
 export const FATTORE_PERSONE = { 1: 0.75, 2: 0.9, 3: 1, 4: 1.15, 5: 1.3 };
@@ -47,10 +47,10 @@ export function stimaCasa({ citta, persone = 3, riscaldamento = 'gas_autonomo' }
   }
 
   const c = trovaCitta(citta);
-  const tariBase = c ? c.t25 : FONTE_TARI.media;
+  const tariBase = c ? c.t : FONTE_TARI.media;
   voci.push({
     cat: 'tari', label: 'TARI', anno: tariBase * FATTORE_TARI[p],
-    nota: c ? `${c.citta}, ${c.var > 0 ? '+' : ''}${String(c.var).replace('.', ',')}% sul 2024` : 'media dei capoluoghi',
+    nota: c ? `${c.citta}, ${c.var > 0 ? '+' : ''}${String(c.var).replace('.', ',')}% sul ${FONTE_TARI.annoPrec}` : 'media dei capoluoghi',
     fonte: FONTE_TARI.nome, url: '/tari' + (c ? '/' + c.slug : ''),
   });
 
