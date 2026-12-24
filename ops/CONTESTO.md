@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 17 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 24 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -115,7 +115,8 @@ Note operative:
 | 35 | Pubblicata (agenti del 3 dicembre): guida riscaldamento centralizzato, notizia e dato del gas di novembre, termini e informativa aggiornati, agenti orientati alla crescita |
 | 38, 39 | Pubblicate: calendario della casa 2027, Metodo; tassi dei mutui dalle statistiche BCE (dati Banca d'Italia), pagina `/tassi-mutui`, mutuo per stipendio, spese di acquisto della casa |
 | 40, 41 | Pubblicate: agenti del 10 dicembre (notizia tassi di ottobre, guida manutenzione in affitto, SEO stipendio e mutuo per importo, termini) e pagina `/app-spese-casa` |
-| 43 (agenti 14 e 17 dicembre) | Aperta, da approvare. TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
+| 43 (agenti 14 e 17 dicembre) | Pubblicata (24f8f52). TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
+| 44 (agenti 24 dicembre) | Aperta, da approvare. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -127,7 +128,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Gas, clienti vulnerabili | 1,7901 €/Smc, novembre 2026 | ARERA, 2 dicembre 2026 | primi giorni di gennaio 2027 (dato di dicembre) |
 | Cliente tipo ARERA | 2.000 kWh e 3 kW; 1.100 Smc | ARERA | |
 | Tassi mutui | ottobre 2026 (provvisorio): fisso oltre 10 anni 3,75%, variabile 3,48%, TAEG 4,16% (tassi annui effettivi) | statistiche BCE (MIR), dati Banca d'Italia, serie aggiornata il 2 dicembre 2026 | novembre 2026, inizio gennaio 2027 |
-| Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
+| Decisioni BCE | 17 dicembre 2026, rialzo di 25 punti base (depositi 2,75% dal 23 dicembre) | BCE | riunione del 3 e 4 febbraio 2027 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 344 € nel 2026, più 1,8% (3 persone, 100 m²), 107 capoluoghi | Cittadinanzattiva, Rapporto Rifiuti 2026, comunicato del 7 dicembre 2026 (in `src/data/tari.js` con la PR 43) | edizione 2027, fine novembre o inizio dicembre 2027 |
 | Affitto vs mutuo | 20 città | Agenzia delle Entrate - OMI, primo semestre 2026 (16 ottobre 2026), licenza CC-BY 4.0; media comunale nostro calcolo con `scripts/omi/` | secondo semestre 2026, verso metà marzo 2027 |
@@ -231,7 +232,7 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Leggere il rapporto di giovedì 17 dicembre e scrivere "pubblica" per la PR 43 degli agenti.
+- Leggere il rapporto di giovedì 24 dicembre e scrivere "pubblica" per la PR 44 degli agenti.
 - Collegare a Typefully un account social di SoldiBuoni: finché manca, i testi dei post restano in `ops/registro.md`.
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
