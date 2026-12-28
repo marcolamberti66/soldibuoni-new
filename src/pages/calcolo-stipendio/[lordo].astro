@@ -4,6 +4,7 @@ import SpeseCasa from '../../components/SpeseCasa.astro';
 import PiuCercate from '../../components/PiuCercate.astro';
 import { STIPENDI_EVIDENZA } from '../../data/evidenza.js';
 import { TASSI } from '../../data/tassi.js';
+import { fuoriDaGoogle } from '../../data/indicizzazione.js';
 import { ISTAT } from '../../data/energia.js';
 import { stipendioSenzaLuogo, calcolaStipendio as calcolaConLuogo } from '../../lib/stipendio.js';
 import { IMPORTI_MUTUO, NETTI_MUTUO, piuVicino } from '../../lib/mutuo.js';
@@ -143,7 +144,7 @@ const faqJsonLd = {
 };
 ---
 
-<Layout title={titleSeo} description={descrSeo}>
+<Layout title={titleSeo} description={descrSeo} noindex={fuoriDaGoogle(`/calcolo-stipendio/${ral}-euro-lordi`)}>
   <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 
   <div style="max-width: 880px; margin: 0 auto; padding: 36px 20px 80px;">

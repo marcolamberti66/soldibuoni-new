@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { LUCE, GAS, ISTAT } from '../data/energia.js';
 import { TASSI, fmtPerc } from '../data/tassi.js';
-import { FONTE_TARI } from '../data/tari.js';
+import { FONTE_TARI, TARI } from '../data/tari.js';
+import { COMUNI_CON_TARIFFE } from '../data/tari-comuni.js';
 import { FONTE_OMI } from '../data/prezzi-casa.js';
 import { AGGIORNATO as SCADENZE_AGG } from '../data/scadenze.js';
 import { FATTORE_PERSONE, KWH_POMPA_CALORE } from '../data/stima-casa.js';
@@ -11,6 +12,7 @@ import { ANNO_STIPENDIO, FONTI_STIPENDIO } from '../lib/stipendio.js';
 import { CORREZIONI, VERIFICA_FONTI } from '../data/correzioni.js';
 import { ACQUISTO } from '../data/acquisto-casa.js';
 
+const conTariffe = new Intl.ListFormat('it').format(COMUNI_CON_TARIFFE.map((s) => TARI.find((t) => t.slug === s).citta));
 const dataIt = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Archivi di dati e loro aggiornamento: la data viene dal file di src/data che li contiene.
@@ -58,7 +60,7 @@ const schema = [
       <h2 id="calcoli">Le formule degli strumenti</h2>
 
       <h3 id="stima-casa">La stima delle spese di casa</h3>
-      <p>Luce e gas partono dai consumi del cliente domestico tipo ARERA ({LUCE.consumoTipo.toLocaleString('it-IT')} kWh e {GAS.consumoTipo.toLocaleString('it-IT')} Smc l'anno) moltiplicati per i prezzi di riferimento ARERA dell'ultimo aggiornamento. La TARI è la tariffa media del capoluogo rilevata da Cittadinanzattiva. Mutuo e affitto sono le medie nazionali ISTAT.</p>
+      <p>Luce e gas partono dai consumi del cliente domestico tipo ARERA ({LUCE.consumoTipo.toLocaleString('it-IT')} kWh e {GAS.consumoTipo.toLocaleString('it-IT')} Smc l'anno) moltiplicati per i prezzi di riferimento ARERA dell'ultimo aggiornamento. La TARI è la tariffa media del capoluogo rilevata da Cittadinanzattiva. Per {conTariffe} la calcoliamo con le tariffe deliberate dal Comune, i metri quadri della casa (100 se non li hai indicati) e il numero di persone. Mutuo e affitto sono le medie nazionali ISTAT.</p>
       <p>Sono nostre ipotesi i coefficienti per il numero di persone ({persone}, rispetto alla famiglia tipo) e i {KWH_POMPA_CALORE.toLocaleString('it-IT')} kWh in più l'anno per chi si scalda con la pompa di calore. Servono a dare un ordine di grandezza: la tua bolletta resta il numero vero.</p>
 
       <h3 id="controlla-bolletta">Il controllo della bolletta</h3>

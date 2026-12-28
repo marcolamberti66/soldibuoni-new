@@ -1,0 +1,125 @@
+---
+// Parte locale della pagina TARI di una città: calcolo con le tariffe del Comune, tabella degli importi,
+// scadenze e casi particolari. Dati in src/data/tari-comuni.js, formula in src/lib/tari-comune.js.
+// Il primo risultato è nell'HTML: senza JavaScript restano la tabella e il metodo.
+import { calcolaTari } from '../lib/tari-comune.js';
+import { PEREQUATIVE, VERIFICA_TARI_COMUNI } from '../data/tari-comuni.js';
+
+const { citta, slug, dati, rilevata } = Astro.props;
+const n0 = (n) => Math.round(n).toLocaleString('it-IT');
+const n2 = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tot = (mq, p) => calcolaTari(slug, mq, p).totale;
+const tefaPct = dati.tefa ? Math.round(dati.tefa * 100) : 0;
+const PERSONE = [1, 2, 3, 4, 5];
+const SUPERFICI = [50, 70, 80, 100, 120];
+const es = dati.tariffe ? calcolaTari(slug, 80, 2) : null;
+const rigaDue = dati.tariffe?.find((r) => r[0] === 2);
+const tipo = dati.tariffe ? tot(100, 3) : 0;
+---
+{dati.tariffe && (
+  <section class="tk" aria-labelledby="tk-t">
+    <h2 id="tk-t">Quanto paghi tu a {citta}</h2>
+    <p>Inserisci i metri quadri dell'avviso TARI e il numero di persone che vivono in casa: il calcolo usa le tariffe {dati.anno} del Comune di {citta}.</p>
+    <form class="tk-f" id="tk-calcolo" data-comune={slug} novalidate>
+      <label><span>Metri quadri</span><input name="mq" inputmode="numeric" autocomplete="off" value="80" /></label>
+      <label><span>Persone in casa</span>
+        <select name="persone">{[1, 2, 3, 4, 5, 6].map((p) => <option value={p} selected={p === 2}>{p === 6 ? '6 o più' : p}</option>)}</select>
+      </label>
+      <div class="tk-r" aria-live="polite">
+        <p class="tk-k">TARI {dati.anno}</p>
+        <p class="tk-v num"><output name="totale">{n0(es.totale)} €</output></p>
+        <p class="tk-d">Quota fissa <output name="fissa">{n2(es.fissa)} €</output> · variabile <output name="variabile">{n2(es.variabile)} €</output> · tributo provinciale <output name="tefa">{n2(es.tefa)} €</output> · componenti nazionali {n2(PEREQUATIVE)} €</p>
+        <p class="tk-m" data-msg hidden>Inserisci i metri quadri in numeri.</p>
+      </div>
+    </form>
+    <p>{dati.lettura((mq, p) => Math.round(tot(mq, p)))}</p>
+    {dati.avviso && <p class="note">{dati.avviso}</p>}
+
+    <h3>Importi per metri quadri e persone</h3>
+    <div class="tk-tw" tabindex="0" role="region" aria-label={`TARI ${dati.anno} a ${citta} per superficie e persone`}>
+      <table>
+        <thead><tr><th scope="col">Casa</th>{PERSONE.map((p) => <th scope="col"><abbr title={p === 1 ? '1 persona' : `${p} persone`}>{p} pers.</abbr></th>)}</tr></thead>
+        <tbody>
+          {SUPERFICI.map((m) => <tr><th scope="row">{m} m²</th>{PERSONE.map((p) => <td class="num">{n0(tot(m, p))} €</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="tk-n">Nostro calcolo per una casa di residenza occupata tutto l'anno, senza riduzioni. Per la famiglia tipo, tre persone in 100 m², viene {n0(tipo)} euro; il rapporto di Cittadinanzattiva indica {rilevata} euro.</p>
+
+    <h3>Le tariffe del Comune e come si calcola</h3>
+    <div class="tk-tw" tabindex="0" role="region" aria-label={`Tariffe TARI ${dati.anno} del Comune di ${citta}`}>
+      <table>
+        <thead><tr><th scope="col">Persone</th><th scope="col">Quota fissa, al m²</th><th scope="col">Quota variabile, all'anno</th></tr></thead>
+        <tbody>
+          {dati.tariffe.map(([p, f, v]) => <tr><th scope="row">{p === 6 ? '6 o più' : p}</th><td class="num">{f.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 5 })} €</td><td class="num">{n2(v)} €</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>Esempio con due persone in 80 m²: {rigaDue[1].toLocaleString('it-IT', { maximumFractionDigits: 5 })} × 80 fa {n2(es.fissa)} euro di quota fissa, più {n2(es.variabile)} di quota variabile. Si aggiungono il tributo provinciale del {tefaPct}%, {n2(es.tefa)} euro, e le componenti nazionali per {n2(PEREQUATIVE)} euro. Totale {n2(es.totale)} euro.</p>
+    {dati.tefaFonte === 'legge' && <p class="tk-n">L'atto delle tariffe non indica la percentuale del tributo provinciale. Usiamo il 5%, la misura di legge quando la Provincia o la Città metropolitana non decide altro (d.lgs. 504/1992, art. 19): il risultato per la famiglia tipo coincide a meno di un euro con quello rilevato da Cittadinanzattiva.</p>}
+  </section>
+)}
+
+<h2>Scadenze TARI {dati.anno} a {citta}</h2>
+<dl class="tk-s">{dati.scadenze.map(([q, d]) => <div><dt>{q}</dt><dd>{d}</dd></div>)}</dl>
+
+<h2>Riduzioni e casi particolari a {citta}</h2>
+<dl class="tk-s">{dati.casi.map(([q, d]) => <div><dt>{q}</dt><dd>{d}</dd></div>)}</dl>
+<p>In tutta Italia le famiglie con ISEE basso hanno uno sconto del 25% senza fare domanda: soglie e tempi sono nella <a href="/guida/tari">guida alla TARI</a>.</p>
+
+<h2>Documenti del Comune</h2>
+<ul class="tk-fonti">{dati.fonti.map((f) => <li><a href={f.url} rel="noopener">{f.t}</a></li>)}</ul>
+<p class="tk-n">Documenti letti il {VERIFICA_TARI_COMUNI}. Se il tuo avviso riporta tariffe diverse vale l'avviso.</p>
+
+<script>
+  import { calcolaTari } from '../lib/tari-comune.js';
+  const f = document.getElementById('tk-calcolo') as HTMLFormElement | null;
+  if (f) {
+    const eur = (n: number, d = 2) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+    const out = (k: string) => f.elements.namedItem(k) as HTMLOutputElement;
+    const msg = f.querySelector('[data-msg]') as HTMLElement;
+    const calcola = () => {
+      const el = f.elements as any;
+      const mq = Number(String(el.mq.value).trim().replace(/\s|m²|mq/g, '').replace(',', '.'));
+      const r = mq > 0 && mq <= 2000 ? calcolaTari(f.dataset.comune!, mq, Number(el.persone.value)) : null;
+      msg.hidden = !!r;
+      if (!r) { ['totale', 'fissa', 'variabile', 'tefa'].forEach((k) => (out(k).value = '…')); return; }
+      out('totale').value = eur(r.totale, 0);
+      out('fissa').value = eur(r.fissa);
+      out('variabile').value = eur(r.variabile);
+      out('tefa').value = eur(r.tefa);
+    };
+    f.addEventListener('input', calcola);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    calcola();
+  }
+</script>
+<style>
+  .tk > h2 { margin-top: 0; }
+  .tk-f { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 24px; margin: 20px 0 28px; background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-lg); }
+  .tk-f label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .tk-f input, .tk-f select { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: var(--white); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
+  .tk-f input:focus-visible, .tk-f select:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .tk-r { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .tk-r p { margin: 0; }
+  .tk-k { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .tk-r .tk-v { margin: 4px 0 10px; font-family: var(--f-ui); font-weight: 700; font-size: clamp(36px, 5vw, 52px); line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); }
+  .tk-d { font-size: 14px; color: var(--ink-2); }
+  .tk-r .tk-m { margin-top: 10px; font-size: 14px; color: var(--warn); }
+  .tk-r .tk-m[hidden] { display: none; }
+  .tk-tw { overflow-x: auto; }
+  .tk-tw abbr { text-decoration: none; white-space: nowrap; }
+  .tk-tw tbody th { text-align: left; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
+  .tk-tw td { white-space: nowrap; }
+  .tk-n { font-size: 14px; color: var(--ink-3); }
+  .tk-s { margin: 16px 0; }
+  .tk-s > div { padding: 14px 0; border-top: 1px solid var(--line); }
+  .tk-s dt { font-weight: 600; color: var(--ink); }
+  .tk-s dd { margin: 4px 0 0; color: var(--ink-2); }
+  .tk-fonti { font-size: 15px; }
+  @media (max-width: 560px) {
+    .tk-f { padding: 18px; }
+    .tk-tw th, .tk-tw td { padding-left: 4px; padding-right: 4px; font-size: 14px; }
+    .tk-tw thead th { font-size: 11px; letter-spacing: .02em; }
+  }
+</style>

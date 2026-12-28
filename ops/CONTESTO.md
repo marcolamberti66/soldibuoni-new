@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 24 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 28 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -83,7 +83,7 @@ Note operative:
   `email.js`).
 - `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Aggiungi, Documento, Voce, Dividi,
   Accesso, Account...).
-- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`.
+- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`, `controllo-visite`.
 - `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
   agenti programmati.
 
@@ -116,7 +116,8 @@ Note operative:
 | 38, 39 | Pubblicate: calendario della casa 2027, Metodo; tassi dei mutui dalle statistiche BCE (dati Banca d'Italia), pagina `/tassi-mutui`, mutuo per stipendio, spese di acquisto della casa |
 | 40, 41 | Pubblicate: agenti del 10 dicembre (notizia tassi di ottobre, guida manutenzione in affitto, SEO stipendio e mutuo per importo, termini) e pagina `/app-spese-casa` |
 | 43 (agenti 14 e 17 dicembre) | Pubblicata (24f8f52). TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
-| 44 (agenti 24 dicembre) | Aperta, da approvare. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
+| 44 (agenti 24 dicembre) | Contenuta nella PR del 28 dicembre senza i cambi di title e h1: non pubblicarla da sola. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
+| PR del 28 dicembre (branch `claude/project-thread-rn2cp1`) | Aperta, da approvare. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -199,6 +200,10 @@ Bozza del registro dei trattamenti: https://claude.ai/artifact/XyNS5jPrxnqy4BSAP
 
 ## 8. Search Console (30 novembre 2026, ultimi 28 giorni)
 
+**Dal 5 dicembre 2026 il sito è quasi invisibile su Google** (da 486 a 23 impressioni in un giorno, letto il 28
+dicembre). Numeri, cause escluse e ipotesi in `ops/registro.md`, regole in `ops/AGENTI.md`. Quanto segue è la
+situazione precedente.
+
 12 clic, 5.170 impressioni, CTR 0,2%, posizione media 12,2. Le query che portano visite sono stipendio
 netto da RAL e mutuo per importo; nessuna query sulle spese di casa tra le prime dieci. 122 pagine
 indicizzate, 407 no (177 reindirizzamenti, 174 scansionate ma non indicizzate, 56 rilevate ma non
@@ -218,8 +223,8 @@ pagine principali. Dettagli e passi successivi in `ops/registro.md`.
    incorporare in blog e giornali locali.
 2. **Dati per la stampa locale**: un comunicato al mese firmato "la redazione", con una classifica per
    città.
-3. **SEO stagionale e per comune**: pagine "costo della casa a [comune]", calendario legato a
-   conguagli, 730, TARI e IMU.
+3. **Dati propri per comune**: tariffe, scadenze e riduzioni lette negli atti, un Comune alla volta. Niente
+   pagine per città generate in blocco (dal 28 dicembre 2026).
 4. **Canali che moltiplicano**: amministratori di condominio (pilota con due o tre a Milano), creator
    di finanza personale, community, social con Typefully.
 5. **Piano a 90 giorni**: mese 1 basi e misura dell'attivazione; mese 2 primo comunicato e community;
@@ -232,7 +237,7 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Leggere il rapporto di giovedì 24 dicembre e scrivere "pubblica" per la PR 44 degli agenti.
+- Scrivere "pubblica" per la PR del 28 dicembre, che contiene anche la 44.
 - Collegare a Typefully un account social di SoldiBuoni: finché manca, i testi dei post restano in `ops/registro.md`.
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
@@ -242,6 +247,7 @@ Spetta al proprietario:
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
   correzione" sulle pagine scansionate ma non indicizzate e rimozione della sitemap vecchia /sitemap-0.xml.
 - Decidere se `/casa` deve stare nei risultati di ricerca (dal 1° dicembre ha un h1 statico; la raccomandazione è tenerla indicizzata).
+- Sezione `/dati` (PR 42): le 109 schede per città vanno su `noindex` prima di pubblicarla.
 - Non mandare il comunicato TARI né promuovere il widget prima della risposta di Cittadinanzattiva.
 
 Può farlo Claude, su richiesta:

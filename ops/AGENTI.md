@@ -37,11 +37,56 @@ Il contesto generale del progetto (prodotto, infrastruttura, decisioni, cose da 
    se /casa, /guida, /notizie o la home perdono i link a guide e notizie, se una pagina indicizzabile
    non ha un solo h1, title e canonical, se c'è un link interno rotto o se le sitemap scendono sotto il
    minimo di `scripts/seo-minimi.json`. Non si aggira: si corregge la causa. Il minimo si abbassa solo
-   quando si tolgono pagine apposta, con i redirect 301.
+   quando si tolgono pagine apposta, con i redirect 301 o con `src/data/indicizzazione.js`.
 8. **Segreti:** nessuna chiave, password o email personale nel repo. Non toccare piani, fatture o
    impostazioni di Netlify, Supabase, Brevo o GitHub.
 9. **Rapporto in italiano**, breve: cosa è cambiato, PR da approvare, cosa non è stato verificato,
    eventuali blocchi legali.
+
+## Cosa non si fa più (dal 28 dicembre 2026)
+
+Il 5 dicembre 2026 le impressioni su Google sono passate da 486 a 23 in un giorno (Search Console) e ce ne
+siamo accorti a fine mese. La causa non è dimostrata: coincide con l'aggiornamento di Google del 2 dicembre
+2026, e l'ipotesi più probabile è che abbiano pesato le pagine da modello pubblicate in blocco a fine
+novembre. Le regole valgono per gli agenti e per le sessioni con il proprietario.
+
+1. **Niente pubblicazioni in blocco da modello.** Al massimo 5 pagine nuove da modello per deploy, e solo se
+   ognuna ha un contenuto che non si ottiene cambiando un numero in un'altra. Quelle che non lo hanno si
+   possono fare per chi naviga il sito, ma nascono `noindex` in `src/data/indicizzazione.js`.
+2. **Un cambio di title, description, h1 o indirizzo ogni 90 giorni al massimo**, e mai per gruppi interi di
+   pagine. Eccezioni: un errore, un dato aggiornato dal file in `src/data`, un cambio chiesto dal
+   proprietario dopo aver saputo la data dell'ultimo. Prima di toccarne uno si controlla quando è stato
+   cambiato l'ultima volta: `git log -L` sul file e la sezione "Crescita" del registro.
+   Fino al 28 marzo 2027 title e h1 delle pagine stipendio, mutuo e TARI non si toccano.
+3. **Una modifica SEO alla volta**, con la data nel registro, il numero di partenza e il giorno in cui si
+   rilegge. Senza un numero di partenza non si fa.
+4. **Prima i dati, poi la causa.** Davanti a un calo si legge Search Console giorno per giorno e si confronta
+   con le date dei deploy. Una causa non verificata si scrive come ipotesi, anche nelle risposte al
+   proprietario.
+5. **Massimo di pagine da modello.** `scripts/controllo-seo.mjs` ferma la build se le pagine da modello in
+   sitemap superano `maxDaModello` di `scripts/seo-minimi.json`. Il numero si alza solo per pagine che
+   passano dal punto 1, mai per far passare la build.
+
+### Pagine da modello
+
+TARI per città, mutuo per importo, stipendio per RAL, affitto per canone e ogni futura pagina per città. Per
+la TARI il contenuto proprio è una voce in `src/data/tari-comuni.js`: tariffe deliberate, scadenze,
+riduzioni, documenti aperti davvero. Prima di pubblicarla si calcola la famiglia tipo (3 persone, 100 m²) e
+si confronta con `src/data/tari.js`: se la differenza supera 2 euro c'è un errore da trovare. Se il sito del
+Comune blocca la lettura (403) non si aggira. Solo dopo la città esce da `TARI_FUORI`.
+
+### Chi controlla il traffico, e con quali dati
+
+- **Ogni lunedì, da solo:** la funzione Netlify `controllo-visite` conta le visite dai motori di ricerca
+  nella tabella `visite` e scrive via email agli amministratori se l'ultima settimana vale meno del 40% della
+  media delle quattro prima. Non giudica sotto le 5 visite a settimana: finché il traffico resta ai livelli
+  di dicembre 2026 non manda nulla, e il silenzio non vuol dire che va bene.
+- **Impressioni e posizioni:** solo in Search Console, leggibile da una sessione con il Chrome del
+  proprietario acceso e collegato. Le esecuzioni programmate nel cloud non ci arrivano e non leggono
+  `/statistiche`: non devono scrivere di aver controllato il traffico. Se in una sessione gli strumenti
+  Chrome ci sono, si leggono le impressioni degli ultimi 28 giorni e si annotano nel registro.
+- Nel rapporto del giovedì: data dell'ultima lettura di Search Console e i numeri di quella lettura. Se ha
+  più di 30 giorni, una riga lo dice.
 
 ## Guide e Notizie: cosa va dove
 
@@ -159,10 +204,11 @@ e il controllo legale deve essere leggero:
   proprietario ha rimandato a quando il sito avrà utenti.
 
 **Agente Crescita.** Ogni giovedì, dopo i contenuti:
-1. SEO sulle ricerche che portano già impressioni (oggi stipendio netto e mutuo per importo): migliora
-   title, description, h1 e primo paragrafo di due o tre pagine scelte dai dati di Search Console o dal
-   contatore delle visite in /statistiche, sempre con i numeri e le fonti di `src/data`. Registra nel
-   registro quali pagine ha toccato e quando, per misurare l'effetto.
+1. Una pagina a settimana, scelta tra quelle che resterebbero utili anche se Google non esistesse: aggiunge
+   qualcosa che le altre pagine non hanno (un dato locale da un atto del Comune, un calcolo, un caso
+   particolare con la norma), con la fonte aperta. Prima scelta: le tariffe TARI di un altro Comune in
+   `src/data/tari-comuni.js` (vedi "Pagine da modello"). Non ritocca title, description, h1 o primo paragrafo
+   di pagine già pubblicate: vale "Cosa non si fa più" qui sotto. Registra cosa ha aggiunto e quando.
 2. Prepara tre bozze di post su Typefully (se il connettore è disponibile) legate alle scadenze e alle
    notizie della settimana, firmate dalla redazione, con un numero con fonte e il link alla pagina o allo
    strumento. Restano bozze: le pubblica il proprietario.
@@ -173,7 +219,7 @@ e il controllo legale deve essere leggero:
 - dati aggiornati e dati in ritardo;
 - notizie pubblicate nella settimana (titoli) e notizie in coda;
 - esito legale (solo bloccanti; il resto è nel registro);
-- crescita: pagine migliorate e bozze di post pronte;
+- crescita: cosa è stato aggiunto, bozze di post pronte, ultima lettura di Search Console con la data;
 - problemi trovati da Qualità ancora aperti;
 - cosa serve dal proprietario (accessi, decisioni).
 

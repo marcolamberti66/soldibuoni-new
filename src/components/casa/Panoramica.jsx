@@ -62,7 +62,7 @@ export default function Panoramica({ stato, vai }) {
 
   // Casa ancora vuota: la stima per una casa come questa, finché non arrivano i dati veri.
   if (!nDoc) {
-    const st = stimaCasa({ citta: stato.casa?.citta, persone: stato.casa?.persone, riscaldamento: stato.casa?.riscaldamento });
+    const st = stimaCasa({ citta: stato.casa?.citta, persone: stato.casa?.persone, riscaldamento: stato.casa?.riscaldamento, mq: stato.casa?.mq });
     return (
       <section className="ca-page">
         <header className="ca-casa-hd">
@@ -72,7 +72,7 @@ export default function Panoramica({ stato, vai }) {
         <div className="ca-card ca-stima">
           <p className="ca-dash-k">Intanto, una stima</p>
           <p className="ca-stima-n"><span className="num">{eur(st.mese)}</span> al mese di luce, gas e TARI</p>
-          <p className="ca-muted">Per una casa come la tua{st.citta ? ` a ${st.citta.citta}` : ''}, ai prezzi ARERA di questo trimestre. Ogni documento che carichi sostituisce la stima con il dato vero.</p>
+          <p className="ca-muted">Per una casa come la tua{st.citta ? ` a ${st.citta.citta}` : ''}, ai prezzi ARERA di questo trimestre. Ogni documento che carichi sostituisce la stima con il dato vero.{st.tariComunale && <> La TARI è calcolata con le <a href={`/tari/${st.citta.slug}`}>tariffe del Comune</a>{stato.casa?.mq ? ` per ${stato.casa.mq} m²` : ', per 100 m²: scrivi i metri quadri in Impostazioni per il tuo importo'}.</>}</p>
           <div className="ca-stima-casa">
             <CasaDisegno stima vai={vai} titolo={stato.casa?.titolo}
               voci={st.voci.map((v) => ({ cat: v.cat, mensile: v.anno / 12, fonte: 'stima' }))}
