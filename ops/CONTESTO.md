@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 17 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 28 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -83,7 +83,7 @@ Note operative:
   `email.js`).
 - `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Aggiungi, Documento, Voce, Dividi,
   Accesso, Account...).
-- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`.
+- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`, `controllo-visite`.
 - `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
   agenti programmati.
 
@@ -115,7 +115,9 @@ Note operative:
 | 35 | Pubblicata (agenti del 3 dicembre): guida riscaldamento centralizzato, notizia e dato del gas di novembre, termini e informativa aggiornati, agenti orientati alla crescita |
 | 38, 39 | Pubblicate: calendario della casa 2027, Metodo; tassi dei mutui dalle statistiche BCE (dati Banca d'Italia), pagina `/tassi-mutui`, mutuo per stipendio, spese di acquisto della casa |
 | 40, 41 | Pubblicate: agenti del 10 dicembre (notizia tassi di ottobre, guida manutenzione in affitto, SEO stipendio e mutuo per importo, termini) e pagina `/app-spese-casa` |
-| 43 (agenti 14 e 17 dicembre) | Aperta, da approvare. TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
+| 43 (agenti 14 e 17 dicembre) | Pubblicata (24f8f52). TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
+| 44 (agenti 24 dicembre) | Contenuta nella PR del 28 dicembre senza i cambi di title e h1: non pubblicarla da sola. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
+| PR del 28 dicembre (branch `claude/project-thread-rn2cp1`) | Aperta, da approvare. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -127,7 +129,7 @@ Il calendario operativo delle fonti è in `ops/registro.md`; qui la sintesi.
 | Gas, clienti vulnerabili | 1,7901 €/Smc, novembre 2026 | ARERA, 2 dicembre 2026 | primi giorni di gennaio 2027 (dato di dicembre) |
 | Cliente tipo ARERA | 2.000 kWh e 3 kW; 1.100 Smc | ARERA | |
 | Tassi mutui | ottobre 2026 (provvisorio): fisso oltre 10 anni 3,75%, variabile 3,48%, TAEG 4,16% (tassi annui effettivi) | statistiche BCE (MIR), dati Banca d'Italia, serie aggiornata il 2 dicembre 2026 | novembre 2026, inizio gennaio 2027 |
-| Decisioni BCE | 29 ottobre 2026, tassi invariati (depositi 2,50%) | BCE | riunione del 16 e 17 dicembre 2026 |
+| Decisioni BCE | 17 dicembre 2026, rialzo di 25 punti base (depositi 2,75% dal 23 dicembre) | BCE | riunione del 3 e 4 febbraio 2027 |
 | Spesa delle famiglie | 2.782 € al mese, anno 2025 | ISTAT, 8 ottobre 2026 | ottobre 2027 |
 | TARI capoluoghi | media 344 € nel 2026, più 1,8% (3 persone, 100 m²), 107 capoluoghi | Cittadinanzattiva, Rapporto Rifiuti 2026, comunicato del 7 dicembre 2026 (in `src/data/tari.js` con la PR 43) | edizione 2027, fine novembre o inizio dicembre 2027 |
 | Affitto vs mutuo | 20 città | Agenzia delle Entrate - OMI, primo semestre 2026 (16 ottobre 2026), licenza CC-BY 4.0; media comunale nostro calcolo con `scripts/omi/` | secondo semestre 2026, verso metà marzo 2027 |
@@ -198,6 +200,10 @@ Bozza del registro dei trattamenti: https://claude.ai/artifact/XyNS5jPrxnqy4BSAP
 
 ## 8. Search Console (30 novembre 2026, ultimi 28 giorni)
 
+**Dal 5 dicembre 2026 il sito è quasi invisibile su Google** (da 486 a 23 impressioni in un giorno, letto il 28
+dicembre). Numeri, cause escluse e ipotesi in `ops/registro.md`, regole in `ops/AGENTI.md`. Quanto segue è la
+situazione precedente.
+
 12 clic, 5.170 impressioni, CTR 0,2%, posizione media 12,2. Le query che portano visite sono stipendio
 netto da RAL e mutuo per importo; nessuna query sulle spese di casa tra le prime dieci. 122 pagine
 indicizzate, 407 no (177 reindirizzamenti, 174 scansionate ma non indicizzate, 56 rilevate ma non
@@ -217,8 +223,8 @@ pagine principali. Dettagli e passi successivi in `ops/registro.md`.
    incorporare in blog e giornali locali.
 2. **Dati per la stampa locale**: un comunicato al mese firmato "la redazione", con una classifica per
    città.
-3. **SEO stagionale e per comune**: pagine "costo della casa a [comune]", calendario legato a
-   conguagli, 730, TARI e IMU.
+3. **Dati propri per comune**: tariffe, scadenze e riduzioni lette negli atti, un Comune alla volta. Niente
+   pagine per città generate in blocco (dal 28 dicembre 2026).
 4. **Canali che moltiplicano**: amministratori di condominio (pilota con due o tre a Milano), creator
    di finanza personale, community, social con Typefully.
 5. **Piano a 90 giorni**: mese 1 basi e misura dell'attivazione; mese 2 primo comunicato e community;
@@ -231,7 +237,7 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Leggere il rapporto di giovedì 17 dicembre e scrivere "pubblica" per la PR 43 degli agenti.
+- Scrivere "pubblica" per la PR del 28 dicembre, che contiene anche la 44.
 - Collegare a Typefully un account social di SoldiBuoni: finché manca, i testi dei post restano in `ops/registro.md`.
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
@@ -241,6 +247,7 @@ Spetta al proprietario:
 - Export mensile di Search Console (prestazioni e indicizzazione). Dopo il deploy della PR 18: "Convalida
   correzione" sulle pagine scansionate ma non indicizzate e rimozione della sitemap vecchia /sitemap-0.xml.
 - Decidere se `/casa` deve stare nei risultati di ricerca (dal 1° dicembre ha un h1 statico; la raccomandazione è tenerla indicizzata).
+- Sezione `/dati` (PR 42): le 109 schede per città vanno su `noindex` prima di pubblicarla.
 - Non mandare il comunicato TARI né promuovere il widget prima della risposta di Cittadinanzattiva.
 
 Può farlo Claude, su richiesta:

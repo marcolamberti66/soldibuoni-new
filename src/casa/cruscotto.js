@@ -22,8 +22,8 @@ function mediaFinestra(docs, cat, da, a) {
 /** Riferimento per confronto: la stima per una casa come questa (luce, gas, TARI). */
 function riferimenti(casa) {
   if (!casa) return {};
-  const s = stimaCasa({ citta: casa.citta, persone: casa.persone, riscaldamento: casa.riscaldamento });
-  return Object.fromEntries(s.voci.map((v) => [v.cat, { anno: v.anno, testo: v.cat === 'tari' ? (s.citta ? `TARI media a ${s.citta.citta}` : 'TARI media dei capoluoghi') : 'stima per una casa come la tua' }]));
+  const s = stimaCasa({ citta: casa.citta, persone: casa.persone, riscaldamento: casa.riscaldamento, mq: casa.mq });
+  return Object.fromEntries(s.voci.map((v) => [v.cat, { anno: v.anno, testo: v.cat === 'tari' ? (s.tariComunale ? `TARI a ${s.citta.citta} con le tariffe del Comune` : s.citta ? `TARI media a ${s.citta.citta}` : 'TARI media dei capoluoghi') : 'stima per una casa come la tua' }]));
 }
 
 /**

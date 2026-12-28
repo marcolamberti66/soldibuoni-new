@@ -30,6 +30,8 @@ const piuCercati = STIPENDI_EVIDENZA.map((r) => ({ href: `/calcolo-stipendio/${r
       <h1 class="display tool-title">Dal Lordo al <span style={`color: ${color};`}>Netto</span></h1>
     </header>
 
+    <p class="lead-stip" style="font-size: 17px; line-height: 1.55; margin: 0 0 14px 0; max-width: 720px;">Con una <a href="/calcolo-stipendio/30000-euro-lordi">RAL di 30.000 € lordi</a> l'anno un lavoratore dipendente prende circa <strong>{f(netto30)} € netti al mese</strong> con 13 mensilità (stima 2026 con un solo reddito, la mediana delle addizionali regionali e lo 0,8% comunale, nostro calcolo). Inserisci la tua RAL, la regione e il comune per la stima del tuo netto, voce per voce.</p>
+
     <p class="update-note">Aliquote Legge di Bilancio 2026: IRPEF 33% secondo scaglione · Massimale INPS €122.295 · Bonus integrativo in busta</p>
 
     <div class="tab-container">

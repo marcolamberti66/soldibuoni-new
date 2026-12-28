@@ -26,6 +26,8 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
       <h1 class="display tool-title">Simulatore Mutuo</h1>
     </header>
 
+    <p style="font-size: 17px; line-height: 1.55; margin: 0 0 14px 0; max-width: 720px;">Un <a href="/mutuo/200000-euro-30-anni">mutuo di 200.000 € in 30 anni</a> a tasso fisso costa circa <strong>{eur(rata(200000, TASSI.fisso, 30))} € al mese</strong> con il TAN del {fmtPerc(TASSI.fisso)}, ricavato dal tasso fisso medio oltre 10 anni dei nuovi mutui di {TASSI.aggiornatoTesto}, il {fmtPerc(TASSI.effettivi.fisso10)} annuo effettivo (statistiche BCE su dati Banca d'Italia{TASSI.provvisorio ? ', dati provvisori' : ''}; conversione e rata sono un nostro calcolo). Cambia importo, durata e tasso per la tua rata e il piano anno per anno.</p>
+
     <div class="tab-container" style={`--theme-color: ${topic.color}`}>
       <button class="tab-btn active" data-target="tab-calc">Simulatore</button>
       <button class="tab-btn" data-target="tab-capire">Capire i mutui</button>
@@ -165,7 +167,7 @@ const mutuiCercati = MUTUI_EVIDENZA.map(({ importo, durata }) => ({ href: `/mutu
       <h2 style="font-family: var(--f-display); font-size: 24px; color: #17150f; margin-bottom: 24px;">Come confrontare le offerte</h2>
       <ol class="passi">
         <li><h3>Parti dalla rata che puoi pagare</h3><p>Il simulatore indica il reddito netto con cui la rata vale il {pct}% del netto. È una nostra convenzione prudente, non un limite di legge: ogni banca valuta anche altri debiti, contratto di lavoro e anticipo.</p></li>
-        <li><h3>Confronta il TAEG, non solo il TAN</h3><p>Il TAN dice quanto costano gli interessi. Il TAEG comprende anche istruttoria, perizia, assicurazioni obbligatorie e spese di incasso, ed è scritto nel prospetto informativo europeo standardizzato (PIES) che la banca deve consegnarti.</p></li>
+        <li><h3>Confronta il TAEG, non solo il TAN</h3><p>Il TAN dice quanto costano gli interessi. Il TAEG comprende anche istruttoria, perizia, assicurazioni obbligatorie e spese di incasso, ed è scritto nel prospetto informativo europeo standardizzato (PIES) che la banca deve consegnarti. Le voci una per una nella guida sulle <a href="/guida/spese-mutuo">spese del mutuo</a>.</p></li>
         <li><h3>Chiedi lo spread per iscritto</h3><p>A parità di indice, due offerte si distinguono per lo spread. Su 200.000 € in 30 anni mezzo punto vale circa {eur(diffSpread)} € (nostro calcolo, sopra).</p></li>
         <li><h3>Leggi le polizze a parte</h3><p>Nel PIES la banca indica quali assicurazioni sono obbligatorie per avere il mutuo. Quelle facoltative non si sommano al TAEG: valuta se ti servono prima di firmarle.</p></li>
         <li><h3>Ricontrolla ogni tanto</h3><p>Se i <a href="/tassi-mutui">tassi dei nuovi mutui</a> scendono sotto il tuo, valuta la surroga: il trasferimento non ha costi per te.</p></li>

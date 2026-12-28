@@ -1,0 +1,86 @@
+---
+import Articolo from '../../components/Articolo.astro';
+import { TASSI, fmtPerc, meseTesto } from '../../data/tassi.js';
+import { ACQUISTO } from '../../data/acquisto-casa.js';
+import { eur } from '../../lib/mutuo.js';
+
+const NORM = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:';
+const TUB = NORM + 'decreto.legislativo:1993-09-01;385~art';
+const DPR601 = NORM + 'decreto.del.presidente.della.repubblica:1973-09-29;601~art';
+const DL1 = NORM + 'decreto.legge:2012-01-24;1~art28';
+const CCONS = NORM + 'decreto.legislativo:2005-09-06;206~art21';
+const GUIDA_BI = 'https://www.bancaditalia.it/pubblicazioni/guide-bi/guida-mutuo/Le-guide-della-Banca-d-Italia_Comprare-una-casa_Il-mutuo-ipotecario-in-parole-semplici.pdf';
+
+// Esempio (ipotesi SoldiBuoni): mutuo di 200.000 euro.
+const MUTUO = 200000;
+const S = ACQUISTO.sostitutiva;
+const impPrima = MUTUO * S.primaCasa, impAltre = MUTUO * S.altre;
+const perc = (x) => (x * 100).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '%';
+
+// Differenza tra TAEG medio e tasso medio sui nuovi mutui (valori pubblicati, nostro calcolo).
+const E = TASSI.effettivi;
+const diff = Math.round((E.taeg - E.totale) * 100) / 100;
+---
+<Articolo
+  slug="spese-mutuo"
+  title="Spese del mutuo: istruttoria, perizia, imposta sostitutiva, assicurazioni e TAEG | SoldiBuoni"
+  description={`Oltre agli interessi il mutuo costa istruttoria, perizia, notaio, imposta sostitutiva (${perc(S.primaCasa)} prima casa, ${perc(S.altre)} per le altre case) e assicurazioni. Cosa sta nel TAEG, quale polizza puoi scegliere tu, i 7 giorni per confrontare le offerte e l'estinzione anticipata senza penali.`}
+  eyebrow="Mutuo"
+  titolo="Spese del mutuo:<br /><em>cosa paghi oltre agli interessi</em>"
+  lead={`Oltre agli interessi, un mutuo per la casa costa le spese di istruttoria e di perizia, il notaio, l'imposta sostitutiva (${perc(S.primaCasa)} del mutuo per la prima casa, ${perc(S.altre)} se compri una casa che non è la prima casa) e le assicurazioni che la banca chiede. Quasi tutte queste spese, tranne il notaio e le polizze facoltative, sono comprese nel TAEG, che trovi nel Prospetto informativo europeo standardizzato (PIES) che la banca ti deve consegnare prima della firma.`}
+  aggiornato="2026-12-24"
+  pubblicato="2026-12-24"
+  fonti={[
+    { t: 'Banca d\'Italia, Comprare una casa: il mutuo ipotecario in parole semplici, versione del 20 agosto 2026', url: GUIDA_BI, nota: 'Elenco dei costi (istruttoria, perizia, notaio, assicurazioni, mora, gestione e incasso della rata), TAEG e PIES. Consultata il 24 dicembre 2026' },
+    { t: 'D.lgs. 385/1993 (Testo unico bancario), art. 120-quinquies, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: TUB + '120quinquies', nota: 'Definizione di costo totale del credito e di TAEG (c. 1, lett. d e m); premi assicurativi e perizia inclusi se necessari per ottenere il credito (c. 2)' },
+    { t: 'D.lgs. 385/1993 (Testo unico bancario), art. 120-novies, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: TUB + '120novies', nota: 'PIES (c. 2), periodo di riflessione di almeno sette giorni con offerta vincolante (c. 3)' },
+    { t: 'D.lgs. 385/1993 (Testo unico bancario), art. 120-ter, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: TUB + '120ter', nota: 'Nullo ogni compenso o penale per l\'estinzione anticipata o parziale dei mutui per l\'abitazione delle persone fisiche' },
+    { t: 'D.lgs. 385/1993 (Testo unico bancario), art. 120-octiesdecies, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: TUB + '120octiesdecies', nota: 'Vietato offrire il mutuo solo in un pacchetto con altri prodotti finanziari' },
+    { t: 'D.l. 24 gennaio 2012, n. 1, art. 28, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: DL1, nota: 'La banca deve accettare una polizza equivalente trovata dal cliente (c. 1); recesso dalla polizza della banca entro 60 giorni (c. 2-bis); informazione sulle provvigioni (c. 3-bis)' },
+    { t: 'D.lgs. 206/2005 (Codice del consumo), art. 21, c. 3-bis, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: CCONS, nota: 'Pratica scorretta obbligare il cliente a una polizza della stessa banca o ad aprire un conto presso di lei' },
+    { t: 'DPR 601/1973, artt. 15, 17 e 18, testo vigente su Normattiva, consultato il 24 dicembre 2026', url: DPR601 + '18', nota: `Imposta sostitutiva, su opzione scritta nell'atto (art. 17), sui finanziamenti oltre 18 mesi al posto di registro, bollo, ipotecarie e catastali (art. 15); ${perc(S.altre)} se il finanziamento per l'acquisto non riguarda la prima casa (art. 18, c. 3)` },
+    { t: 'BCE, statistiche MIR: TAEG e tasso medio dei nuovi mutui per la casa in Italia (dati Banca d\'Italia)', url: TASSI.fonteUrlTaeg, nota: `${meseTesto(E.mese)}: TAEG ${fmtPerc(E.taeg)}, tasso annuo effettivo medio ${fmtPerc(E.totale)}${E.provvisorio ? ' (dati provvisori)' : ''}` },
+  ]}
+>
+  <h2>Le voci di spesa</h2>
+  <p>La guida della Banca d'Italia sul mutuo elenca questi costi, oltre agli interessi:</p>
+  <ul>
+    <li><strong>Istruttoria:</strong> la banca verifica reddito, patrimonio e garanzie. Può costare un importo fisso o una percentuale del mutuo.</li>
+    <li><strong>Perizia:</strong> la valutazione della casa da ipotecare, se la banca la richiede.</li>
+    <li><strong>Notaio:</strong> per il contratto di mutuo e l'iscrizione dell'ipoteca. Il notaio lo scegli tu.</li>
+    <li><strong>Assicurazioni:</strong> sui danni all'immobile ed eventualmente sui rischi legati alla tua vita che possono impedirti di pagare le rate.</li>
+    <li><strong>Costi durante il mutuo:</strong> commissione annua di gestione della pratica, spese di incasso della rata e interessi di mora se paghi in ritardo.</li>
+    <li><strong>Mediatore creditizio:</strong> se ti rivolgi a un mediatore, il suo compenso.</li>
+  </ul>
+  <p>L'elenco completo delle spese di ogni banca è nel Foglio contenente le informazioni generali, che la banca deve pubblicare e che riporta anche il TAEG.</p>
+
+  <h2>L'imposta sostitutiva</h2>
+  <p>Sui mutui che durano più di 18 mesi, se nell'atto di mutuo si sceglie per iscritto questa opzione, la banca versa un'imposta sostitutiva al posto delle imposte di registro, di bollo, ipotecarie e catastali (DPR 601/1973, artt. 15 e 17). Sul mutuo per comprare casa l'aliquota è lo {perc(S.primaCasa)} se è la prima casa con le sue pertinenze, il {perc(S.altre)} se compri una casa che non è la prima casa (art. 18). Per avere l'aliquota ridotta devi dichiarare nell'atto di mutuo di avere i requisiti della prima casa.</p>
+  <p class="note"><strong>Esempio</strong> su un mutuo di {eur(MUTUO)} euro: {eur(impPrima)} euro di imposta per la prima casa, {eur(impAltre)} euro per una seconda casa (nostro calcolo).</p>
+  <p>Tutte le imposte dell'acquisto, con il notaio e l'agenzia, le calcoli nella pagina <a href="/spese-acquisto-casa">spese di acquisto della casa</a>.</p>
+
+  <h2>Il TAEG e il PIES</h2>
+  <p>Il TAEG è il costo totale del credito espresso in percentuale annua del mutuo (Testo unico bancario, art. 120-quinquies). Comprende gli interessi, le commissioni, le imposte e le altre spese che la banca conosce, ma non le spese del notaio. Comprende anche i premi delle assicurazioni richieste per avere il mutuo o per averlo alle condizioni offerte, e il costo della perizia se è necessaria per avere il mutuo (c. 2). Per i mutui a tasso variabile o misto il TAEG è un esempio, perché il tasso futuro non si conosce (guida della Banca d'Italia).</p>
+  <p>Per confrontare due offerte guarda il TAEG prima del tasso. Nei nuovi mutui per la casa firmati in Italia a {meseTesto(E.mese)} il tasso medio era il {fmtPerc(E.totale)} e il TAEG medio il {fmtPerc(E.taeg)}{E.provvisorio ? ', dato provvisorio' : ''} (statistiche BCE su dati Banca d'Italia): le spese hanno aggiunto in media {diff.toLocaleString('it-IT')} punti al costo annuo (nostro calcolo sulla differenza).</p>
+  <p>Prima della firma la banca ti consegna il Prospetto informativo europeo standardizzato (PIES), con le informazioni personalizzate per confrontare le offerte (art. 120-novies, c. 2). Quando ricevi l'offerta vincolante hai almeno sette giorni per confrontarla con altre: in questo periodo la banca non la può cambiare e tu puoi accettarla quando vuoi (c. 3).</p>
+
+  <h2>Le assicurazioni: quali puoi scegliere tu</h2>
+  <p>Se la banca chiede una polizza per darti il mutuo, deve accettare quella che trovi tu sul mercato senza cambiare le condizioni del mutuo, purché dia una garanzia equivalente (d.l. 1/2012, art. 28, c. 1). Se firmi la polizza proposta dalla banca, puoi recedere entro 60 giorni: il mutuo resta valido e puoi sostituirla con una polizza equivalente scelta da te (c. 2-bis). La banca ti deve dire quanto incassa di provvigione dalla compagnia, in euro e in percentuale (c. 3-bis).</p>
+  <p>È una pratica commerciale scorretta obbligarti a firmare una polizza della stessa banca o ad aprire un conto corrente presso di lei per avere il mutuo (Codice del consumo, art. 21, c. 3-bis). La banca non può nemmeno offrirti il mutuo solo dentro un pacchetto con altri prodotti finanziari, se non lo vende anche da solo (Testo unico bancario, art. 120-octiesdecies).</p>
+
+  <h2>Estinzione anticipata</h2>
+  <p>Se sei una persona fisica e il mutuo serve per comprare o ristrutturare un immobile adibito ad abitazione o alla tua attività economica o professionale, puoi restituirlo in anticipo, tutto o in parte, senza penali né compensi per la banca: ogni clausola contraria è nulla (Testo unico bancario, art. 120-ter). Se vuoi spostare il mutuo in un'altra banca invece di chiuderlo, c'è la <a href="/guida/surroga-mutuo">surroga</a>, anche questa senza spese.</p>
+
+  <h2>Strumenti e guide collegate</h2>
+  <p>La rata con il tuo importo e la tua durata la calcoli con il <a href="/mutuo">simulatore mutuo</a>; i tassi medi di ogni mese sono nella pagina <a href="/tassi-mutui">tassi dei mutui</a>. Per scegliere il tipo di tasso c'è la guida su <a href="/guida/mutuo-fisso-o-variabile">mutuo fisso o variabile</a>. Gli interessi e alcuni oneri del mutuo per l'abitazione principale si detraggono nel 730: lo spiega la guida sulla <a href="/guida/detrazione-interessi-mutuo">detrazione degli interessi del mutuo</a>.</p>
+
+  <div class="faq">
+    <h2>Domande frequenti</h2>
+    <h3>La banca può obbligarmi a fare la sua assicurazione?</h3>
+    <p>No. Può chiedere una polizza come condizione del mutuo, ma deve accettare una polizza equivalente che trovi tu, senza cambiare le condizioni (d.l. 1/2012, art. 28). Obbligarti a prendere la sua è una pratica scorretta (Codice del consumo, art. 21, c. 3-bis).</p>
+    <h3>Le spese del notaio sono nel TAEG?</h3>
+    <p>No. Il costo totale del credito, su cui si calcola il TAEG, esclude le spese notarili (Testo unico bancario, art. 120-quinquies, c. 1, lett. d). Chiedi il preventivo al notaio a parte.</p>
+    <h3>Se chiudo il mutuo prima, pago una penale?</h3>
+    <p>No, se lo hai preso come persona fisica per comprare o ristrutturare un'abitazione o l'immobile della tua attività (Testo unico bancario, art. 120-ter).</p>
+  </div>
+</Articolo>

@@ -1,6 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import TariComune from '../../components/TariComune.astro';
 import { TARI, FONTE_TARI } from '../../data/tari.js';
+import { TARI_COMUNI } from '../../data/tari-comuni.js';
+import { calcolaTari } from '../../lib/tari-comune.js';
+import { fuoriDaGoogle } from '../../data/indicizzazione.js';
 
 export function getStaticPaths() {
   return TARI.map((t) => ({ params: { citta: t.slug } }));
@@ -31,11 +35,17 @@ const url = `https://soldibuoni.it/tari/${t.slug}`;
 const title = `TARI ${t.citta} ${FONTE_TARI.anno}: quanto paga una famiglia | SoldiBuoni`;
 const description = `A ${t.citta} una famiglia di 3 persone in 100 m² paga ${eur(t.t)} € di TARI l'anno (${pct(t.var)} sul ${FONTE_TARI.annoPrec}). Confronto con media italiana e altre città.`;
 
+// Tariffe, scadenze e riduzioni lette negli atti del Comune, dove le abbiamo.
+const comune = TARI_COMUNI[t.slug];
+const conta = (mq, p) => eur(Math.round(calcolaTari(t.slug, mq, p).totale));
+
 const faq = [
   { q: `Quanto costa la TARI a ${t.citta}?`, a: `Per una famiglia di 3 persone in una casa di 100 m² la TARI ${FONTE_TARI.anno} a ${t.citta} è di ${eur(t.t)} euro l'anno, circa ${mese} euro al mese. Il dato è dell'Osservatorio Prezzi & Tariffe di Cittadinanzattiva (${FONTE_TARI.data}).` },
   { q: `La TARI a ${t.citta} è aumentata?`, a: `Rispetto al ${FONTE_TARI.annoPrec} (${eur(t.tp)} euro) la TARI per la famiglia tipo è ${segno}: ${pct(t.var)}. In media in Italia la variazione è stata del ${pct(FONTE_TARI.varMedia)}.` },
   { q: `${t.citta} è una città cara per la TARI?`, a: `Con ${eur(t.t)} euro ${t.citta} è al ${pos}° posto su ${tot} capoluoghi, ${fascia}: ${sopraSotto} (${eur(media)} euro). In ${t.regione} è al ${posReg}° posto su ${regione.length}.` },
-  { q: `Quanto pago io di TARI a ${t.citta}?`, a: `Dipende dai metri quadri e dal numero di persone in casa: il Comune applica una quota fissa sulla superficie e una variabile sui componenti. L'importo esatto è sull'avviso del Comune; quello della famiglia tipo serve per confrontare le città.` },
+  comune?.tariffe
+    ? { q: `Quanto pago io di TARI a ${t.citta}?`, a: `Con le tariffe ${comune.anno} del Comune una persona sola in 50 m² paga circa ${conta(50, 1)} euro, due persone in 80 m² ${conta(80, 2)} e quattro persone in 100 m² ${conta(100, 4)} (nostro calcolo, casa di residenza senza riduzioni).` }
+    : { q: `Quanto pago io di TARI a ${t.citta}?`, a: `Dipende dai metri quadri e dal numero di persone in casa: il Comune applica una quota fissa sulla superficie e una variabile sui componenti. L'importo esatto è sull'avviso del Comune; quello della famiglia tipo serve per confrontare le città.` },
 ];
 
 const schema = [
@@ -58,7 +68,7 @@ const schema = [
   { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Layout title={title} description={description} schema={schema} tipo="article">
+<Layout title={title} description={description} schema={schema} tipo="article" noindex={fuoriDaGoogle(`/tari/${t.slug}`)}>
   <article class="tc wrap">
     <nav class="tc-bc" aria-label="Percorso"><a href="/">SoldiBuoni</a> <span aria-hidden="true">/</span> <a href="/tasse-casa">Tasse sulla casa</a> <span aria-hidden="true">/</span> <a href="/tari">TARI per città</a> <span aria-hidden="true">/</span> {t.citta}</nav>
 
@@ -88,6 +98,7 @@ const schema = [
 
     <div class="tc-body">
       <div class="prose">
+        {comune && <TariComune citta={t.citta} slug={t.slug} dati={comune} rilevata={t.t} />}
         <h2>{t.citta} a confronto</h2>
         <p>Le barre mostrano la TARI della famiglia tipo nelle città dell'area {t.area} con l'importo più vicino a {t.citta}, insieme alla media italiana e al capoluogo più caro e a quello più economico.</p>
         <div class="tc-bars" role="img" aria-label={`TARI ${FONTE_TARI.anno} a ${t.citta} confrontata con altre città`}>
@@ -120,6 +131,7 @@ const schema = [
           </tbody>
         </table>
 
+        {!comune?.tariffe && (<>
         <h2>Perché la tua TARI può essere diversa</h2>
         <p>Il numero di questa pagina è quello di una <strong>famiglia tipo</strong>: tre persone in una casa di proprietà di 100 m². Serve a confrontare le città, non a sapere quanto pagherai tu. Il Comune di {t.citta} calcola la TARI con due parti:</p>
         <ul>
@@ -127,9 +139,12 @@ const schema = [
           <li><strong>quota variabile</strong>, in base al numero di persone che ci vivono.</li>
         </ul>
         <p>Chi vive da solo in un bilocale paga di solito meno della famiglia tipo; una famiglia di cinque persone in una casa grande paga di più. Riduzioni per compostaggio, abitazioni con un solo occupante o case tenute a disposizione dipendono dal regolamento del Comune.</p>
+        </>)}
 
+        {!comune && (<>
         <h2>Scadenze e bonus</h2>
         <p>Rate e date le decide ogni Comune e sono scritte sull'avviso di pagamento, insieme ai modelli F24 o PagoPA già compilati. Dal 2026 le famiglie con ISEE basso hanno uno sconto del 25%, applicato senza domanda: nel 2026 vale per chi nel 2025 aveva un ISEE fino a 9.530 euro (20.000 con almeno quattro figli a carico); dalle attestazioni ISEE 2026 la soglia è 9.796 euro, con sconto nel 2027 (fonte: ARERA). Tutti i dettagli sono nella <a href="/guida/tari">guida alla TARI</a>.</p>
+        </>)}
 
         <h2>Domande frequenti</h2>
         {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
@@ -207,7 +222,7 @@ const schema = [
   .tc-cta-l { display: block; margin-top: 12px; text-align: center; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brass); }
   @media (max-width: 900px) {
     .tc-cards { grid-template-columns: 1fr; }
-    .tc-body { grid-template-columns: 1fr; gap: 40px; }
+    .tc-body { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .tc-bar { grid-template-columns: 96px 1fr 64px; font-size: 14px; }
   }
 </style>

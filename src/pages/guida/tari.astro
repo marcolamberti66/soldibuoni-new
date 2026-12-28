@@ -1,6 +1,8 @@
 ---
 import Articolo from '../../components/Articolo.astro';
 import { TARI, FONTE_TARI } from '../../data/tari.js';
+import { COMUNI_CON_TARIFFE } from '../../data/tari-comuni.js';
+const conTariffe = COMUNI_CON_TARIFFE.map((s) => TARI.find((t) => t.slug === s));
 const max = TARI[0], min = TARI[TARI.length - 1];
 const pctTxt = (n) => (n > 0 ? '+' : '') + n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
 const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12-27;147';
@@ -12,7 +14,7 @@ const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12
   eyebrow="TARI"
   titolo="TARI: la tassa<br /><em>sui rifiuti</em>"
   lead={`La TARI è la tassa comunale sui rifiuti e la paga chi abita la casa, anche se è in affitto. Dipende dai metri quadri e dal numero di persone, e ogni Comune decide tariffe e rate. Nel ${FONTE_TARI.anno} una famiglia di tre persone in 100 m² paga in media ${FONTE_TARI.media} euro.`}
-  aggiornato="2026-12-14"
+  aggiornato="2026-12-28"
   fonti={[
     { t: 'Legge 27 dicembre 2013, n. 147, art. 1, commi 639 e seguenti (disciplina della TARI)', url: L147 },
     { t: `${FONTE_TARI.nome}, comunicato del ${FONTE_TARI.data}`, url: FONTE_TARI.url, nota: 'Famiglia di 3 persone in una casa di 100 m², capoluoghi di provincia' },
@@ -35,6 +37,8 @@ const L147 = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2013-12
   </table>
   <p>Al totale si aggiunge il <strong>tributo provinciale per la tutela ambientale</strong> (TEFA), di norma il 5%. Cantine e box entrano nei metri quadri della quota fissa, mentre la quota variabile si paga una volta sola per l'abitazione.</p>
   <p class="note">A parità di metri quadri una famiglia di quattro persone paga una quota variabile più alta di chi vive da solo. Tra Comuni anche vicini le tariffe sono diverse, perché dipendono dai costi del servizio locale.</p>
+
+  <p>Per {conTariffe.map((t, i) => <>{i > 0 && (i === conTariffe.length - 1 ? ' e ' : ', ')}<a href={`/tari/${t.slug}`}>{t.citta}</a></>)} puoi calcolare l'importo con i tuoi metri quadri e le persone in casa: usiamo le tariffe deliberate dal Comune.</p>
 
   <h2>Le scadenze</h2>
   <p>Non esiste una data nazionale. Il <strong>Comune</strong> decide numero e date delle rate, in genere da due a quattro l'anno. L'avviso arriva con i modelli F24 o PagoPA già compilati, e di solito si può pagare tutto in un'unica soluzione alla prima scadenza.</p>

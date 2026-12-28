@@ -154,7 +154,7 @@ export default function CasaStima() {
             </div>
           )}
         </div>
-        <figcaption>Luce e gas: prezzi ARERA di questo trimestre, consumi per numero di persone secondo nostre ipotesi. TARI: Cittadinanzattiva {FONTE_TARI.anno}. Mutuo e affitto: medie ISTAT nazionali. <a href="/metodo#stima-casa">Come lo calcoliamo</a></figcaption>
+        <figcaption>Luce e gas: prezzi ARERA di questo trimestre, consumi per numero di persone secondo nostre ipotesi. TARI: {st.tariComunale ? `tariffe del Comune di ${st.citta.citta}, 100 m²` : `Cittadinanzattiva ${FONTE_TARI.anno}`}. Mutuo e affitto: medie ISTAT nazionali. <a href="/metodo#stima-casa">Come lo calcoliamo</a></figcaption>
       </figure>
     </div>
   );

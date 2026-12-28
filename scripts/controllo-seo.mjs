@@ -4,7 +4,9 @@
 //  1. /casa, /guida e la home linkano tutte le guide; /casa e /notizie le ultime notizie;
 //  2. ogni pagina indicizzabile ha un solo h1, un title e un canonical;
 //  3. nessun link interno porta a una pagina che non esiste;
-//  4. le sitemap non perdono URL rispetto al minimo in scripts/seo-minimi.json.
+//  4. le sitemap non perdono URL rispetto al minimo in scripts/seo-minimi.json;
+//  5. nessuna pagina noindex è in sitemap, e le pagine indicizzabili fatte da un modello (TARI, mutuo,
+//     stipendio, affitto, dati per città) non superano il massimo in scripts/seo-minimi.json.
 // Uso: node scripts/controllo-seo.mjs [cartella] (di default dist/client o dist).
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -69,14 +71,24 @@ for (const file of pagine) {
 
 // 4. Sitemap
 let urlSitemap = 0;
+let daModello = 0;
 for (const f of readdirSync(radice).filter((f) => /^sitemap-.*-\d+\.xml$/.test(f))) {
-  urlSitemap += (leggi(f).match(/<loc>/g) || []).length;
+  for (const [, url] of leggi(f).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    urlSitemap++;
+    const p = new URL(url).pathname.replace(/\/$/, '');
+    if (/^\/(tari|mutuo|calcolo-stipendio|affitto-vs-mutuo|dati)\/./.test(p)) daModello++;
+    const file = join(radice, (p || '/index') + '.html');
+    // 5. Una pagina esclusa da Google in sitemap è un segnale contraddittorio.
+    if (existsSync(file) && /name="robots" content="[^"]*noindex/.test(readFileSync(file, 'utf8'))) errori.push(`sitemap: ${p} è noindex`);
+  }
 }
 if (urlSitemap < minimi.urlSitemap) errori.push(`sitemap: ${urlSitemap} URL, il minimo è ${minimi.urlSitemap}. Se le pagine sono state tolte apposta (con redirect), abbassa il minimo in scripts/seo-minimi.json.`);
+
+if (daModello > minimi.maxDaModello) errori.push(`pagine da modello in sitemap: ${daModello}, il massimo è ${minimi.maxDaModello}. Prima di aggiungerne altre leggi "Pagine da modello" in ops/AGENTI.md.`);
 
 const unici = [...new Set(errori)];
 if (unici.length) {
   console.error(`\nControllo SEO: ${unici.length} problemi\n- ` + unici.slice(0, 60).join('\n- '));
   process.exit(1);
 }
-console.log(`Controllo SEO: ok (${pagine.length} pagine, ${urlSitemap} URL in sitemap, ${guide.length} guide, ${ultime.length} notizie in /casa)`);
+console.log(`Controllo SEO: ok (${pagine.length} pagine, ${urlSitemap} URL in sitemap, ${daModello} da modello, ${guide.length} guide, ${ultime.length} notizie in /casa)`);

@@ -32,3 +32,4 @@ Regole per guide, pagine e testi dell'app. Valgono per tutto quello che si pubbl
 - Ogni guida linka l'hub di appartenenza, lo strumento collegato e almeno due guide correlate.
 - Domande frequenti solo se sono domande reali, con risposte di due o tre frasi.
 - `aggiornato` si cambia solo quando cambia il contenuto.
+- Una pagina nuova deve dire qualcosa che nessun'altra pagina del sito dice. Se cambia solo il numero o il nome della città, non va su Google (`ops/AGENTI.md`, "Cosa non si fa più").
