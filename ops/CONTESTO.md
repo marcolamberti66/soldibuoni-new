@@ -117,8 +117,8 @@ Note operative:
 | 40, 41 | Pubblicate: agenti del 10 dicembre (notizia tassi di ottobre, guida manutenzione in affitto, SEO stipendio e mutuo per importo, termini) e pagina `/app-spese-casa` |
 | 43 (agenti 14 e 17 dicembre) | Pubblicata (24f8f52). TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
 | 44 (agenti 24 dicembre) | Contenuta nella PR del 28 dicembre senza i cambi di title e h1: non pubblicarla da sola. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
-| PR del 28 dicembre (branch `claude/project-thread-rn2cp1`) | Aperta, da approvare. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
-| PR del 29 dicembre (branch `claude/project-thread-o5h17o`) | Aperta, da approvare. App riorganizzata, sostituisce la struttura della PR 27. Barra: Casa (invariata; dentro ci sono Spese, L'anno, Registro), Scadenze (`#/scadenze`, unisce Oggi e Calendario), più, Dividi (Affitto per le case affittate), Strumenti (`#/strumenti`). Elenco unico degli strumenti in `src/data/strumenti.js`, letto da app e `/strumenti`: un nuovo strumento si aggiunge lì. Guide e notizie fuori dagli strumenti: testata, blocco sotto l'app, rimando in fondo. I vecchi indirizzi (`#/oggi`, `#/pratiche`, `#/altro`, `#/casa`) funzionano. Corretto l'errore di fuso per cui in Italia le date ripetute slittavano di un giorno al mese (`addGiorni`, `addMesi` in `src/casa/model.js`) |
+| 45 | Pubblicata il 28 dicembre. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
+| 46 | Pubblicata il 29 dicembre. App riorganizzata, sostituisce la struttura della PR 27. Barra: Casa (invariata; dentro ci sono Spese, L'anno, Registro), Scadenze (`#/scadenze`, unisce Oggi e Calendario), più, Dividi (Affitto per le case affittate), Strumenti (`#/strumenti`). Elenco unico degli strumenti in `src/data/strumenti.js`, letto da app e `/strumenti`: un nuovo strumento si aggiunge lì. Guide e notizie fuori dagli strumenti: testata, blocco sotto l'app, rimando in fondo. I vecchi indirizzi (`#/oggi`, `#/pratiche`, `#/altro`, `#/casa`) funzionano. Corretto l'errore di fuso per cui in Italia le date ripetute slittavano di un giorno al mese (`addGiorni`, `addMesi` in `src/casa/model.js`) |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
@@ -238,7 +238,6 @@ pubblicità a pagamento ha senso solo dopo aver visto che l'attivazione regge.
 
 Spetta al proprietario:
 
-- Scrivere "pubblica" per la PR del 28 dicembre, che contiene anche la 44.
 - Collegare a Typefully un account social di SoldiBuoni: finché manca, i testi dei post restano in `ops/registro.md`.
 - Decidere il titolare del trattamento (con commercialista o legale): è l'unico punto legale aperto
   che blocca davvero qualcosa (informativa e procedura per le violazioni).
