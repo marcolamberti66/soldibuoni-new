@@ -1,0 +1,69 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const DDL = 'https://www.senato.it/service/PDF/PDFServer/BGT/01533369.pdf';
+const DOSSIER = 'https://www.senato.it/service/PDF/PDFServer/BGT/1533373.pdf';
+const TUIR = 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-06-19;117';
+const IMU_MILANO = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_imu/download_lib.php?key=0900f23080ae94ff&nome=13159_DIMUNIC-09mi26f205d.pdf';
+// Notizia datata: i valori sono quelli del 29 dicembre 2026 e non seguono src/data.
+// Soglie: canone libero x (1 - 21%) / (1 - aliquota del concordato). Canone libero: media comunale OMI, primo semestre 2026, x 70 m².
+---
+<Articolo
+  sezione="notizie"
+  slug="canone-concordato-cedolare-5-per-cento-2027"
+  title="Canone concordato, cedolare al 5% per i contratti firmati nel 2027 | SoldiBuoni"
+  description="Il disegno di legge di Bilancio 2027 porta la cedolare sul canone concordato dal 10% al 5%, all'1% se l'inquilino ha meno di 36 anni. Quali contratti restano fuori e da quale canone conviene a Milano, Roma, Torino, Bologna, Firenze e Napoli."
+  eyebrow="Affitto"
+  titolo="Canone concordato:<br /><em>cedolare al 5% nel 2027</em>"
+  lead="Per i contratti a canone concordato firmati nel 2027 la cedolare secca scende dal 10% al 5%, e all'1% se l'inquilino ha meno di 36 anni. Lo prevede il disegno di legge di Bilancio 2027, approvato dalla Camera il 22 dicembre 2026 e atteso al voto finale del Senato il 29 dicembre. La norma vale solo dopo la pubblicazione in Gazzetta Ufficiale."
+  aggiornato="2026-12-29"
+  pubblicato="2026-12-29"
+  fonti={[
+    { t: 'Senato della Repubblica, disegno di legge n. 2132 (Bilancio 2027), testo approvato dalla Camera il 22 dicembre 2026, art. 1, comma 23', url: DDL, nota: 'Nuovo art. 360-quinquies del testo unico delle imposte sui redditi: aliquote, durata ed esclusioni. Consultato il 29 dicembre 2026' },
+    { t: 'Servizio studi di Senato e Camera, Legge di bilancio 2027, sintesi del contenuto, 23 dicembre 2026', url: DOSSIER, nota: 'Commi 23 e 24' },
+    { t: 'Testo unico delle imposte sui redditi (d.lgs. 117/2026), artt. 203 e 206', url: TUIR, nota: 'Cedolare al 21%, ridotta al 10% per il canone concordato nei Comuni ad alta tensione abitativa; blocco degli aumenti del canone' },
+    { t: 'Legge 160/2019, art. 1, comma 760', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2019-12-27;160', nota: 'IMU ridotta al 75% per le abitazioni a canone concordato' },
+    { t: 'Dipartimento delle Finanze, prospetto delle aliquote IMU 2026 del Comune di Milano (delibera 110 del 18 dicembre 2025)', url: IMU_MILANO, nota: '1,04% per il canone libero, 0,73% per il concordato con inquilino che ci abita' },
+    { t: 'Agenzia delle Entrate - OMI, quotazioni immobiliari del primo semestre 2026', url: 'https://www.agenziaentrate.gov.it/portale/schede/fabbricatiterreni/omi/banche-dati/quotazioni-immobiliari', nota: 'Licenza CC-BY 4.0. La media comunale è un nostro calcolo' },
+    { t: 'Decreto 16 gennaio 2017 del Ministero delle infrastrutture e dei trasporti', url: 'https://www.gazzettaufficiale.it/eli/id/2017/03/15/17A01858/sg', nota: 'Attestazione dei contratti non assistiti, art. 1, comma 8' },
+  ]}
+>
+  <h2>Cosa cambia</h2>
+  <p>Oggi chi affitta una casa con la cedolare secca paga il 21% del canone. Con il canone concordato paga il 10%, se la casa è in un Comune ad alta tensione abitativa: l'elenco comprende le grandi città e i Comuni confinanti. Per i contratti concordati firmati nel 2027 il 10% diventa 5%. Se alla firma l'inquilino non ha ancora compiuto 36 anni, diventa 1%.</p>
+  <p>Le aliquote ridotte valgono per i canoni dovuti dal 1° gennaio 2027 al 31 dicembre 2031, compreso il primo rinnovo di un contratto firmato nel 2027.</p>
+
+  <h2>Chi resta fuori</h2>
+  <ul>
+    <li>I contratti firmati entro il 31 dicembre 2026, che restano al 10%.</li>
+    <li>I contratti già in corso che nel 2027 vengono prorogati o rinnovati.</li>
+    <li>I contratti chiusi in anticipo e rifatti. Se al 30 settembre 2026 c'era un contratto in corso tra le stesse persone per la stessa casa, interromperlo e firmarne uno nuovo non dà diritto all'aliquota ridotta. Lo stesso vale se il nuovo contratto è con chi a quella data abitava già nella casa o con un familiare del vecchio inquilino.</li>
+  </ul>
+
+  <h2>Da quale canone conviene al proprietario</h2>
+  <p>Con la cedolare al 5% un canone concordato rende quanto un canone libero più alto del 20%: su 1.000 euro al mese di canone libero restano 790 euro dopo la cedolare, gli stessi che restano da 832 euro di concordato. Con l'aliquota dell'1% bastano 798 euro, con il 10% di oggi ne servono 878.</p>
+  <p>La tabella applica lo stesso conto a una casa di 70 m². Il canone libero è la media comunale delle quotazioni dell'Agenzia delle Entrate. Le altre colonne indicano il canone concordato che lascia al proprietario la stessa cifra dopo la cedolare (nostro calcolo, IMU esclusa).</p>
+  <table>
+    <thead><tr><th>Città</th><th>Canone libero medio</th><th>Pari con il 5%</th><th>Pari con l'1%</th></tr></thead>
+    <tbody>
+      <tr><td>Milano</td><td class="num">1.148 €</td><td class="num">955 €</td><td class="num">916 €</td></tr>
+      <tr><td>Roma</td><td class="num">875 €</td><td class="num">728 €</td><td class="num">698 €</td></tr>
+      <tr><td>Bologna</td><td class="num">833 €</td><td class="num">693 €</td><td class="num">665 €</td></tr>
+      <tr><td>Firenze</td><td class="num">756 €</td><td class="num">629 €</td><td class="num">603 €</td></tr>
+      <tr><td>Torino</td><td class="num">560 €</td><td class="num">466 €</td><td class="num">447 €</td></tr>
+      <tr><td>Napoli</td><td class="num">560 €</td><td class="num">466 €</td><td class="num">447 €</td></tr>
+    </tbody>
+  </table>
+  <p>Il canone concordato ha un massimo, fissato per zona dall'accordo territoriale del Comune. Se il massimo della tua zona supera la cifra della tabella, il concordato rende più del libero. Se è più basso, rende meno. La media comunale unisce centro e periferia: per la tua casa usa il canone di mercato della zona e moltiplicalo per 0,832, oppure per 0,798 se l'inquilino ha meno di 36 anni.</p>
+
+  <h2>A Milano conta anche l'IMU</h2>
+  <p>Il canone concordato riduce anche l'IMU, che per legge scende al 75%. A Milano l'aliquota 2026 è dell'1,04% per le case affittate a canone libero e dello 0,73% per quelle a canone concordato in cui l'inquilino ha l'abitazione principale. Con la riduzione di legge lo 0,73% diventa 0,5475%.</p>
+  <p class="note"><strong>Esempio</strong> per una casa di 70 m² a Milano con rendita catastale di 700 euro: l'IMU è di 1.223 euro l'anno con il canone libero e di 644 euro con il concordato, 579 euro in meno. Contando cedolare al 5% e IMU, il canone concordato che pareggia 1.148 euro di libero scende da 955 a 904 euro al mese (nostro calcolo con le aliquote IMU 2026; quelle del 2027 le decide il Comune).</p>
+
+  <h2>Cosa fare</h2>
+  <ul>
+    <li><strong>Se stai per affittare una casa libera:</strong> conta l'anno della firma. Un contratto concordato firmato a dicembre 2026 resta al 10%.</li>
+    <li><strong>Prima di firmare:</strong> cerca l'accordo territoriale sul sito del Comune e calcola il canone massimo. Se non ti fai assistere da un'associazione di proprietari o inquilini, serve l'attestazione di un'organizzazione firmataria dell'accordo.</li>
+    <li><strong>Con la cedolare</strong> non puoi aumentare il canone durante il contratto, nemmeno per l'inflazione. Il disegno di legge permette di scrivere questa rinuncia nel contratto registrato, senza la raccomandata richiesta oggi.</li>
+    <li><strong>Se sei un inquilino:</strong> la cedolare la paga il proprietario. A te restano il canone più basso e la detrazione per i contratti concordati, spiegata nella <a href="/guida/730-casa">guida al 730</a>.</li>
+  </ul>
+  <p>Per calcolare l'imposta sulla casa affittata c'è la <a href="/guida/imu">guida all'IMU</a>. Se stai scegliendo tra affitto lungo e turistico, la <a href="/guida/affitti-brevi">guida agli affitti brevi</a> ha un simulatore, che per ora usa la cedolare al 10%.</p>
+</Articolo>

@@ -1,0 +1,58 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const D262 = 'https://www.arera.it/fileadmin/allegati/docs/26/262-2026-R-eel.pdf';
+// Notizia datata: i valori sono quelli del 29 dicembre 2026 e non seguono src/data.
+---
+<Articolo
+  sezione="notizie"
+  slug="fine-tutele-graduali-31-marzo-2027"
+  title="Tutele graduali, fine il 31 marzo 2027: come leggere la lettera di dicembre | SoldiBuoni"
+  description="Il Servizio a tutele graduali della luce finisce il 31 marzo 2027. A dicembre il venditore comunica l'offerta che scatta dal 1° aprile: dove trovare la differenza di spesa, come adattarla ai tuoi consumi e cosa fare se sei un cliente vulnerabile."
+  eyebrow="Luce"
+  titolo="Tutele graduali:<br /><em>fine il 31 marzo 2027</em>"
+  lead="Il 31 marzo 2027 finisce il Servizio a tutele graduali della luce. Chi non sceglie un'offerta passa dal 1° aprile a quella che il suo venditore gli ha comunicato a dicembre 2026. La comunicazione contiene una tabella con la differenza di spesa annua rispetto a oggi: è il primo dato da controllare."
+  aggiornato="2026-12-29"
+  pubblicato="2026-12-29"
+  fonti={[
+    { t: 'ARERA, comunicato stampa "Elettricità: prime comunicazioni ARERA in bolletta", 12 ottobre 2026', url: 'https://www.arera.it/fileadmin/allegati/com_stampa/26/Comunicato_Stampa_ARERA_su_fine_Servizio_a_Tutele_Graduali__1_.pdf', nota: 'Scadenza, passaggio automatico e calendario delle comunicazioni' },
+    { t: 'ARERA, deliberazione 262/2026/R/eel del 23 luglio 2026', url: D262, nota: 'Art. 2: condizioni dell\'offerta. Art. 3: contenuto e date delle comunicazioni, compresa la tabella con la variazione di spesa' },
+    { t: 'ARERA, deliberazione 262/2026/R/eel, allegato D', url: 'https://www.arera.it/fileadmin/allegati/docs/26/262-2026-R-eel-ALLEGATO_D.pdf', nota: 'Comunicazione ai clienti vulnerabili e requisiti' },
+    { t: 'ARERA, rapporto 109/2026/I/com sul monitoraggio del servizio', url: 'https://www.arera.it/fileadmin/allegati/docs/26/109-2026-I-com-OMISSIS.pdf', nota: 'Circa 2,9 milioni di clienti domestici nel servizio a dicembre 2025' },
+  ]}
+>
+  <h2>Chi riguarda</h2>
+  <p>Il servizio è partito il 1° luglio 2024 per le famiglie non vulnerabili che non avevano scelto un contratto nel mercato libero. A dicembre 2025 i clienti domestici erano circa 2,9 milioni. Se in bolletta leggi "Servizio a tutele graduali", sei tra questi. Se leggi "Mercato libero" o "Maggior tutela", questa scadenza non ti riguarda. Fa eccezione chi entra nel servizio dal 1° gennaio 2027: resta nelle tutele graduali, con il venditore scelto dalla nuova asta.</p>
+
+  <h2>Cosa c'è nella comunicazione di dicembre</h2>
+  <p>La comunicazione ha per titolo "Nuove condizioni di fornitura valide dal 1° aprile 2027". Arriva separata dalla bolletta, per posta o per email a seconda di come ricevi le bollette. Il venditore deve proporre la sua offerta di mercato libero con la spesa annua stimata più bassa tra quelle disponibili. Le regole di ARERA fissano queste condizioni:</p>
+  <ul>
+    <li>prezzo e condizioni economiche validi per almeno 12 mesi;</li>
+    <li>nessun costo se cambi prima;</li>
+    <li>solo energia elettrica, senza servizi aggiuntivi obbligatori a pagamento;</li>
+    <li>nessuna interruzione della fornitura e nessun contratto da firmare.</li>
+  </ul>
+  <p>Insieme all'offerta ricevi la Scheda sintetica e una tabella che indica, per alcuni livelli di consumo, quanto spenderai all'anno rispetto al Servizio a tutele graduali. Il segno (+) vuol dire che la nuova offerta costa di più, il segno (-) che costa di meno.</p>
+
+  <h2>Come usare la tabella</h2>
+  <ol>
+    <li>Cerca in bolletta il <strong>consumo annuo</strong> in kWh e la potenza impegnata.</li>
+    <li>Leggi nella tabella la riga con il consumo più vicino al tuo. L'offerta è scelta su consumi standard: con consumi molto diversi, un'altra offerta può costarti meno.</li>
+    <li>Prendi dalla Scheda sintetica la quota fissa in euro l'anno e il prezzo in euro al kWh. Moltiplica il prezzo per i tuoi kWh e aggiungi la quota fissa: è la parte di spesa che cambia da un venditore all'altro.</li>
+    <li>Fai lo stesso conto per le altre offerte, oppure inserisci il codice offerta nel <a href="https://www.ilportaleofferte.it/" rel="noopener">Portale Offerte di ARERA</a>, che è pubblico e gratuito.</li>
+  </ol>
+  <p class="note"><strong>Esempio con prezzi ipotetici, per mostrare il conto:</strong> con 2.000 kWh l'anno, un'offerta da 0,15 €/kWh e 120 euro di quota fissa costa 420 euro. Una da 0,17 €/kWh e 60 euro costa 400 euro. Con 3.500 kWh il risultato si inverte: 645 euro la prima, 655 la seconda (nostro calcolo, imposte e oneri di rete esclusi).</p>
+
+  <h2>Se sei un cliente vulnerabile</h2>
+  <p>Chi è già registrato come vulnerabile passa in automatico al Servizio di maggior tutela, con il prezzo fissato da ARERA. È vulnerabile chi ha compiuto 75 anni, chi ha diritto al bonus sociale elettrico per ISEE o per gravi condizioni di salute, chi ha una disabilità riconosciuta dalla legge 104/1992, chi vive in una struttura di emergenza dopo una calamità o in un'isola minore non collegata alla rete.</p>
+  <p>Se hai uno di questi requisiti e hai ricevuto l'offerta di mercato libero, il venditore non ti ha registrato come vulnerabile. Compila il modulo allegato alle comunicazioni arrivate da settembre 2026 e invialo al venditore prima del 31 marzo.</p>
+
+  <h2>Le date</h2>
+  <ul>
+    <li><strong>Dicembre 2026:</strong> comunicazione con l'offerta e la Scheda sintetica.</li>
+    <li><strong>Da gennaio a marzo 2027:</strong> promemoria con il codice offerta.</li>
+    <li><strong>31 marzo 2027:</strong> ultimo giorno del servizio e termine per ricevere il contratto completo, che puoi chiedere anche prima.</li>
+    <li><strong>1° aprile 2027:</strong> parte la nuova offerta, se non hai scelto altro. Puoi cambiarla quando vuoi.</li>
+  </ul>
+  <p>Se la comunicazione di dicembre non è arrivata, chiedila al venditore. Per assistenza c'è lo Sportello per il consumatore di ARERA, numero verde 800.166.654, gratuito, dal lunedì al venerdì dalle 8 alle 18.</p>
+  <p>I passaggi per cambiare contratto sono nella guida <a href="/guida/cambiare-fornitore-luce-gas">cambiare fornitore di luce e gas</a>. Le voci della bolletta sono spiegate in <a href="/guida/bolletta-luce">come leggere la bolletta della luce</a>.</p>
+</Articolo>

@@ -2,6 +2,7 @@
 // la striscia "Questa settimana per la casa" (sito e app). Ogni data ha la regola che la fissa e la
 // fonte. Verificate l'8 dicembre 2026: DPR 74/2013 art. 4 e DPR 435/2001 art. 17 letti su Normattiva;
 // date del 730 e del modello Redditi dal comunicato stampa dell'Agenzia delle Entrate del 28 aprile 2026.
+// Fine delle tutele graduali aggiunta il 29 dicembre 2026 (delibera ARERA 262/2026, letta quel giorno).
 // Quando una scadenza cade di sabato, domenica o festivo slitta al primo giorno lavorativo
 // (art. 7, comma 1, lettera h, DL 70/2011): le date qui sotto sono già quelle effettive.
 // Si aggiornano ogni anno a dicembre, con la legge di bilancio e il calendario dell'Agenzia.
@@ -42,6 +43,10 @@ export const SCADENZE = [
   { id: 'canone-tv-2027', data: '2027-01-29', t: 'Canone TV: dichiarazione entro domenica 31 gennaio', profili: TUTTI, tipo: 'bollette',
     d: 'Se in casa non c\'è un televisore, la dichiarazione di non detenzione presentata entro il 31 gennaio evita il canone di tutto il 2027 nella bolletta della luce. Va rifatta ogni anno.',
     regola: 'Agenzia delle Entrate, dichiarazione sostitutiva del canone TV', fonte: CANONE, href: '/guida/canone-rai-bolletta' },
+
+  { id: 'tutele-graduali-2027', data: '2027-03-31', t: 'Luce: finisce il Servizio a tutele graduali', profili: TUTTI, tipo: 'bollette',
+    d: 'Riguarda solo chi ha in bolletta la dicitura "Servizio a tutele graduali". Chi non sceglie un\'offerta passa dal 1° aprile a quella comunicata dal venditore a dicembre 2026; i clienti vulnerabili passano alla maggior tutela.',
+    regola: 'ARERA, deliberazione 262/2026/R/eel, art. 2', fonte: 'https://www.arera.it/fileadmin/allegati/docs/26/262-2026-R-eel.pdf', href: '/notizie/fine-tutele-graduali-31-marzo-2027' },
 
   { id: 'imu-acconto-2027', data: '2027-06-16', t: 'Acconto IMU 2027', profili: IMU, tipo: 'tasse',
     d: 'Metà dell\'IMU dell\'anno, calcolata con le aliquote del 2026. Si paga con l\'F24. La prima casa non paga, tranne le categorie A/1, A/8 e A/9.',
