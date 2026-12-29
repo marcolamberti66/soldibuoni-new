@@ -1,41 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { TARI } from '../data/tari.js';
-const casa = [
-  { href: '/controlla-bolletta', t: 'Controlla la tua bolletta', d: 'Il costo pieno al kWh, la fine del prezzo, stime e conguagli. Dieci secondi, senza registrazione.' },
-  { href: '/quanto-costa', t: 'Quanto costa davvero', d: 'Una doccia, la stufetta, il phon, il forno con o senza grill: il costo di ogni gesto, al mese e all\'anno.' },
-  { href: '/scadenze-casa', t: 'Scadenze della casa 2027', d: 'IMU, 730, canone TV e riscaldamento: ogni data con la norma che la fissa, da aggiungere al calendario del telefono.' },
-  { href: '/tari', t: 'La TARI della tua città', d: `Quanto si paga in ${TARI.length} capoluoghi, e come è cambiata rispetto all'anno prima.` },
-  { href: '/mutuo', t: 'Simulatore mutuo', d: 'Rata, interessi totali e piano di ammortamento con i tassi di questo mese.' },
-  { href: '/affitto-vs-mutuo', t: 'Affitto o mutuo', d: 'Il punto di pareggio tra comprare e restare in affitto.' },
-  { href: '/spese-acquisto-casa', t: 'Spese per comprare casa', d: 'Imposte di registro, ipotecaria e catastale, IVA e imposta sul mutuo, prima o seconda casa.' },
-  { href: '/mutuo/stipendio-1500-euro', t: 'Mutuo e stipendio', d: 'Quanto mutuo regge il tuo stipendio netto, a 20, 25 e 30 anni.' },
-  { href: '/tassi-mutui', t: 'Tassi dei mutui', d: 'I tassi medi dei nuovi mutui in Italia, mese per mese, dalla Banca d\'Italia.' },
-];
-const insieme = [
-  { href: '/dividi', t: 'Dividi le spese', d: 'Coinquilini, coppia, vacanza: chi deve a chi, con il minimo di bonifici. Senza registrazione.' },
-];
-const altri = [
-  { href: '/calcolo-stipendio', t: 'Stipendio lordo/netto', d: 'Il netto in busta paga con IRPEF, contributi e detrazioni 2026.' },
-];
+import { strumentiSito } from '../data/strumenti.js';
+// L'elenco è in src/data/strumenti.js, lo stesso della scheda Strumenti dell'app.
+const gruppi = strumentiSito();
 ---
 <Layout title="Strumenti per la casa: bolletta, TARI, mutuo, dividere le spese | SoldiBuoni" description="Strumenti gratuiti per la casa: controlla la bolletta, la TARI della tua città, la rata del mutuo, affitto o acquisto, dividere le spese. Senza registrazione.">
   <section class="wrap st">
     <p class="eyebrow">Strumenti</p>
     <h1 class="display st-t">Calcoli che<br /><em>valgono una decisione.</em></h1>
-    <p class="st-lead">Gratuiti e senza registrazione. Per tenere tutto insieme, bollette, rate e scadenze, c'è <a href="/casa">La tua casa</a>.</p>
-    <h2 class="st-h">Per la casa</h2>
-    <div class="st-grid">
-      {casa.map((s) => <a href={s.href} class="st-c"><span class="st-ct">{s.t}</span><span class="st-cd">{s.d}</span><span class="st-ca" aria-hidden="true">→</span></a>)}
-    </div>
-    <h2 class="st-h">Vivere insieme</h2>
-    <div class="st-grid">
-      {insieme.map((s) => <a href={s.href} class="st-c"><span class="st-ct">{s.t}</span><span class="st-cd">{s.d}</span><span class="st-ca" aria-hidden="true">→</span></a>)}
-    </div>
-    <h2 class="st-h">Lavoro</h2>
-    <div class="st-grid">
-      {altri.map((s) => <a href={s.href} class="st-c"><span class="st-ct">{s.t}</span><span class="st-cd">{s.d}</span><span class="st-ca" aria-hidden="true">→</span></a>)}
-    </div>
+    <p class="st-lead">Gratuiti. Si usano senza registrazione, tranne quelli segnati "Nell'app", che partono dai dati della tua casa. Per tenere tutto insieme, bollette, rate e scadenze, c'è <a href="/casa">La tua casa</a>.</p>
+    {gruppi.map((g) => (<>
+      <h2 class="st-h" id={g.id}>{g.t}</h2>
+      <div class="st-grid">
+        {g.voci.map((s) => <a href={s.sito || '/casa#/' + s.app} class="st-c"><span class="st-ct">{s.t}</span><span class="st-cd">{s.d}</span>{!s.sito && <span class="st-app">Nell'app, con i dati della tua casa</span>}<span class="st-ca" aria-hidden="true">→</span></a>)}
+      </div>
+    </>))}
   </section>
 </Layout>
 <style>
@@ -50,5 +29,6 @@ const altri = [
   .st-c:hover { border-color: var(--ink); transform: translateY(-2px); }
   .st-ct { font-family: var(--f-display); font-size: 30px; color: var(--ink); line-height: 1.05; padding-right: 30px; }
   .st-cd { font-size: 15px; }
+  .st-app { margin-top: auto; font-size: 13px; color: var(--brass); }
   .st-ca { position: absolute; top: 24px; right: 24px; color: var(--ink-3); }
 </style>

@@ -3,13 +3,10 @@
 // finiscono nel calendario del telefono, con un promemoria
 // qualche giorno prima. Nessun account, nessun server.
 // ─────────────────────────────────────────────────────────────
-import { CATEGORIE, FREQUENZE, oggiISO, dataDoc } from './model.js';
+import { CATEGORIE, FREQUENZE, oggiISO, dataDoc, addGiorni } from './model.js';
 
 const d8 = (iso) => iso.replace(/-/g, '');
-const giornoDopo = (iso) => {
-  const x = new Date(iso + 'T00:00:00'); x.setDate(x.getDate() + 1);
-  return x.toISOString().slice(0, 10).replace(/-/g, '');
-};
+const giornoDopo = (iso) => d8(addGiorni(iso, 1));
 const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 const eur = (n) => (n ? ' · € ' + Number(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 

@@ -18,7 +18,7 @@ export function ScadenzePrezzo({ stato, vai }) {
   const voci = useMemo(() => scadenzePrezzo(stato), [stato]);
   return (
     <section className="ca-page ca-pac">
-      <Testata titolo="Le tue scadenze di prezzo" sotto="Quando cambiano i tuoi contratti e quanto paghi rispetto al prezzo pubblico di riferimento." onIndietro={() => vai('pratiche')} />
+      <Testata titolo="Prezzo dei tuoi contratti" sotto="Quando cambiano i tuoi contratti e quanto paghi rispetto al prezzo pubblico di riferimento." onIndietro={() => vai('strumenti')} />
       {voci.length === 0 && (
         <div className="ca-card"><p>Carica una bolletta di luce, gas o internet: leggiamo la data di fine delle condizioni e il prezzo che paghi.</p>
           <button className="btn btn-ink ca-sm" onClick={() => vai('aggiungi')}><Icona nome="piu" size={16} /> Carica una bolletta</button></div>
@@ -71,7 +71,7 @@ export function Trasloco({ stato, vai }) {
   const spunta = (id) => setDati({ ...dati, fatti: { ...dati.fatti, [id]: !dati.fatti?.[id] } });
   return (
     <section className="ca-page ca-pac">
-      <Testata titolo="Trasloco" sotto="Utenze, TARI, residenza e canone: cosa fare, nell'ordine giusto." onIndietro={() => vai('pratiche')} />
+      <Testata titolo="Trasloco" sotto="Utenze, TARI, residenza e canone: cosa fare, nell'ordine giusto." onIndietro={() => vai('strumenti')} />
       <div className="ca-card">
         <label className="ca-pac-data">Data del trasloco
           <input type="date" value={dati.data || ''} onChange={(e) => setDati({ ...dati, data: e.target.value })} />
@@ -156,7 +156,7 @@ export function QuantoCostaCasa({ stato, vai }) {
   }, [stato]);
   return (
     <section className="ca-page ca-pac">
-      <Testata titolo="Quanto costa davvero" sotto="Una doccia, la stufetta, il forno, il bucato: quanto costa ogni volta, a settimana, al mese e all'anno." onIndietro={() => vai('pratiche')} />
+      <Testata titolo="Quanto costa davvero" sotto="Una doccia, la stufetta, il forno, il bucato: quanto costa ogni volta, a settimana, al mese e all'anno." onIndietro={() => vai('strumenti')} />
       <QuantoCosta prezziUtente={prezzi} />
     </section>
   );

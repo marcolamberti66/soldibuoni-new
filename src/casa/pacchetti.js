@@ -105,7 +105,7 @@ export function annoCasa(stato, anno) {
 }
 
 // ── 4. Pratiche del momento ─────────────────────────────────
-// Quale pratica proporre in Oggi, in base al periodo dell'anno e ai contratti in scadenza.
+// Quale pratica proporre in Scadenze, in base al periodo dell'anno e ai contratti in scadenza.
 // Periodo del 730: dal precompilato di fine aprile all'invio del 30 settembre (src/data/detrazioni.js).
 export function praticheDelMomento(stato, oggi = oggiISO()) {
   const m = Number(oggi.slice(5, 7));

@@ -17,14 +17,19 @@ const canonical = 'https://soldibuoni.it' + (path === '/' ? '/' : path);
 // Chiave pubblicabile di Supabase (pubblica per natura): serve al conteggio anonimo delle pagine viste.
 const sbUrl = import.meta.env.PUBLIC_SUPABASE_URL || 'https://wudxegrfbjxwzuzadykh.supabase.co';
 const sbKey = import.meta.env.PUBLIC_SUPABASE_KEY || 'sb_publishable_Bli_DiK4Irtz_ryD7Bi8ig_Wne9-zwi';
-// Testata del sito: due voci (leggere e calcolare) + il bottone per entrare nella propria casa.
+// Testata del sito: prima quello che si usa (strumenti, dividi), poi quello che si legge (guide,
+// notizie), e il bottone per entrare nella propria casa.
 // Dentro l'app (/casa) la testata del sito non c'è: solo il marchio e il ritorno al sito.
 const nav = [
+  { href: '/strumenti', label: 'Strumenti' },
+  { href: '/dividi', label: 'Dividi le spese' },
   { href: '/guida', label: 'Guide' },
   { href: '/notizie', label: 'Notizie' },
-  { href: '/strumenti', label: 'Strumenti' },
 ];
-const navMobile = [{ href: '/casa', label: 'La tua casa' }, ...nav, { href: '/bollette', label: 'Bollette luce e gas' }, { href: '/tasse-casa', label: 'Tasse e TARI' }, { href: '/scadenze-casa', label: 'Scadenze della casa' }, { href: '/dividi', label: 'Dividi le spese' }, { href: '/chi-siamo', label: 'Chi siamo' }];
+const navMobile = [
+  { t: 'Usa', voci: [{ href: '/strumenti', label: 'Tutti gli strumenti' }, { href: '/controlla-bolletta', label: 'Controlla la bolletta' }, { href: '/dividi', label: 'Dividi le spese' }] },
+  { t: 'Leggi', voci: [{ href: '/guida', label: 'Guide' }, { href: '/notizie', label: 'Notizie' }, { href: '/bollette', label: 'Bollette luce e gas' }, { href: '/tasse-casa', label: 'Tasse e TARI' }, { href: '/scadenze-casa', label: 'Scadenze della casa' }] },
+];
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 // QR per aprire l'app dal telefono (generato in fase di build, nessuna richiesta esterna).
 const qr = await QRCode.toString('https://soldibuoni.it/casa?origine=qr', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#17150f', light: '#0000' } });
@@ -144,7 +149,10 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
           </span>
           <span class="brand-word">Soldi<i>Buoni</i></span>
         </a>
-        <a href="/guida" class="hdr-sito">Guide e strumenti <span aria-hidden="true">↗</span></a>
+        <nav class="hdr-siti" aria-label="Da leggere sul sito">
+          <a href="/guida" class="hdr-sito">Guide <span aria-hidden="true">↗</span></a>
+          <a href="/notizie" class="hdr-sito">Notizie <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
     </header>
   ) : (
@@ -169,7 +177,13 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
     </div>
     <nav id="mnav" class="mnav" aria-label="Menu mobile" hidden>
       <div class="wrap">
-        {navMobile.map((n) => <a href={n.href} class="mnav-a">{n.label}</a>)}
+        <a href="/casa" class="mnav-a">La tua casa</a>
+        {navMobile.map((g) => (<>
+          <p class="eyebrow mnav-g">{g.t}</p>
+          {g.voci.map((n) => <a href={n.href} class="mnav-a">{n.label}</a>)}
+        </>))}
+        <p class="eyebrow mnav-g">SoldiBuoni</p>
+        <a href="/chi-siamo" class="mnav-a">Chi siamo</a>
         <button type="button" class="mnav-a mnav-app" data-app-apri="menu">Scarica l'app</button>
       </div>
     </nav>
@@ -394,10 +408,12 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   .menu-btn span:first-child { top: 18px; } .menu-btn span:last-child { top: 25px; }
   .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
-  .mnav { border-top: 1px solid var(--line); padding: 8px 0 20px; }
+  .mnav { border-top: 1px solid var(--line); padding: 8px 0 20px; max-height: calc(100vh - 69px); max-height: calc(100dvh - 69px); overflow-y: auto; }
+  .mnav-g { margin: 22px 0 2px; }
+  .hdr-siti { display: flex; gap: 18px; }
   .mnav-app { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; font-style: italic; color: var(--brass) !important; }
   .in-app .mnav-app { display: none; }
-  .mnav-a { display: block; font-family: var(--f-display); font-size: 30px; color: var(--ink); padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .mnav-a { display: block; font-family: var(--f-display); font-size: 26px; color: var(--ink); padding: 10px 0; border-bottom: 1px solid var(--line); }
   @media (max-width: 860px) {
     .nav, .hdr-cta { display: none; }
     .hdr-casa { display: inline-flex; align-items: center; margin-left: auto; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 500; }

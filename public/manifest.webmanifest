@@ -30,6 +30,12 @@
       "short_name": "Scadenze",
       "url": "/casa?origine=scorciatoia#/scadenze",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Dividi le spese",
+      "short_name": "Dividi",
+      "url": "/casa?origine=scorciatoia#/dividi",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "share_target": {

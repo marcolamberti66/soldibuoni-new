@@ -4,7 +4,7 @@
 // il fatto che lo genera non cambia).
 // ─────────────────────────────────────────────────────────────
 import {
-  CATEGORIE, FREQUENZE, RIFERIMENTO_ARERA, oggiISO, giorniTra, addGiorni, parseISO,
+  CATEGORIE, FREQUENZE, RIFERIMENTO_ARERA, oggiISO, giorniTra, addGiorni, addMesi,
   dataDoc, consumoAnnuo, costoUnitarioPieno, num, dataBreve, eur, mesiCoperti,
 } from './model.js';
 import { scadenzeRegistro } from './registro.js';
@@ -23,11 +23,8 @@ export function prossimaRicorrenza(r, oggi = oggiISO()) {
   let d = r.prossima_scadenza;
   if (FREQUENZE[r.frequenza]?.unaVolta) return d >= addGiorni(oggi, -30) ? d : null;
   const mesi = FREQUENZE[r.frequenza]?.mesi || 1;
-  let guard = 0;
-  while (d < oggi && guard++ < 120) {
-    const x = parseISO(d); x.setMonth(x.getMonth() + mesi);
-    d = x.toISOString().slice(0, 10);
-  }
+  // Sempre dalla data di partenza: così una rata del 31 torna al 31 dopo un mese più corto.
+  for (let i = 1; d < oggi && i <= 240; i++) d = addMesi(r.prossima_scadenza, mesi * i);
   return d;
 }
 
@@ -90,6 +87,29 @@ export function calcolaScadenze(stato, orizzonteGiorni = 120) {
   return out.sort((a, b) => a.data.localeCompare(b.data));
 }
 
+/**
+ * Tutte le date dei prossimi mesi, ripetizioni comprese: calcolaScadenze dà solo la prossima
+ * rata di ogni spesa fissa, che basta per avvisi e panoramica ma non per i totali di ogni mese.
+ */
+export function calendarioScadenze(stato, orizzonteGiorni = 365) {
+  const fine = addGiorni(oggiISO(), orizzonteGiorni);
+  const out = calcolaScadenze(stato, orizzonteGiorni);
+  for (const r of stato.ricorrenti) {
+    const prima = out.find((s) => s.tipo === 'ricorrente' && s.ricId === r.id);
+    if (!prima || !FREQUENZE[r.frequenza]?.mesi) continue;
+    let d = prima.data;
+    for (let i = 0; i < 24; i++) {
+      const dopo = prossimaRicorrenza(r, addGiorni(d, 1));
+      if (!dopo || dopo <= d || dopo > fine || (r.data_fine && dopo > r.data_fine)) break;
+      out.push({ ...prima, id: 'ric-' + r.id + '-' + dopo, data: dopo });
+      d = dopo;
+    }
+  }
+  return out.sort((a, b) => a.data.localeCompare(b.data));
+}
+
+const tra = (g) => (g === 1 ? 'domani' : `tra ${g} giorni`);
+
 export function calcolaAvvisi(stato) {
   const oggi = oggiISO();
   const casa = stato.casa || {};
@@ -101,7 +121,7 @@ export function calcolaAvvisi(stato) {
     if (s.tipo === 'pagamento' && !s.automatico && g <= 14) {
       av.push({
         id: s.id, livello: g < 0 ? 'urgente' : g <= 5 ? 'urgente' : 'attenzione', categoria: s.categoria,
-        titolo: g < 0 ? `Pagamento scaduto da ${-g} giorni` : g === 0 ? 'Pagamento in scadenza oggi' : `Pagamento tra ${g} giorni`,
+        titolo: g < 0 ? `Pagamento scaduto da ${-g} giorni` : g === 0 ? 'Pagamento in scadenza oggi' : `Pagamento ${tra(g)}`,
         testo: `${s.titolo}: ${eur(s.importo, 2)} entro il ${dataBreve(s.data)}. Se l'hai già pagata, segnala come pagata.`,
         azione: { tipo: 'pagato', docId: s.docId, label: 'Segna come pagata' },
       });
@@ -110,7 +130,7 @@ export function calcolaAvvisi(stato) {
       const tlc = s.categoria === 'internet' || s.categoria === 'mobile';
       av.push({
         id: s.id, livello: g <= 15 ? 'urgente' : 'attenzione', categoria: s.categoria,
-        titolo: g < 0 ? `${s.titolo}: scadute il ${dataBreve(s.data)}` : `${s.titolo} tra ${g} giorni`,
+        titolo: g < 0 ? `${s.titolo}: scadute il ${dataBreve(s.data)}` : `${s.titolo} ${tra(g)}`,
         testo: tlc
           ? 'A fine promozione il canone passa di solito al prezzo di listino. È il momento di verificare il nuovo importo e, se serve, cambiare operatore.'
           : 'Dopo questa data il fornitore può applicare un nuovo prezzo: deve comunicartelo per iscritto in anticipo. Controlla posta ed email e confronta prima di accettare il rinnovo.',
@@ -129,7 +149,7 @@ export function calcolaAvvisi(stato) {
       if (g < 0) continue;
       av.push({
         id: s.id + '-' + s.data, livello: g <= 10 ? 'urgente' : 'attenzione', categoria: 'altro',
-        titolo: g === 0 ? `${s.titolo}: è oggi` : `${s.titolo} tra ${g} giorni`,
+        titolo: g === 0 ? `${s.titolo}: è oggi` : `${s.titolo} ${tra(g)}`,
         testo: 'Se non vuoi il rinnovo, la disdetta deve arrivare entro questa data, nel modo previsto dal contratto (di solito raccomandata o PEC). Tra le lettere c\'è un modello da completare.',
         azione: { tipo: 'vai', href: '#/lettere', label: 'Prepara la disdetta' },
       });
@@ -137,7 +157,7 @@ export function calcolaAvvisi(stato) {
     }
     av.push({
       id: s.id + '-' + s.data, livello: g < 0 ? 'urgente' : 'attenzione', categoria: 'manutenzione',
-      titolo: garanzia ? `${s.titolo} tra ${g} giorni` : g < 0 ? `${s.titolo}: da fare da ${-g} giorni` : g === 0 ? `${s.titolo}: oggi` : `${s.titolo} tra ${g} giorni`,
+      titolo: garanzia ? `${s.titolo} ${tra(g)}` : g < 0 ? `${s.titolo}: da fare da ${-g} giorni` : g === 0 ? `${s.titolo}: oggi` : `${s.titolo} ${tra(g)}`,
       testo: garanzia ? 'Se il prodotto ha un difetto, segnalalo al venditore prima di questa data.' : "Quando l'hai fatta, segna la data nel registro: calcoliamo la prossima.",
       azione: { tipo: 'vai', href: '#/registro', label: 'Apri il registro' },
     });
@@ -150,7 +170,7 @@ export function calcolaAvvisi(stato) {
     if (g <= 210) {
       av.push({
         id: s.id + '-' + s.data, livello: g <= 60 ? 'urgente' : 'attenzione', categoria: 'affitto',
-        titolo: g < 0 ? 'Contratto di affitto scaduto' : `Il contratto di affitto scade tra ${g} giorni`,
+        titolo: g < 0 ? 'Contratto di affitto scaduto' : `Il contratto di affitto scade ${tra(g)}`,
         testo: 'Disdetta e rinnovo hanno preavvisi lunghi, spesso sei mesi: rileggi il contratto per sapere entro quando devi comunicare le tue intenzioni.',
         azione: { tipo: 'vai', href: '#/voce/affitto', label: 'Vedi contratto' },
       });

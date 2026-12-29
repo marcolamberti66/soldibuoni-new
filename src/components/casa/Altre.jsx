@@ -1,12 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { azioni, prendiInAttesa, ciSonoInAttesa, elencoCase } from '../../casa/store.js';
-import { CATEGORIE, ORDINE, RISCALDAMENTO, FREQUENZE, TITOLO, parseNumero, dataDoc, eur, dataBreve, oggiISO, addGiorni } from '../../casa/model.js';
-import { calcolaAvvisi, calcolaScadenze, prossimaRicorrenza } from '../../casa/insights.js';
-import { scaricaCalendario } from '../../casa/calendario.js';
+import { CATEGORIE, ORDINE, RISCALDAMENTO, FREQUENZE, TITOLO, parseNumero, dataDoc, eur, dataBreve, oggiISO, addMesi } from '../../casa/model.js';
+import { prossimaRicorrenza } from '../../casa/insights.js';
 import { Campo, Foglio, Icona, IconaCategoria, Percorso, Scelta } from './ui.jsx';
 import { RigaDocumento, SchedaDocumento, SchedaRicorrente } from './Documento.jsx';
 import { Testata } from './Aggiungi.jsx';
-import { Avviso, RigaScadenza } from './Panoramica.jsx';
 import Account from './Account.jsx';
 import { SchedaTelefono } from './Telefono.jsx';
 import { SchedaCondivisa } from './Condivisa.jsx';
@@ -14,81 +12,6 @@ import { useAccount, eliminaCasaRemota } from '../../casa/sync.js';
 import { conta } from '../../casa/dispositivo.js';
 import { TARI } from '../../data/tari.js';
 import { USI } from '../../data/affitti.js';
-
-// ── Scadenze ────────────────────────────────────────────────
-export function Scadenze({ stato, vai }) {
-  const [nuovo, setNuovo] = useState(false);
-  const lista = useMemo(() => calcolaScadenze(stato, 365), [stato]);
-  const avvisi = useMemo(() => calcolaAvvisi(stato), [stato]);
-  const oggi = oggiISO();
-  const passate = lista.filter((s) => s.data < oggi);
-  const future = lista.filter((s) => s.data >= oggi);
-  const perMese = future.reduce((acc, s) => {
-    const k = s.data.slice(0, 7);
-    (acc[k] = acc[k] || []).push(s);
-    return acc;
-  }, {});
-
-  const apri = (s) => {
-    if (s.tipo === 'promemoria') {
-      if (confirm(`Segnare «${s.titolo}» come fatto?`)) azioni.salvaPromemoria({ id: s.promId, fatto: true });
-    } else if (s.tipo === 'registro') vai('registro');
-    else vai('voce/' + s.categoria);
-  };
-
-  return (
-    <section className="ca-page">
-      <Testata titolo="Calendario" sotto="Pagamenti, fine promozioni e rinnovi dei prossimi dodici mesi, in ordine." />
-      <div className="ca-act-row">
-        <button className="btn btn-ink ca-sm" onClick={() => scaricaCalendario(stato)}><Icona nome="calendario" size={16} /> Aggiungi al calendario</button>
-        <button className="btn btn-line ca-sm" onClick={() => setNuovo(true)}><Icona nome="piu" size={16} /> Promemoria</button>
-      </div>
-      <p className="ca-muted small ca-act-note">Il file aggiunge tutte le scadenze al calendario del telefono, con un avviso qualche giorno prima. Se aggiungi nuove voci, scaricalo di nuovo.</p>
-
-      {avvisi.length > 0 && <div className="ca-avs">{avvisi.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>}
-
-      {passate.length > 0 && (
-        <>
-          <h2 className="ca-h2">Non ancora segnate come pagate</h2>
-          <div className="ca-card flush ca-list">{passate.map((s) => <RigaScadenza key={s.id} s={s} onApri={() => apri(s)} />)}</div>
-        </>
-      )}
-
-      {Object.keys(perMese).length ? Object.entries(perMese).map(([mese, voci]) => (
-        <div key={mese}>
-          <h2 className="ca-h2 ca-month">{new Date(mese + '-01T00:00:00').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}
-            {voci.some((s) => Number(s.importo) > 0) && <span className="num ca-month-tot">{eur(voci.reduce((t, s) => t + (Number(s.importo) || 0), 0))}</span>}
-          </h2>
-          <div className="ca-card flush ca-list">{voci.map((s) => <RigaScadenza key={s.id} s={s} onApri={() => apri(s)} />)}</div>
-        </div>
-      )) : (
-        <div className="ca-card ca-empty-s">Nessuna scadenza in arrivo. Le leggo dalle bollette che carichi, oppure aggiungi un promemoria.</div>
-      )}
-
-      <Foglio aperto={nuovo} onChiudi={() => setNuovo(false)} titolo="Nuovo promemoria">
-        <Promemoria onSalva={(p) => { azioni.salvaPromemoria(p); setNuovo(false); }} />
-      </Foglio>
-    </section>
-  );
-}
-
-function Promemoria({ onSalva }) {
-  const [p, setP] = useState({ titolo: '', data: addGiorni(oggiISO(), 30), categoria: 'altro' });
-  return (
-    <form className="ca-doc" onSubmit={(e) => { e.preventDefault(); if (p.titolo && p.data) onSalva(p); }}>
-      <Campo label="Cosa ricordare"><input value={p.titolo} onChange={(e) => setP({ ...p, titolo: e.target.value })} placeholder="Es. revisione caldaia" /></Campo>
-      <div className="ca-grid2">
-        <Campo label="Quando"><input type="date" value={p.data} onChange={(e) => setP({ ...p, data: e.target.value })} /></Campo>
-        <Campo label="Voce">
-          <select value={p.categoria} onChange={(e) => setP({ ...p, categoria: e.target.value })}>
-            {ORDINE.map((k) => <option key={k} value={k}>{CATEGORIE[k].label}</option>)}
-          </select>
-        </Campo>
-      </div>
-      <div className="ca-doc-ft"><button className="btn btn-ink" disabled={!p.titolo}>Salva</button></div>
-    </form>
-  );
-}
 
 // ── Spese: fisse e a rate, una tantum, bollette ─────────────
 const sottoRic = (r) => {
@@ -127,7 +50,7 @@ export function Archivio({ stato, vai }) {
   const annuo = fisse.reduce((t, r) => t + (Number(r.importo) || 0) * 12 / (FREQUENZE[r.frequenza]?.mesi || 1), 0);
   return (
     <section className="ca-page">
-      <Testata titolo="Spese" sotto="Tutto quello che hai inserito: spese fisse, una tantum e bollette." />
+      <Testata titolo="Spese" sotto="Tutto quello che hai inserito: spese fisse, una tantum e bollette." onIndietro={() => vai('')} />
 
       <div className="ca-h2-row">
         <h2 className="ca-h2">Spese fisse e a rate</h2>
@@ -217,7 +140,7 @@ export function Casa({ stato, vai }) {
   const profilo = [TITOLO[casa.titolo], casa.persone ? (casa.persone >= 5 ? '5+' : casa.persone) + (casa.persone === 1 ? ' persona' : ' persone') : null].filter(Boolean).join(' · ');
   return (
     <section className="ca-page">
-      <Testata titolo="Impostazioni" sotto="Account, chi vive qui, telefono e profilo della casa." onIndietro={() => vai('pratiche')} />
+      <Testata titolo="Impostazioni" sotto="Account, chi vive qui, telefono e profilo della casa." onIndietro={() => vai('')} />
 
 
       <Sezione titolo="Account e email del lunedì" stato={acc.utente ? acc.utente.email : 'Non attivo'}>
@@ -290,8 +213,7 @@ export function Benvenuto({ nuova = false, vai: vaiA }) {
     }
     const importo = parseNumero(rata) || 0;
     if (conRata && importo > 0) {
-      const oggi = new Date();
-      const prossima = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 1).toISOString().slice(0, 10);
+      const prossima = addMesi(oggiISO().slice(0, 8) + '01', 1);
       azioni.salvaRicorrente({
         categoria: titolo === 'affitto' ? 'affitto' : 'mutuo', importo, frequenza: 'mensile',
         prossima_scadenza: prossima, prima_casa: titolo === 'proprieta_mutuo' ? true : undefined,

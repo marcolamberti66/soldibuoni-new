@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 28 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 29 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -81,7 +81,7 @@ Note operative:
 - `src/casa/`: logica dell'app (`model.js` con categorie e riferimento ARERA, `cruscotto.js`,
   `insights.js`, `store.js` con stato locale `sb_casa_v1`, `sync.js` con Supabase, `lettura.js`,
   `email.js`).
-- `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Aggiungi, Documento, Voce, Dividi,
+- `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Scadenze, Strumenti, Aggiungi, Documento, Voce, Dividi,
   Accesso, Account...).
 - `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`, `controllo-visite`.
 - `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
@@ -118,6 +118,7 @@ Note operative:
 | 43 (agenti 14 e 17 dicembre) | Pubblicata (24f8f52). TARI 2026 dal Rapporto Rifiuti di Cittadinanzattiva (7 dicembre) con notizia, guida sulla surroga del mutuo, SEO delle pagine mutuo per importo e durata e mutuo per stipendio, FAQ di `/app-spese-casa` corrette |
 | 44 (agenti 24 dicembre) | Contenuta nella PR del 28 dicembre senza i cambi di title e h1: non pubblicarla da sola. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
 | PR del 28 dicembre (branch `claude/project-thread-rn2cp1`) | Aperta, da approvare. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
+| PR del 29 dicembre (branch `claude/project-thread-o5h17o`) | Aperta, da approvare. App riorganizzata, sostituisce la struttura della PR 27. Barra: Casa (invariata; dentro ci sono Spese, L'anno, Registro), Scadenze (`#/scadenze`, unisce Oggi e Calendario), più, Dividi (Affitto per le case affittate), Strumenti (`#/strumenti`). Elenco unico degli strumenti in `src/data/strumenti.js`, letto da app e `/strumenti`: un nuovo strumento si aggiunge lì. Guide e notizie fuori dagli strumenti: testata, blocco sotto l'app, rimando in fondo. I vecchi indirizzi (`#/oggi`, `#/pratiche`, `#/altro`, `#/casa`) funzionano. Corretto l'errore di fuso per cui in Italia le date ripetute slittavano di un giorno al mese (`addGiorni`, `addMesi` in `src/casa/model.js`) |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
