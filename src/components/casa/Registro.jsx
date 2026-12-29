@@ -3,9 +3,8 @@ import { azioni } from '../../casa/store.js';
 import { conta } from '../../casa/dispositivo.js';
 import { dataBreve, eur, oggiISO } from '../../casa/model.js';
 import { TIPI, ORDINE_TIPI, GARANZIA_LEGALE, statoVoce, prossimaData, finestraDisdetta, pacchettoTecnico, linkWhatsApp } from '../../casa/registro.js';
-import { Campo, Foglio, Icona } from './ui.jsx';
+import { Campo, Foglio, Icona, Sottonav } from './ui.jsx';
 import { Testata } from './Aggiungi.jsx';
-import { Sottonav } from './Oggi.jsx';
 
 // Registro della casa: garanzie, manutenzioni, documenti, contatti.
 // Restano sul dispositivo e, con l'account, nella casa condivisa.
@@ -67,7 +66,7 @@ function Scheda({ iniziale, onSalva, onElimina, stato }) {
       <Campo label={v.tipo === 'documento' ? 'Dove si trova' : 'Note'} hint={v.tipo === 'documento' ? 'Il cassetto, la cartella sul computer, l\'email in cui è arrivato.' : v.tipo === 'garanzia' ? 'Negozio, dove hai lo scontrino.' : null}>
         <textarea rows={2} value={v.nota || ''} onChange={set('nota')} maxLength={400} />
       </Campo>
-      {prossima && v.tipo !== 'contatto' && <p className="ca-muted small">{v.tipo === 'garanzia' ? 'Coperto fino al' : v.tipo === 'manutenzione' ? 'Prossima' : 'Scade il'} {dataBreve(prossima)}: lo trovi nel calendario e in Oggi quando si avvicina.</p>}
+      {prossima && v.tipo !== 'contatto' && <p className="ca-muted small">{v.tipo === 'garanzia' ? 'Coperto fino al' : v.tipo === 'manutenzione' ? 'Prossima' : 'Scade il'} {dataBreve(prossima)}: lo trovi in Scadenze quando si avvicina.</p>}
       {disdetta && <p className="ca-muted small">Ultimo giorno per la disdetta: <strong>{dataBreve(disdetta)}</strong>. Te lo ricordiamo un mese prima.</p>}
       {testo && (
         <div className="ca-reg-pac">

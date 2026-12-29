@@ -68,7 +68,7 @@ export default function Voce({ cat, stato, vai }) {
           </dl>
           {prezzo.differenzaAnno != null && Math.abs(prezzo.differenzaAnno) >= 10 && <p>Con il tuo consumo sono circa <strong className="num">{eur(Math.abs(prezzo.differenzaAnno))}</strong> l'anno {prezzo.differenzaAnno > 0 ? 'in più' : 'in meno'} (nostro calcolo).</p>}
           <p className="ca-muted small">Il riferimento è il prezzo per i clienti vulnerabili di {prezzo.riferimento.periodo}: un termine di confronto pubblico, non un'offerta per tutti.</p>
-          <div className="ca-av-act"><button className="ca-link" onClick={() => vai('prezzi')}>Scadenze di prezzo</button><button className="ca-link muted" onClick={() => vai('quanto-costa')}>Quanto costa ogni gesto</button></div>
+          <div className="ca-av-act"><button className="ca-link" onClick={() => vai('prezzi')}>Prezzo dei tuoi contratti</button><button className="ca-link muted" onClick={() => vai('quanto-costa')}>Quanto costa ogni gesto</button></div>
         </div>
       )}
       {cat === 'acqua' && <p className="ca-muted small ca-voce-qc"><button className="ca-link" onClick={() => vai('quanto-costa')}>Quanto costa una doccia, un bucato, un bagno →</button></p>}

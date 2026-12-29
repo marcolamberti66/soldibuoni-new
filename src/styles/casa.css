@@ -800,3 +800,31 @@
 .ca-esempio .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); white-space: nowrap; }
 .ca:has(.ca-esempio) .ca-main { padding-bottom: calc(var(--tab-h) + 130px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .ca-esempio { left: auto; right: 24px; bottom: 20px; max-width: 460px; } }
+
+/* menu laterale (computer): le pagine dentro Casa e le impostazioni */
+.ca-tab-sub { display: none; }
+@media (min-width: 900px) {
+  .ca-tab-sub { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 8px 4px 52px; border-radius: 12px; font-size: 14px; color: var(--ink-3); }
+  .ca-tab-sub:hover { background: var(--paper-2); color: var(--ink); }
+  .ca-tab-sub.on { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+  .ca-tab.on:has(~ .ca-tab-sub.on) { background: none; }
+  .ca-tab-imp { margin-top: 20px; padding-left: 15px; }
+}
+.ca-costo-vai { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* scadenze e strumenti */
+.ca-scad-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 36px 0 0; }
+.ca-scad-hd .ca-h2 { margin: 0; }
+.ca-scad-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.ca-scad-hd + div .ca-month, .ca-scad-hd + .ca-card { margin-top: 18px; }
+.ca-scad-nota { margin-top: 14px; }
+.ca-str-sito { color: var(--ink-3); font-size: 17px; width: 18px; text-align: center; flex: none; }
+.ca-str .ca-altro { margin-bottom: 0; }
+.ca-str .ca-row-t { white-space: normal; }
+.ca-str-g { display: grid; gap: 0 32px; }
+.ca-str-g > section { min-width: 0; }
+@media (min-width: 1100px) { .ca-str-g { display: block; columns: 2; column-gap: 32px; } .ca-str-g > section { break-inside: avoid; padding-bottom: 30px; } .ca-str-g .ca-h2 { margin-top: 0; } }
+.ca-str-leggi { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; }
+.ca-str-leggi a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+/* telefoni da 320 px: i totali vanno a capo invece di allargare la pagina */
+@media (max-width: 380px) { .ca-split { flex-wrap: wrap; gap: 14px 24px; } }

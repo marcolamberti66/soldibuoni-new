@@ -64,7 +64,7 @@ export default function Lettere({ stato, vai, iniziale }) {
   if (!tipo) {
     return (
       <section className="ca-page">
-        <Testata titolo="Lettere pronte" sotto="Disdette, reclami, richieste all'amministratore e al venditore: il testo si compone con i dati che hai già. Lo mandi tu, per email, PEC o raccomandata." onIndietro={() => vai('pratiche')} />
+        <Testata titolo="Lettere pronte" sotto="Disdette, reclami, richieste all'amministratore e al venditore: il testo si compone con i dati che hai già. Lo mandi tu, per email, PEC o raccomandata." onIndietro={() => vai('strumenti')} />
         <div className="ca-card flush ca-list ca-altro">
           {Object.entries(MODELLI).map(([k, m]) => (
             <button key={k} className="ca-row" onClick={() => apri(k)}>

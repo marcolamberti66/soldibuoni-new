@@ -132,6 +132,10 @@ export default function Panoramica({ stato, vai }) {
               </button>
             ))}
           </div>
+          <div className="ca-costo-vai">
+            <button className="ca-link" onClick={() => vai('archivio')}>Tutte le spese e i documenti →</button>
+            <button className="ca-link" onClick={() => vai('anno')}>La casa nell'anno →</button>
+          </div>
           </div>
           </div>
         </div>
@@ -239,7 +243,7 @@ function Radar({ stato, vai, avvisi, totMese, autoMese, prossime }) {
   const anomalie = avvisi.filter((a) => ANOMALIE.test(a.id));
   return (
     <section className="ca-dash-s ca-radar" aria-labelledby="dash-radar">
-      <div className="ca-h2-row"><h2 className="ca-h2" id="dash-radar">Prossimi 30 giorni</h2><button className="ca-link" onClick={() => vai('oggi')}>Tutto in Oggi →</button></div>
+      <div className="ca-h2-row"><h2 className="ca-h2" id="dash-radar">Prossimi 30 giorni</h2><button className="ca-link" onClick={() => vai('scadenze')}>Tutte le scadenze →</button></div>
       <p className="display ca-radar-t">
         {totMese > 0 ? <>Escono <span className="num">{eur(totMese)}</span>{autoMese > 0 && <small> · {eur(autoMese)} con addebito automatico</small>}</> : <>Nessun pagamento in arrivo.</>}
       </p>
@@ -249,7 +253,7 @@ function Radar({ stato, vai, avvisi, totMese, autoMese, prossime }) {
           <p className="ca-radar-k">Da fare {critiche.length > 0 && <span className="ca-count num">{critiche.length + altre}</span>}</p>
           {critiche.length ? <div className="ca-avs">{critiche.map((a) => <Avviso key={a.id} a={a} vai={vai} />)}</div>
             : <div className="ca-card ca-empty-s"><Icona nome="ok" size={20} /> Niente da fare per ora.</div>}
-          {altre > 0 && <button className="ca-link" onClick={() => vai('oggi')}>Altre {altre} in Oggi</button>}
+          {altre > 0 && <button className="ca-link" onClick={() => vai('scadenze')}>Altre {altre} in Scadenze</button>}
         </div>
         <div>
           <p className="ca-radar-k">Semaforo</p>
@@ -257,7 +261,7 @@ function Radar({ stato, vai, avvisi, totMese, autoMese, prossime }) {
             <span className="ca-sem-l" aria-hidden="true" />
             <div>
               <p className="ca-sem-t">{anomalie.length ? (anomalie.length === 1 ? "Un'anomalia rispetto al solito" : `${anomalie.length} anomalie rispetto al solito`) : 'Tutto in linea con lo storico'}</p>
-              {anomalie.length ? <ul className="ca-sem-ul">{anomalie.slice(0, 3).map((a) => <li key={a.id}><button className="ca-link" onClick={() => a.azione?.href ? vai(a.azione.href.replace('#/', '')) : vai('oggi')}>{a.titolo}</button></li>)}</ul>
+              {anomalie.length ? <ul className="ca-sem-ul">{anomalie.slice(0, 3).map((a) => <li key={a.id}><button className="ca-link" onClick={() => a.azione?.href ? vai(a.azione.href.replace('#/', '')) : vai('scadenze')}>{a.titolo}</button></li>)}</ul>
                 : <p className="ca-muted small">Confrontiamo consumi e addebiti con le tue bollette precedenti e con lo stesso periodo dell'anno prima.</p>}
             </div>
           </div>

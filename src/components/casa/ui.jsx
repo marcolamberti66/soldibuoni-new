@@ -158,3 +158,14 @@ export function Percorso({ passo = 0 }) {
     </nav>
   );
 }
+
+/** Schede di una sezione: poche voci dello stesso argomento (Spese | L'anno). */
+export function Sottonav({ voci, attiva, vai }) {
+  return (
+    <nav className="ca-sub" aria-label="Sottosezioni">
+      {voci.map(([r, l]) => (
+        <button key={r} type="button" className={r === attiva ? 'on' : ''} aria-current={r === attiva ? 'page' : undefined} onClick={() => vai(r)}>{l}</button>
+      ))}
+    </nav>
+  );
+}

@@ -432,35 +432,3 @@ function GestionePersone({ stato, io }) {
     </div>
   );
 }
-
-/** In panoramica: a che punto sono i conti, oppure l'invito a cominciare. */
-export function RiepilogoConti({ stato, vai }) {
-  const acc = useAccount();
-  const attivi = stato.conviventi.filter((c) => c.attivo !== false);
-  const persone = Number(stato.casa?.persone) || 1;
-  if (attivi.length < 2) {
-    if (persone < 2) return null;
-    return (
-      <button className="ca-sez-btn dv-invito" onClick={() => vai('dividi')}>
-        <span className="ca-sez-ico" aria-hidden="true"><Icona nome="dividi" size={18} /></span>
-        <span><strong>Dividete le spese di casa</strong><small>Chi paga cosa e chi deve a chi, senza fogli di calcolo</small></span>
-        <Icona nome="freccia" size={16} />
-      </button>
-    );
-  }
-  const io = idIo(stato.conviventi, acc.utente?.id);
-  const s = calcolaSaldi(stato.movimenti, stato.conviventi);
-  const mio = s[io] || 0;
-  const nome = (id) => stato.conviventi.find((c) => c.id === id)?.nome || '—';
-  const miei = pareggio(s).filter((t) => t.da === io || t.a === io);
-  return (
-    <button className="ca-sez-btn dv-riep" onClick={() => vai('dividi')}>
-      <span className="ca-sez-ico" aria-hidden="true"><Icona nome="dividi" size={18} /></span>
-      <span>
-        <strong>{mio === 0 ? 'Conti di casa in pari' : mio > 0 ? `Devi ricevere ${eur(mio / 100, 2)}` : `Devi dare ${eur(-mio / 100, 2)}`}</strong>
-        <small>{miei.length ? miei.slice(0, 2).map((t) => (t.a === io ? `${nome(t.da)} ti deve ${eur(t.importo, 2)}` : `devi ${eur(t.importo, 2)} a ${nome(t.a)}`)).join(' · ') : 'Aggiungi le spese comuni quando capitano'}</small>
-      </span>
-      <Icona nome="freccia" size={16} />
-    </button>
-  );
-}

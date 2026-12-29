@@ -8,11 +8,11 @@
 // Nessun dato personale: nessun nome di persona, indirizzo, codice o telefono.
 // ─────────────────────────────────────────────────────────────
 import { LUCE, GAS } from '../data/energia.js';
-import { addGiorni, oggiISO } from './model.js';
+import { addGiorni, addMesi, oggiISO } from './model.js';
 
-const mesi = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
+const mesi = addMesi;
 const inizioMese = (iso) => iso.slice(0, 8) + '01';
-const fineMese = (iso) => { const d = new Date(iso.slice(0, 8) + '01T00:00:00'); d.setMonth(d.getMonth() + 1); d.setDate(0); return d.toISOString().slice(0, 10); };
+const fineMese = (iso) => addGiorni(addMesi(inizioMese(iso), 1), -1);
 const tondo = (n) => Math.round(n * 100) / 100;
 
 // Consumo di gas per mese dell'anno (Smc), riscaldamento autonomo: circa 1.000 Smc l'anno.

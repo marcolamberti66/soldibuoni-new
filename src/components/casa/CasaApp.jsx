@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa, useEsempio, entraEsempio, esciEsempio } from '../../casa/store.js';
 import { casaEsempio } from '../../casa/esempio.js';
@@ -7,20 +7,21 @@ import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudi
 import { InvitoCasa } from './Condivisa.jsx';
 import { useApertura } from '../../casa/dispositivo.js';
 import { calcolaAvvisi } from '../../casa/insights.js';
-import { Icona } from './ui.jsx';
+import { Icona, Sottonav } from './ui.jsx';
 import Panoramica from './Panoramica.jsx';
 import Aggiungi from './Aggiungi.jsx';
 import Voce from './Voce.jsx';
 import Dividi from './Dividi.jsx';
 import Dichiarazione730 from './Dichiarazione730.jsx';
 import { ScadenzePrezzo, Trasloco, AnnoCasa, QuantoCostaCasa } from './Pacchetti.jsx';
-import { Scadenze, Archivio, Casa, Benvenuto } from './Altre.jsx';
+import { Archivio, Casa, Benvenuto } from './Altre.jsx';
 import Registro from './Registro.jsx';
 import Lettere from './Lettere.jsx';
-import Oggi, { Pratiche, Sottonav, SOTTO_OGGI, SOTTO_CONTI } from './Oggi.jsx';
+import Scadenze from './Scadenze.jsx';
+import Strumenti from './Strumenti.jsx';
 import Accesso from './Accesso.jsx';
 import { LeTueCase } from './Case.jsx';
-import { Rendimento, Soggiorni, ImportaSoggiorni, SOTTO_AFFITTO } from './Rendimento.jsx';
+import { Rendimento, Soggiorni, ImportaSoggiorni } from './Rendimento.jsx';
 import { rende } from '../../data/affitti.js';
 
 function useRotta() {
@@ -42,15 +43,18 @@ function useRotta() {
   return r;
 }
 
-// La casa con il disegno resta la schermata iniziale. Oggi raccoglie cosa fare, Conti le spese,
-// Pratiche le procedure guidate. I vecchi indirizzi (#/altro, #/casa) portano ancora a destinazione.
-const TABS = [
-  { r: '', l: 'Casa', i: 'casa' },
-  { r: 'oggi', l: 'Oggi', i: 'calendario', anche: ['scadenze'] },
-  { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true },
-  { r: 'archivio', l: 'Conti', i: 'archivio', anche: ['anno', 'dividi', 'rendimento', 'soggiorni', 'soggiorni/importa', 'case'] },
-  { r: 'pratiche', l: 'Pratiche', i: 'documento', anche: ['altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'impostazioni', 'casa', 'lettere'] },
-];
+// Una voce della barra, una domanda. Casa: quanto costa. Scadenze: cosa pagare o fare, e quando.
+// Dividi: chi deve a chi. Strumenti: cosa calcolare o preparare. Per una casa che si affitta, al posto
+// di Dividi c'è Affitto, che contiene anche Dividi. `sub` si vede solo nel menu laterale (computer).
+const SUB_CASA = [{ r: 'archivio', l: 'Spese' }, { r: 'anno', l: "L'anno" }, { r: 'registro', l: 'Registro' }];
+const T_CASA = { r: '', l: 'Casa', i: 'casa', sub: SUB_CASA, anche: ['voce', 'archivio', 'anno', 'registro', 'case', 'nuova-casa', 'impostazioni', 'casa'] };
+const T_SCADENZE = { r: 'scadenze', l: 'Scadenze', i: 'calendario', anche: ['oggi'] };
+const T_PIU = { r: 'aggiungi', l: 'Aggiungi', i: 'piu', primario: true };
+const T_DIVIDI = { r: 'dividi', l: 'Dividi', i: 'dividi' };
+const T_AFFITTO = { r: 'rendimento', l: 'Affitto', i: 'chiave', anche: ['soggiorni', 'dividi'] };
+const T_STRUMENTI = { r: 'strumenti', l: 'Strumenti', i: 'strumenti', anche: ['pratiche', 'altro', '730', 'prezzi', 'trasloco', 'quanto-costa', 'lettere'] };
+const SOTTO_SPESE = [['archivio', 'Spese'], ['anno', "L'anno"]];
+const SOTTO_AFFITTO = [['rendimento', 'Rendimento'], ['soggiorni', 'Soggiorni'], ['dividi', 'Dividi']];
 
 export default function CasaApp() {
   const stato = useCasa();
@@ -112,7 +116,8 @@ export default function CasaApp() {
   function apriEsempio() {
     entraEsempio(casaEsempio());
     conta('schermata', 'esempio');
-    location.hash = '#/';
+    // Tornando indietro da uno strumento del sito si ritrova la schermata da cui si era partiti.
+    if (!location.hash) location.hash = '#/';
     window.scrollTo(0, 0);
   }
   const nAvvisi = useMemo(() => calcolaAvvisi(stato).filter((a) => a.livello !== 'info').length, [stato]);
@@ -133,46 +138,50 @@ export default function CasaApp() {
   // precedente) continua a usarla: in panoramica trova l'invito a salvarla.
   if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso onEsempio={apriEsempio} /></div></div>;
   if (!stato.casa) return <div className="ca ca-solo"><div className="ca-main"><Benvenuto /></div></div>;
-  // Conti di una casa in affitto: rendimento e soggiorni accanto a spese, anno e Dividi.
-  const sottoConti = rende(stato.casa) ? [...SOTTO_AFFITTO, ...SOTTO_CONTI] : SOTTO_CONTI;
+  const affittata = rende(stato.casa);
+  const tabs = [T_CASA, T_SCADENZE, T_PIU, affittata ? T_AFFITTO : T_DIVIDI, T_STRUMENTI];
 
   let vista;
   if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
   else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} />;
   else if (percorso === 'registro' || percorso.startsWith('registro/')) vista = <Registro stato={stato} vai={vai} tipo={percorso.split('/')[1]} />;
   else if (percorso === 'lettere' || percorso.startsWith('lettere/')) vista = <Lettere stato={stato} vai={vai} iniziale={percorso.split('/')[1]} key={percorso} />;
-  else if (percorso === 'oggi') vista = <Oggi stato={stato} vai={vai} />;
-  else if (percorso === 'scadenze') vista = <><Sottonav voci={SOTTO_OGGI} attiva="scadenze" vai={vai} /><Scadenze stato={stato} vai={vai} /></>;
+  else if (percorso === 'scadenze' || percorso === 'oggi') vista = <Scadenze stato={stato} vai={vai} />;
   else if (percorso === 'nuova-casa') vista = <Benvenuto nuova vai={vai} key="nuova" />;
   else if (percorso === 'case') vista = <LeTueCase stato={stato} vai={vai} />;
-  else if (percorso === 'rendimento') vista = <><Sottonav voci={sottoConti} attiva="rendimento" vai={vai} /><Rendimento stato={stato} vai={vai} parametri={parametri} key={stato.casa.id} /></>;
+  else if (percorso === 'rendimento') vista = <><Sottonav voci={SOTTO_AFFITTO} attiva="rendimento" vai={vai} /><Rendimento stato={stato} vai={vai} parametri={parametri} key={stato.casa.id} /></>;
   else if (percorso === 'soggiorni/importa') vista = <ImportaSoggiorni stato={stato} vai={vai} />;
-  else if (percorso === 'soggiorni') vista = <><Sottonav voci={sottoConti} attiva="soggiorni" vai={vai} /><Soggiorni stato={stato} vai={vai} /></>;
-  else if (percorso === 'archivio') vista = <><Sottonav voci={sottoConti} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
-  else if (percorso === 'dividi') vista = <><Sottonav voci={sottoConti} attiva="dividi" vai={vai} /><Dividi stato={stato} vai={vai} /></>;
+  else if (percorso === 'soggiorni') vista = <><Sottonav voci={SOTTO_AFFITTO} attiva="soggiorni" vai={vai} /><Soggiorni stato={stato} vai={vai} /></>;
+  else if (percorso === 'archivio') vista = <><Sottonav voci={SOTTO_SPESE} attiva="archivio" vai={vai} /><Archivio stato={stato} vai={vai} /></>;
+  else if (percorso === 'dividi') vista = <>{affittata && <Sottonav voci={SOTTO_AFFITTO} attiva="dividi" vai={vai} />}<Dividi stato={stato} vai={vai} /></>;
   else if (percorso === '730') vista = <Dichiarazione730 stato={stato} vai={vai} />;
   else if (percorso.startsWith('quanto-costa')) vista = <QuantoCostaCasa stato={stato} vai={vai} />;
   else if (percorso === 'prezzi') vista = <ScadenzePrezzo stato={stato} vai={vai} />;
   else if (percorso === 'trasloco') vista = <Trasloco stato={stato} vai={vai} />;
-  else if (percorso === 'anno') vista = <><Sottonav voci={sottoConti} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
+  else if (percorso === 'anno') vista = <><Sottonav voci={SOTTO_SPESE} attiva="anno" vai={vai} /><AnnoCasa stato={stato} vai={vai} /></>;
   else if (percorso === 'impostazioni' || percorso === 'casa') vista = <Casa stato={stato} vai={vai} />;
-  else if (percorso === 'pratiche' || percorso === 'altro') vista = <Pratiche vai={vai} />;
+  else if (['strumenti', 'pratiche', 'altro'].includes(percorso)) vista = <Strumenti vai={vai} />;
   else vista = <Panoramica stato={stato} vai={vai} />;
 
-  const attiva = (t) => (t.r === '' ? percorso === '' || percorso.startsWith('voce/') || percorso.startsWith('registro') : percorso === t.r || (t.anche || []).includes(percorso));
+  const sezione = percorso.split('/')[0];
+  const attiva = (t) => sezione === t.r || (t.anche || []).includes(sezione);
 
   return (
     <div className="ca">
       <nav className="ca-tabs" aria-label="Sezioni">
-        {TABS.map((t) => (
-          <a key={t.r} href={'#/' + t.r} className={'ca-tab' + (attiva(t) ? ' on' : '') + (t.primario ? ' prim' : '')} aria-current={attiva(t) ? 'page' : undefined}>
-            <span className="ca-tab-i">
-              <Icona nome={t.i} size={t.primario ? 22 : 21} />
-              {t.r === 'oggi' && nAvvisi > 0 && <b className="ca-dot" aria-label={`${nAvvisi} avvisi`} />}
-            </span>
-            <span className="ca-tab-l">{t.l}</span>
-          </a>
+        {tabs.map((t) => (
+          <Fragment key={t.r}>
+            <a href={'#/' + t.r} className={'ca-tab' + (attiva(t) ? ' on' : '') + (t.primario ? ' prim' : '')} aria-current={sezione === t.r ? 'page' : attiva(t) ? 'true' : undefined}>
+              <span className="ca-tab-i">
+                <Icona nome={t.i} size={t.primario ? 22 : 21} />
+                {t.r === 'scadenze' && nAvvisi > 0 && <b className="ca-dot" role="img" aria-label={`${nAvvisi} da fare`} />}
+              </span>
+              <span className="ca-tab-l">{t.l}</span>
+            </a>
+            {t.sub?.map((x) => <a key={x.r} href={'#/' + x.r} className={'ca-tab-sub' + (sezione === x.r ? ' on' : '')} aria-current={sezione === x.r ? 'page' : undefined}>{x.l}</a>)}
+          </Fragment>
         ))}
+        <a href="#/impostazioni" className={'ca-tab-sub ca-tab-imp' + (['impostazioni', 'casa'].includes(sezione) ? ' on' : '')} aria-current={['impostazioni', 'casa'].includes(sezione) ? 'page' : undefined}><Icona nome="menu" size={17} /> Impostazioni</a>
       </nav>
       <div className="ca-main">
         {acc.invito && (

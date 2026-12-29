@@ -95,7 +95,14 @@ const GIORNO = 86400000;
 export const parseISO = (s) => (s ? new Date(s + (s.length === 10 ? 'T00:00:00' : '')) : null);
 export const giorniTra = (a, b) => Math.round((parseISO(b) - parseISO(a)) / GIORNO);
 export const oggiISO = () => new Date().toISOString().slice(0, 10);
-export const addGiorni = (iso, n) => new Date(parseISO(iso).getTime() + n * GIORNO).toISOString().slice(0, 10);
+// Conti sulle date in UTC: con la mezzanotte locale, in Italia toISOString torna al giorno prima.
+export const addGiorni = (iso, n) => new Date(Date.parse(iso.slice(0, 10) + 'T00:00:00Z') + n * GIORNO).toISOString().slice(0, 10);
+/** Stesso giorno n mesi dopo; se il mese è più corto, l'ultimo giorno (31 gennaio + 1 = 28 febbraio). */
+export function addMesi(iso, n) {
+  const [a, m, g] = iso.slice(0, 10).split('-').map(Number);
+  const ultimo = new Date(Date.UTC(a, m + n, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m - 1 + n, Math.min(g, ultimo))).toISOString().slice(0, 10);
+}
 
 /** Mesi coperti da un documento (minimo 1). */
 export function mesiCoperti(doc) {

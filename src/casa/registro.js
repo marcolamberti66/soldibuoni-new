@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Registro della casa: garanzie, manutenzioni, documenti, contatti.
 // Logica pura, senza React. Le date che ne derivano entrano nel
-// calendario e in Oggi (vedi calcolaScadenze in insights.js).
+// calendario e in Scadenze (vedi calcolaScadenze in insights.js).
 // ─────────────────────────────────────────────────────────────
 import { addGiorni, oggiISO, parseISO } from './model.js';
 

@@ -21,7 +21,6 @@ const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ot
 const dataIt = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 const num = (v) => { const x = parseNumero(v); return x == null || Number.isNaN(x) ? null : x; };
 
-export const SOTTO_AFFITTO = [['rendimento', 'Rendimento'], ['soggiorni', 'Soggiorni']];
 
 // ── Rendimento ──────────────────────────────────────────────
 export function Rendimento({ stato, vai, parametri }) {
