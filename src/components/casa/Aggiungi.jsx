@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { conta } from '../../casa/dispositivo.js';
-import { azioni, useEsempio } from '../../casa/store.js';
-import { CATEGORIE } from '../../casa/model.js';
+import { azioni, getStato, useEsempio } from '../../casa/store.js';
+import { CATEGORIE, dataBreve, eur } from '../../casa/model.js';
 import { Icona, Percorso } from './ui.jsx';
 import { SchedaDocumento, SchedaRicorrente } from './Documento.jsx';
 import { leggi } from '../../casa/lettura.js';
+import { ritiraFile, stessaBolletta, unisciBolletta } from '../../casa/contratto.js';
 import { useAccount } from '../../casa/sync.js';
 import Account from './Account.jsx';
 
@@ -25,7 +26,9 @@ export default function Aggiungi({ parametri, vai }) {
   const [mostraRif, setMostraRif] = useState(false);
   useEffect(() => { try { rif ? localStorage.setItem('sb_rif', rif) : localStorage.removeItem('sb_rif'); } catch {} }, [rif]);
   const inFile = useRef(null), inFoto = useRef(null);
+  const [aggiornaGia, setAggiornaGia] = useState(true); // la bolletta è già in casa: si aggiorna, non si aggiunge
   const inAvanzamento = useRef(false);
+  const daVoce = parametri.get('da') === 'voce' && CATEGORIE[preset] ? preset : null;
 
   // File arrivati da "Condividi → SoldiBuoni" (app installata): il service worker li ha messi in cache.
   useEffect(() => {
@@ -44,6 +47,9 @@ export default function Aggiungi({ parametri, vai }) {
       if (files.length) { conta('condivisione', files.length); elabora(files); }
     })().catch(() => {});
   }, []);
+
+  // File scelti dal riquadro "Il tuo contratto": si parte subito dalla lettura.
+  useEffect(() => { const f = ritiraFile(); if (f) elabora(f); }, []);
 
   async function elabora(files) {
     const lista = [...files].slice(0, 10);
@@ -90,14 +96,16 @@ export default function Aggiungi({ parametri, vai }) {
     azioni.salvaRicorrente(r);
     conta('spesa_letta', r.categoria);
   };
-  const conferma = (doc) => {
+  const conferma = (doc, gia) => {
     const { _file, ...pulito } = doc;
     if (pulito.fonte !== 'ai') conta('voce_manuale', pulito.categoria);
-    azioni.aggiungiDocumenti([pulito]);
+    if (gia) azioni.modificaDocumento(gia.id, unisciBolletta(gia, pulito));
+    else azioni.aggiungiDocumenti([pulito]);
     setSalvati((n) => n + 1);
     avanza();
   };
   const avanza = () => {
+    setAggiornaGia(true);
     if (coda.length <= 1) { setCoda([]); setFase('fatto'); }
     else setCoda(coda.slice(1));
   };
@@ -133,6 +141,7 @@ export default function Aggiungi({ parametri, vai }) {
 
   if (fase === 'revisione' && coda.length) {
     const d = coda[0];
+    const gia = !d._spesa && stessaBolletta(getStato().documenti, d);
     return (
       <section className="ca-page">
         <Testata
@@ -158,9 +167,15 @@ export default function Aggiungi({ parametri, vai }) {
                 if (!inAvanzamento.current) { inAvanzamento.current = true; setTimeout(() => { inAvanzamento.current = false; setSalvati((x) => x + 1); avanza(); }, 0); }
               }} />
             <button type="button" className="ca-link muted ca-spesa-salta" onClick={avanza}>Non mi interessa, salta</button>
-          </> : (
-            <SchedaDocumento key={coda.length + (d._file || '')} iniziale={d} compatta={d.fonte === 'ai'} onSalva={conferma} onScarta={avanza} etichettaSalva="Conferma" />
-          )}
+          </> : (<>
+            {gia && (
+              <label className="ca-check ca-gia">
+                <input type="checkbox" checked={aggiornaGia} onChange={(e) => setAggiornaGia(e.target.checked)} />
+                <span>È la bolletta da {eur(gia.importo, 2)} che hai già{gia.periodo_al ? `, periodo fino al ${dataBreve(gia.periodo_al)}` : ''}<br /><small className="ca-muted">Aggiorniamo quella, così la spesa non conta due volte. Se è un'altra bolletta togli la spunta.</small></span>
+              </label>
+            )}
+            <SchedaDocumento key={coda.length + (d._file || '')} iniziale={d} compatta={d.fonte === 'ai'} onSalva={(x) => conferma(x, aggiornaGia ? gia : null)} onScarta={avanza} etichettaSalva="Conferma" />
+          </>)}
         </div>
       </section>
     );
@@ -174,7 +189,8 @@ export default function Aggiungi({ parametri, vai }) {
           <p className="display ca-done-t">{salvati ? (salvati === 1 ? 'Aggiunto alla tua casa.' : `${salvati} voci aggiunte.`) : 'Nessuna voce salvata.'}</p>
           <div className="ca-done-act">
             <button className="btn btn-line" onClick={() => { setSalvati(0); setStato(null); setFase('scegli'); }}>Aggiungine un'altra</button>
-            <button className="btn btn-ink" onClick={() => vai('')}>{primo ? 'Apri la tua panoramica' : 'Vai alla panoramica'}</button>
+            {daVoce ? <button className="btn btn-ink" onClick={() => vai('voce/' + daVoce)}>Torna a {CATEGORIE[daVoce].label}</button>
+              : <button className="btn btn-ink" onClick={() => vai('')}>{primo ? 'Apri la tua panoramica' : 'Vai alla panoramica'}</button>}
           </div>
           {primo && <p className="ca-muted ca-done-n">Passo 3 di 3: la panoramica è la pagina da riaprire ogni settimana.</p>}
         </div>

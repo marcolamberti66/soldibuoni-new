@@ -1,22 +1,25 @@
 import { prossimaRicorrenza, calcolaAvvisi, calcolaScadenze } from '../../casa/insights.js';
 import { scadenzePrezzo } from '../../casa/pacchetti.js';
 import { Avviso, RigaScadenza } from './Panoramica.jsx';
-import { useMemo, useState } from 'react';
-import { azioni } from '../../casa/store.js';
+import { useMemo, useRef, useState } from 'react';
+import { azioni, useEsempio } from '../../casa/store.js';
 import {
   CATEGORIE, RIFERIMENTO_ARERA, FREQUENZE, costoMensile, consumoAnnuo, costoUnitarioPieno,
   mesiCoperti, dataDoc, eur, num, dataBreve, meseAnno, quotaInteressi, oggiISO, parseISO,
 } from '../../casa/model.js';
 import { Barre, Foglio, Icona, IconaCategoria } from './ui.jsx';
 import { RigaDocumento, SchedaDocumento, SchedaRicorrente } from './Documento.jsx';
+import { datiContratto, passaFile } from '../../casa/contratto.js';
 import { Testata } from './Aggiungi.jsx';
 import CondividiRisultato from './CondividiRisultato.jsx';
 
 const GUIDE = { luce: '/guida/bolletta-luce', gas: '/guida/bolletta-gas', internet: '/guida/internet-telefono', mobile: '/guida/internet-telefono' };
+const CON_CONTRATTO = ['luce', 'gas', 'internet', 'mobile'];
 
 export default function Voce({ cat, stato, vai }) {
   const c = CATEGORIE[cat] || CATEGORIE.altro;
   const [aperto, setAperto] = useState(null);
+  const [conDettagli, setConDettagli] = useState(false); // il foglio si apre già sui dati del contratto
   const [ricAperta, setRicAperta] = useState(null);
   const docs = useMemo(() => stato.documenti.filter((d) => d.categoria === cat).sort((a, b) => (dataDoc(b) || '').localeCompare(dataDoc(a) || '')), [stato, cat]);
   const ric = stato.ricorrenti.filter((r) => r.categoria === cat);
@@ -105,23 +108,7 @@ export default function Voce({ cat, stato, vai }) {
         </div>
       )}
 
-      {ultimo && (cat === 'luce' || cat === 'gas' || cat === 'internet' || cat === 'mobile') && (
-        <div className="ca-card">
-          <h2 className="ca-h3">Il tuo contratto</h2>
-          <dl className="ca-dl">
-            <div><dt>Fornitore</dt><dd>{ultimo.fornitore || '—'}</dd></div>
-            {ultimo.tipo_prezzo && <div><dt>Prezzo</dt><dd>{ultimo.tipo_prezzo}</dd></div>}
-            {ultimo.prezzo_materia && <div><dt>Componente energia</dt><dd className="num">{num(ultimo.prezzo_materia, 4)} €/{c.unita}</dd></div>}
-            {ultimo.quota_fissa_mese != null && <div><dt>Quota fissa</dt><dd className="num">{eur(ultimo.quota_fissa_mese, 2)}/mese</dd></div>}
-            {ultimo.potenza_kw && <div><dt>Potenza impegnata</dt><dd className="num">{num(ultimo.potenza_kw, 1)} kW</dd></div>}
-            {ultimo.canone_mensile && <div><dt>Canone</dt><dd className="num">{eur(ultimo.canone_mensile, 2)}/mese</dd></div>}
-            <div><dt>{cat === 'internet' || cat === 'mobile' ? 'Fine promozione' : 'Condizioni valide fino al'}</dt><dd>{ultimo.fine_condizioni ? dataBreve(ultimo.fine_condizioni) : 'non indicato'}</dd></div>
-            <div><dt>Pagamento</dt><dd>{ultimo.domiciliazione ? 'addebito automatico' : 'manuale'}</dd></div>
-          </dl>
-          {GUIDE[cat] && <a className="ca-link" href={GUIDE[cat]}>Come leggere questa bolletta →</a>}
-          {(cat === 'luce' || cat === 'gas') && <div className="cr-voce"><CondividiRisultato d={ultimo} origine="app" className="btn btn-line btn-sm" /></div>}
-        </div>
-      )}
+      {CON_CONTRATTO.includes(cat) && <PannelloContratto cat={cat} stato={stato} ric={ric} vai={vai} onModifica={(d) => { setAperto(d.id); setConDettagli(true); }} />}
 
       {ric.length > 0 && (
         <>
@@ -144,7 +131,7 @@ export default function Voce({ cat, stato, vai }) {
         <button className="ca-link" onClick={() => vai('aggiungi?cat=' + cat)}>+ Aggiungi</button>
       </div>
       {docs.length ? (
-        <div className="ca-card flush ca-list">{docs.map((d) => <RigaDocumento key={d.id} d={d} onApri={() => setAperto(d.id)} />)}</div>
+        <div className="ca-card flush ca-list">{docs.map((d) => <RigaDocumento key={d.id} d={d} onApri={() => { setAperto(d.id); setConDettagli(false); }} />)}</div>
       ) : (
         <div className="ca-card ca-empty-s">Nessuna bolletta {c.label.toLowerCase()} ancora.</div>
       )}
@@ -153,7 +140,7 @@ export default function Voce({ cat, stato, vai }) {
 
       <Foglio aperto={!!doc} onChiudi={() => setAperto(null)} titolo="Modifica documento">
         {doc && <>
-          <SchedaDocumento key={doc.id} iniziale={doc} onSalva={(x) => { azioni.modificaDocumento(doc.id, x); setAperto(null); }} />
+          <SchedaDocumento key={doc.id} iniziale={doc} conDettagli={conDettagli} onSalva={(x) => { azioni.modificaDocumento(doc.id, x); setAperto(null); }} />
           <div className="ca-sheet-extra">
             <label className="ca-check"><input type="checkbox" checked={!!doc.pagato} onChange={(e) => azioni.modificaDocumento(doc.id, { pagato: e.target.checked })} /><span>Già pagata</span></label>
             <button className="ca-link danger" onClick={() => { if (confirm('Eliminare questo documento?')) { azioni.eliminaDocumento(doc.id); setAperto(null); } }}>Elimina documento</button>
@@ -170,6 +157,64 @@ export default function Voce({ cat, stato, vai }) {
 function mesiTra(a, b) {
   const x = parseISO(a), y = parseISO(b);
   return (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth());
+}
+
+/** Il contratto ricavato da tutte le bollette; se manca qualcosa, si carica una bolletta da qui. */
+function PannelloContratto({ cat, stato, ric, vai, onModifica }) {
+  const c = CATEGORIE[cat];
+  const esempio = useEsempio();
+  const inFile = useRef(null);
+  const k = useMemo(() => datiContratto(stato.documenti, cat), [stato, cat]);
+  const tlc = cat === 'internet' || cat === 'mobile';
+  const fissa = ric.find((r) => r.attiva !== false && r.domiciliazione);
+  const addebito = k.domiciliazione ? k.domiciliazione.valore : fissa ? true : null;
+  const da = (campo) => campo?.precedente && <small className="ca-dl-da">dalla bolletta del {dataBreve(dataDoc(campo.doc))}</small>;
+
+  const nomeFine = tlc ? 'la fine della promozione' : 'la scadenza delle condizioni';
+  const mancano = [!k.fornitore && 'il fornitore', !k.fine && nomeFine].filter(Boolean);
+  const letta = k.ultimo?.fonte === 'ai';
+  const invito = !k.ultimo ? 'Carica una bolletta e questo riquadro si compila da solo.'
+    : mancano.length && letta ? `Nell'ultima bolletta non abbiamo trovato ${mancano.join(' e ')}. Puoi caricarne un'altra o scrivere i dati a mano, copiandoli dal contratto.`
+    : mancano.length ? `${mancano.length > 1 ? 'Mancano' : 'Manca'} ${mancano.join(' e ')}. Carica una bolletta recente: se il dato c'è, lo aggiungiamo qui.`
+    : k.scaduta ? `${tlc ? 'La promozione è finita' : 'Le condizioni sono scadute'} il ${dataBreve(k.fine.valore)}. ${(dataDoc(k.ultimo) || '') > k.fine.valore ? "L'ultima bolletta non riporta la nuova data: la trovi nella comunicazione di rinnovo del fornitore." : 'Carica una bolletta successiva per aggiornare i dati.'}`
+    : null;
+  const scegli = () => (esempio ? vai('aggiungi?cat=' + cat) : inFile.current.click());
+  const caricati = (e) => {
+    if (!e.target.files.length) return;
+    passaFile([...e.target.files]);
+    vai('aggiungi?cat=' + cat + '&da=voce');
+  };
+
+  return (
+    <div className="ca-card">
+      <h2 className="ca-h3">Il tuo contratto</h2>
+      {(k.ultimo || fissa) && (
+        <dl className="ca-dl">
+          <div><dt>Fornitore</dt><dd>{k.fornitore?.valore || 'non indicato'}{da(k.fornitore)}</dd></div>
+          {k.tipo && <div><dt>Prezzo</dt><dd>{k.tipo.valore}{da(k.tipo)}</dd></div>}
+          {k.prezzo && <div><dt>Componente energia</dt><dd className="num">{num(k.prezzo.valore, 4)} €/{c.unita}{da(k.prezzo)}</dd></div>}
+          {k.quota && <div><dt>Quota fissa</dt><dd className="num">{eur(k.quota.valore, 2)}/mese{da(k.quota)}</dd></div>}
+          {k.potenza && <div><dt>Potenza impegnata</dt><dd className="num">{num(k.potenza.valore, 1)} kW{da(k.potenza)}</dd></div>}
+          {k.canone && <div><dt>Canone</dt><dd className="num">{eur(k.canone.valore, 2)}/mese{da(k.canone)}</dd></div>}
+          <div><dt>{tlc ? 'Fine promozione' : 'Condizioni valide fino al'}</dt><dd>{k.fine ? dataBreve(k.fine.valore) + (k.scaduta ? (tlc ? ' (finita)' : ' (scadute)') : '') : 'non indicato'}{da(k.fine)}</dd></div>
+          <div><dt>Pagamento</dt><dd>{addebito == null ? 'non indicato' : addebito ? 'addebito automatico' : 'manuale'}{da(k.domiciliazione)}</dd></div>
+        </dl>
+      )}
+      {invito && (
+        <div className="ca-contratto-carica">
+          <p>{invito}</p>
+          <div className="ca-contratto-btns">
+            <button className="btn btn-ink btn-sm" onClick={scegli}><Icona nome="upload" size={16} /> Carica una bolletta</button>
+            {k.ultimo && <button className="ca-link" onClick={() => onModifica(k.ultimo)}>Scrivi i dati a mano</button>}
+          </div>
+          <input ref={inFile} type="file" accept="application/pdf,image/*" multiple hidden aria-label="Carica una bolletta" onChange={caricati} />
+          {!esempio && <p className="ca-muted small">Non salviamo il file: lo legge un servizio di AI (Anthropic), che di norma lo cancella entro 30 giorni. Prima di caricarlo puoi coprire nome, indirizzo e {cat === 'luce' ? 'codice POD' : cat === 'gas' ? 'codice PDR' : 'codice cliente'}.</p>}
+        </div>
+      )}
+      {GUIDE[cat] && <a className="ca-link" href={GUIDE[cat]}>Come leggere questa bolletta →</a>}
+      {k.ultimo && !tlc && <div className="cr-voce"><CondividiRisultato d={k.ultimo} origine="app" className="btn btn-line btn-sm" /></div>}
+    </div>
+  );
 }
 
 function PannelloMutuo({ r, onModifica, vai }) {

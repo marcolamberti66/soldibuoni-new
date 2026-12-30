@@ -162,6 +162,12 @@
 .ca-dl dt { font-size: 12.5px; color: var(--ink-3); }
 .ca-dl dd { color: var(--ink); text-transform: none; }
 .ca-dl dd::first-letter { text-transform: uppercase; }
+.ca-dl-da { display: block; font-family: var(--f-ui); font-size: 12px; letter-spacing: 0; color: var(--ink-3); }
+.ca-contratto-carica { border-top: 1px solid var(--line); padding-top: 16px; margin-bottom: 18px; display: grid; gap: 12px; }
+.ca-h3 + .ca-contratto-carica { border-top: 0; padding-top: 0; }
+.ca-contratto-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.ca-gia { align-items: flex-start; padding: 12px 14px; margin-bottom: 16px; border-radius: var(--r); background: var(--paper-2); }
+.ca-gia input { flex-shrink: 0; }
 
 /* grafico barre */
 .ca-bars { display: flex; align-items: flex-end; gap: 10px; }

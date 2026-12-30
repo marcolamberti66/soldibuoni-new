@@ -5,12 +5,12 @@ import { Campo, Icona, IconaCategoria } from './ui.jsx';
 const CATS_BOLLETTA = ORDINE.filter((c) => CATEGORIE[c].bolletta || c === 'altro');
 
 /** Modulo di revisione/modifica di un documento (estratto o manuale). */
-export function SchedaDocumento({ iniziale, onSalva, onScarta, etichettaSalva = 'Salva', compatta = false }) {
+export function SchedaDocumento({ iniziale, onSalva, onScarta, etichettaSalva = 'Salva', compatta = false, conDettagli = false }) {
   const [d, setD] = useState(iniziale);
   // I dettagli servono solo al controllo della bolletta: chiusi di default, aperti se c'è già qualcosa da rivedere.
   const CAMPI_EXTRA = ['consumo', 'canone_mensile', 'offerta', 'fine_condizioni', 'prezzo_materia', 'tipo_prezzo', 'quota_fissa_mese', 'potenza_kw', 'consumi_stimati', 'conguaglio'];
   const compilati = CAMPI_EXTRA.filter((k) => iniziale[k] != null && iniziale[k] !== '' && iniziale[k] !== false).length;
-  const [dettagli, setDettagli] = useState(false);
+  const [dettagli, setDettagli] = useState(conDettagli);
   const set = (k) => (e) => {
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setD((x) => ({ ...x, [k]: v === '' ? null : v }));
