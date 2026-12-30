@@ -616,6 +616,7 @@
 .ca-acc-in-t { font-size: clamp(34px, 4.6vw, 56px); line-height: 1; margin: 12px 0 0; text-wrap: balance; }
 .ca-acc-in-es { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
 .ca-acc-in-es p { margin: 0; }
+.ca-acc-in-es .btn { flex-shrink: 0; white-space: nowrap; }
 .ca-acc-in-es b { color: var(--ink); font-weight: 600; }
 .ca-acc-in-casa .ca-link { margin-top: 12px; }
 .ca-acc-in-t em { color: var(--brass); display: inline-block; }
