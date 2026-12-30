@@ -61,7 +61,7 @@ export function checklistTrasloco(stato) {
     { id: 'tari', fase: 'Nuova casa', t: 'Dichiarazione TARI al Comune', d: 'Va presentata entro il 30 giugno dell\'anno successivo all\'ingresso, salvo termini più brevi del regolamento comunale. Comunica anche la cessazione per la casa che lasci.', link: '/guida/tari' },
     { id: 'canone', fase: 'Nuova casa', t: 'Canone TV: controlla su quale bolletta della luce arriva', d: 'Si paga una volta per famiglia anagrafica, nella bolletta della luce residenziale. Se in famiglia ci sono più contratti, puoi indicare quale usare.', link: '/guida/canone-rai-bolletta' },
     { id: 'internet', fase: 'Nuova casa', t: 'Internet: trasloco della linea o nuovo contratto', d: 'Chiedi all\'operatore se la tua offerta è disponibile al nuovo indirizzo e con quali costi. Se non lo è, il recesso segue le condizioni del contratto.', link: '/guida/internet-telefono' },
-    { id: 'app', fase: 'Dopo', t: 'Aggiorna La tua casa', d: 'Cambia città e metri quadri nel profilo e carica la prima bolletta di ogni fornitura nuova: i confronti ripartono da lì.' },
+    { id: 'app', fase: 'Dopo', t: 'Aggiorna la casa in SoldiBuoni', d: 'Cambia città e metri quadri nel profilo e carica la prima bolletta di ogni fornitura nuova: i confronti ripartono da lì.' },
   ];
   return lista;
 }

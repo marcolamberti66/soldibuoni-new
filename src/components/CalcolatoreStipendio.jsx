@@ -329,7 +329,7 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
             Quanto di questo stipendio può andare alla casa
           </h4>
           <p style={{ fontSize: 13, color: '#6f6a5e', margin: 0, lineHeight: 1.5 }}>
-            Con una regola prudente del 30% del netto mensile, per affitto o rata restano circa <strong>{formatEuro(risultati.quotaCasa)} al mese</strong>. Poi ci sono bollette, condominio e TARI: in La tua casa vedi quanto ti costa davvero la casa, voce per voce. Gratis, senza pubblicità.
+            Con una regola prudente del 30% del netto mensile, per affitto o rata restano circa <strong>{formatEuro(risultati.quotaCasa)} al mese</strong>. Poi ci sono bollette, condominio e TARI: nell'app SoldiBuoni vedi quanto ti costa davvero la casa, voce per voce. Gratis, senza pubblicità.
           </p>
           <p style={{ fontSize: 13, margin: '8px 0 0' }}>
             <a href="/mutuo" style={{ color: themeColor, fontWeight: 700 }}>Calcola la rata del mutuo</a> · <a href="/#stima" style={{ color: themeColor, fontWeight: 700 }}>Stima i costi della casa nel tuo comune</a>
@@ -342,7 +342,7 @@ export function CalcolatoreStipendio({ color = '#2c5a43' }) {
           textDecoration: 'none', whiteSpace: 'nowrap',
           boxShadow: `0 6px 16px -4px ${themeColor}60`
         }}>
-          Apri La tua casa →
+          Crea la tua casa →
         </a>
       </div>
 

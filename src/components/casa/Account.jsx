@@ -20,10 +20,10 @@ export default function Account({ variante } = {}) {
   if (!acc.utente) {
     return (
       <div className="ca-card ca-acc">
-        <p className="ca-acc-k">{variante === 'rientro' ? 'Bentornato' : variante === 'invito' ? 'Ultimo passo' : variante === 'accesso' ? 'Entra' : 'Account'}</p>
-        <h3 className="ca-acc-t">{variante === 'rientro' ? 'Ritrova la tua casa.' : variante === 'invito' ? 'Entra con la tua email.' : variante === 'accesso' ? 'Crea la tua casa o ritrovala.' : 'Salva la tua casa nell\'account.'}</h3>
+        <p className="ca-acc-k">{variante === 'rientro' ? 'Bentornato' : variante === 'invito' ? 'Ultimo passo' : variante === 'accesso' ? 'Si parte da qui' : 'Account'}</p>
+        <h3 className="ca-acc-t">{variante === 'rientro' ? 'Ritrova la tua casa.' : variante === 'invito' ? 'Entra con la tua email.' : variante === 'accesso' ? 'Scrivi la tua email.' : 'Salva la tua casa nell\'account.'}</h3>
         <p className="ca-muted">{variante === 'accesso'
-          ? 'Scrivi la tua email: ti mandiamo un codice di 6 cifre. Se hai già un account ritrovi i tuoi dati, altrimenti ne creiamo uno.'
+          ? 'Ti mandiamo un codice di 6 cifre. Lo inserisci e crei la tua casa, con le tue spese. Se ti sei già registrato, ritrovi i tuoi dati.'
           : variante === 'rientro'
           ? 'Scrivi l\'email con cui ti sei registrato: ti mandiamo un link, lo apri e i tuoi dati compaiono qui.'
           : variante === 'invito'
@@ -54,7 +54,7 @@ export default function Account({ variante } = {}) {
             catch (err) { setMsg(/rate|limit/i.test(err.message) ? 'Troppe richieste ravvicinate: riprova tra qualche minuto.' : 'Invio non riuscito: controlla l\'indirizzo e riprova.'); }
             finally { setOccupato(false); }
           }}>
-            <input type="email" required autoComplete="email" inputMode="email" placeholder="nome@email.it" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
+            <input type="email" required autoComplete="email" inputMode="email" id={variante === 'accesso' ? 'ca-email' : undefined} placeholder="nome@email.it" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
             <button className="btn btn-ink" disabled={occupato}>{occupato ? 'Invio…' : variante === 'accesso' ? 'Continua' : 'Mandami il codice'}</button>
           </form>
         )}

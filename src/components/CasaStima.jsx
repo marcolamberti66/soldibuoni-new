@@ -71,7 +71,7 @@ export default function CasaStima() {
         return { id, ...TESTI.gas, label: nel ? 'Gas, nel condominio' : 'Niente gas', noto: false, vuoto: true,
           nota: nel ? 'Con il riscaldamento centralizzato il gas lo paghi nelle rate del condominio.' : 'Con la pompa di calore il riscaldamento pesa sulla luce.' };
       }
-      return { id, ...TESTI[id], noto: false, nota: 'Non c\'è un dato pubblico affidabile per la tua città: la cifra la metti tu, o la leggo dal tuo documento, in La tua casa.' };
+      return { id, ...TESTI[id], noto: false, nota: 'Non c\'è un dato pubblico affidabile per la tua città: la cifra la metti tu, o la leggo dal tuo documento, nell\'app.' };
     });
   }, [st, q.riscaldamento]);
 
@@ -90,6 +90,14 @@ export default function CasaStima() {
             {fond.eur > 0 && <> · {q.modo === 'mutuo' ? 'rata media del mutuo' : 'affitto medio'}: <b>{eur(fond.eur)} €</b></>}
           </p>
           <p className="cs-det2">Più internet, acqua e condominio, tratteggiati nella casa: quelli sono solo tuoi.</p>
+        </div>
+        <div className="cs-azioni">
+          <a href="/casa" className="btn btn-ink btn-lg">Crea la tua casa <span aria-hidden="true">→</span></a>
+          <button type="button" className="btn btn-line btn-lg cs-scarica" data-app-apri="home">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+            Scarica l'app
+          </button>
+          <p>Si parte dall'email. L'app è gratuita, per iPhone, Android e computer.</p>
         </div>
         <form className="cs-q" onSubmit={(e) => e.preventDefault()} aria-label="La tua casa">
           <label className="cs-f cs-f-c">
@@ -110,8 +118,7 @@ export default function CasaStima() {
             </div>
           </fieldset>
         </form>
-        <a href="/casa" className="btn btn-ink btn-lg cs-cta">Crea la tua casa, con le tue cifre <span aria-hidden="true">→</span></a>
-      </div>
+              </div>
 
       <figure className={'tav' + (attivo ? ' scelto' : '') + (sera ? ' sera' : '')} data-modo={q.modo}>
         <div className="tav-top">
@@ -150,7 +157,7 @@ export default function CasaStima() {
               <p className="tav-noi"><span>In SoldiBuoni</span><span>{scelto.noi}</span></p>
               {scelto.noto || scelto.vuoto
                 ? <a className="tav-link" href={scelto.guida}>Guida: {scelto.g}</a>
-                : <a className="tav-link" href="/casa">Metti la tua cifra in La tua casa →</a>}
+                : <a className="tav-link" href="/casa">Crea la tua casa con la tua cifra →</a>}
             </div>
           )}
         </div>

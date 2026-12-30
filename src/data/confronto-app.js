@@ -1,4 +1,4 @@
-// Quando basta un'altra app e quando serve La tua casa (pagina /app-spese-casa).
+// Quando basta un'altra app e quando serve SoldiBuoni (pagina /app-spese-casa).
 // Le informazioni su Splitwise vengono dalle sue pagine ufficiali: rileggerle quando si aggiorna `letto`.
 export const letto = '30 dicembre 2026';
 export const fontiConfronto = [
@@ -14,16 +14,16 @@ export const confronto = [
   {
     serve: 'Registrare tutte le spese personali, dal supermercato al tempo libero',
     scelta: 'Un\'app di budget',
-    perche: 'Serve a dividere le uscite in categorie e a fissare un tetto per ognuna. La tua casa parte dalle spese dell\'abitazione e non divide in categorie le altre.',
+    perche: 'Divide le uscite in categorie e permette di fissare un tetto per ognuna. SoldiBuoni non lo fa: segue solo la casa.',
   },
   {
     serve: 'Segnare poche voci una volta al mese',
     scelta: 'Un foglio di calcolo',
-    perche: 'Il file resta tuo e lo organizzi come vuoi. Importi e scadenze si scrivono a mano.',
+    perche: 'Non serve un account e lo organizzi come vuoi. Importi e scadenze li scrivi tu.',
   },
   {
     serve: 'Seguire bollette, condominio, mutuo o affitto e scadenze',
-    scelta: 'La tua casa',
-    perche: 'Legge gli importi e le date dai documenti e avvisa prima delle scadenze. Serve un account con l\'email e l\'app non è su App Store e Google Play.',
+    scelta: 'SoldiBuoni',
+    perche: 'Legge importi e date dai documenti e ti avvisa prima delle scadenze. Serve un account con l\'email. Si installa dal browser, perché non è su App Store e Google Play.',
   },
 ];

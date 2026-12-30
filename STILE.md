@@ -17,6 +17,10 @@ Regole per guide, pagine e testi dell'app. Valgono per tutto quello che si pubbl
 - Si parla al lettore con il "tu". Il sito parla come "noi" solo quando descrive cosa fa SoldiBuoni.
 - Niente consigli d'acquisto, nessun fornitore nominato come migliore.
 
+## Nomi
+
+- Il sito e l'app si chiamano SoldiBuoni. "La tua casa" non è il nome dell'app: indica solo la pagina personale, compilata con i dati di chi la usa. Per l'invito si scrive "Crea la tua casa".
+
 ## Numeri e fonti
 
 - Ogni numero che non è un nostro calcolo ha una fonte primaria: ARERA, ISTAT, Agenzia delle Entrate, Dipartimento delle Finanze, Gazzetta Ufficiale, BCE, Cittadinanzattiva. Le fonti secondarie (comparatori, giornali) solo se il dato esiste solo lì, e si scrive cosa misurano (per esempio "media di quattro offerte simulate su Facile.it").

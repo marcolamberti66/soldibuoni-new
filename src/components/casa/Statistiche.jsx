@@ -129,7 +129,7 @@ export default function Statistiche() {
   }, [visite]);
 
   if (stato === 'carico') return <div className="st-vuoto" aria-busy="true">Carico…</div>;
-  if (stato === 'anonimo') return <div className="st-vuoto"><p>Accedi prima da <a href="/casa#/casa">La tua casa</a> con l'account del proprietario, poi torna qui.</p></div>;
+  if (stato === 'anonimo') return <div className="st-vuoto"><p>Accedi prima da <a href="/casa#/casa">SoldiBuoni</a> con l'account del proprietario, poi torna qui.</p></div>;
   if (stato === 'negato') return <div className="st-vuoto"><p>Questo account non è abilitato a vedere le statistiche.</p></div>;
   if (stato === 'errore') return <div className="st-vuoto"><p>Lettura non riuscita. Controlla che la migrazione 2 sia stata eseguita su Supabase.</p></div>;
 

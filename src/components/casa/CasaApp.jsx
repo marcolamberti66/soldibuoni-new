@@ -195,9 +195,9 @@ export default function CasaApp() {
       </div>
       {esempio && (
         <aside className="ca-esempio" role="status">
-          <p><b>Casa di esempio.</b> Numeri inventati per mostrarti l'app: non salviamo niente.</p>
+          <p><b>Questa è una casa di esempio,</b> con numeri inventati. Per creare la tua basta l'email.</p>
           <div>
-            <button className="btn ca-sm" onClick={() => { esciEsempio(); location.hash = '#/'; window.scrollTo(0, 0); }}>Crea la tua casa</button>
+            <button className="btn ca-sm" onClick={() => { esciEsempio(); location.hash = '#/'; window.scrollTo(0, 0); setTimeout(() => document.getElementById('ca-email')?.focus({ preventScroll: true }), 80); }}>Crea la tua casa</button>
           </div>
         </aside>
       )}
