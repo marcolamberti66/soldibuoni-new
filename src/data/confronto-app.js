@@ -1,9 +1,10 @@
 // Quando basta un'altra app e quando serve SoldiBuoni (pagina /app-spese-casa).
-// Le informazioni su Splitwise vengono dalle sue pagine ufficiali: rileggerle quando si aggiorna `letto`.
+// Le informazioni su Splitwise e Wallet vengono dalle loro pagine ufficiali: rileggerle quando si aggiorna `letto`.
 export const letto = '30 dicembre 2026';
 export const fontiConfronto = [
   ['Splitwise, funzioni gratuite e Pro', 'https://www.splitwise.com/'],
   ['Splitwise, cosa comprende Pro', 'https://kb.splitwise.com/pro/what-is-splitwise-pro'],
+  ['Wallet, versione gratuita e Premium', 'https://budgetbakers.com/en/products/wallet/'],
 ];
 export const confronto = [
   {
