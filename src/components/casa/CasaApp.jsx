@@ -197,7 +197,7 @@ export default function CasaApp() {
       </div>
       {esempio && (
         <aside className="ca-esempio" role="status">
-          <p><b>Questa è una casa di esempio.</b> Per creare la tua scrivi l'email.</p>
+          <p><b>Casa di esempio.</b> Per creare la tua scrivi l'email.</p>
           <form onSubmit={(e) => {
             e.preventDefault();
             setEmailEsempio(new FormData(e.currentTarget).get('email').trim());

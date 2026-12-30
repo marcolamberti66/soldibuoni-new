@@ -813,7 +813,7 @@
 .ca-esempio input { flex: 1; min-width: 0; width: 190px; height: 44px; border: 1px solid var(--paper); border-radius: 999px; padding: 0 16px; font: inherit; font-size: 16px; background: transparent; color: var(--paper); }
 .ca-esempio input::placeholder { color: var(--paper); opacity: .7; }
 .ca-esempio input:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-@media (max-width: 640px) { .ca-esempio { flex-direction: column; align-items: stretch; gap: 8px; } }
+@media (max-width: 640px) { .ca-esempio { flex-direction: column; align-items: stretch; gap: 6px; padding: 9px 12px 10px; } .ca-esempio p { font-size: 13px; padding-left: 4px; } .ca-esempio input, .ca-esempio .btn { height: 42px; min-height: 0; } }
 .ca-esempio .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); white-space: nowrap; }
 .ca:has(.ca-esempio) .ca-main { padding-bottom: calc(var(--tab-h) + 130px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .ca-esempio { left: auto; right: 24px; bottom: 20px; max-width: 620px; } }
