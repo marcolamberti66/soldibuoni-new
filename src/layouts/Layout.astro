@@ -111,8 +111,12 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
           }
         } catch (e) { fonte = 'altro'; }
         // Link dei calendari delle scadenze e altri link nostri marcati con ?da=: solo etichette fisse.
-        var da = new URLSearchParams(location.search).get('da');
+        var parametri = new URLSearchParams(location.search);
+        var da = parametri.get('da');
         if (fonte === 'diretto' && da && /^[a-z-]{2,20}$/.test(da)) fonte = da;
+        // ChatGPT marca i link con utm_source=chatgpt.com: senza provenienza (per esempio dalla sua app)
+        // la visita finirebbe tra le dirette.
+        if (fonte === 'diretto' && parametri.get('utm_source') === 'chatgpt.com') fonte = 'chatgpt.com';
         fetch(sbUrl + '/rest/v1/visite', { method: 'POST', keepalive: true,
           headers: { apikey: sbKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({ pagina: String(pagina).slice(0, 120), fonte: fonte.slice(0, 60) }) }).catch(function () {});
