@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useCasa, azioni, prendiInAttesa, ciSonoInAttesa, useEsempio, entraEsempio, esciEsempio } from '../../casa/store.js';
 import { casaEsempio } from '../../casa/esempio.js';
-import { conta } from '../../casa/dispositivo.js';
+import { conta, prendiPassaggio } from '../../casa/dispositivo.js';
 import { avviaSync, useAccount, usaInvito, invitoInAttesa, ricordaInvito, chiudiAvvisoInvito, origineInvito, ricordaOrigineInvito } from '../../casa/sync.js';
 import { InvitoCasa } from './Condivisa.jsx';
 import { useApertura } from '../../casa/dispositivo.js';
@@ -95,6 +95,8 @@ export default function CasaApp() {
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
       usaInvito(codice);
     }
+    const portato = prendiPassaggio(); // primo avvio dalla Home dell'iPhone
+    if (portato && !codice) ricordaInvito(portato);
     setInvito(invitoInAttesa());
     setPronto(true);
     avviaSync();

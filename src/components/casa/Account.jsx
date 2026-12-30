@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount, inviaLink, verificaCodice, esci, leggiNotifiche, impostaNotifiche, emailDiProva, eliminaAccount } from '../../casa/sync.js';
+import { ambiente, emailNota, codiceChiesto, ricordaCodice } from '../../casa/dispositivo.js';
 import { azioni } from '../../casa/store.js';
 import { Icona } from './ui.jsx';
 import { TestaEmail, CampoEmail } from './RiquadroEmail.jsx';
@@ -8,8 +9,10 @@ import { TestaEmail, CampoEmail } from './RiquadroEmail.jsx';
  *  onEntrato: fuori dall'app (home), cosa fare quando il codice è giusto. */
 export default function Account({ variante, emailIniziale = '', onEmailUsata, onEntrato } = {}) {
   const acc = useAccount();
-  const [email, setEmail] = useState(emailIniziale);
-  const [fase, setFase] = useState('modulo'); // modulo | inviato
+  const [chiesto] = useState(() => (emailIniziale ? null : codiceChiesto()));
+  const [email, setEmail] = useState(() => emailIniziale || chiesto || emailNota());
+  const [fase, setFase] = useState(chiesto ? 'inviato' : 'modulo');
+  const installata = ambiente().standalone; // modulo | inviato
   const [msg, setMsg] = useState(null);
   const [notif, setNotif] = useState(null);
   const [occupato, setOccupato] = useState(false);
@@ -21,7 +24,7 @@ export default function Account({ variante, emailIniziale = '', onEmailUsata, on
 
   async function manda() {
     setMsg(null); setOccupato(true);
-    try { await inviaLink(email.trim()); setFase('inviato'); }
+    try { await inviaLink(email.trim()); ricordaCodice(email.trim()); setFase('inviato'); }
     catch (err) { setMsg(/rate|limit/i.test(err.message) ? 'Troppe richieste ravvicinate: riprova tra qualche minuto.' : 'Invio non riuscito: controlla l\'indirizzo e riprova.'); }
     finally { setOccupato(false); }
   }
@@ -32,12 +35,12 @@ export default function Account({ variante, emailIniziale = '', onEmailUsata, on
   if (!acc.utente) {
     return (
       <div className="ca-card ca-acc">
-        <TestaEmail variante={variante} />
+        <TestaEmail variante={variante === 'accesso' && installata ? 'installata' : variante} />
         {fase === 'inviato' ? (
           <>
             <div className="ca-acc-ok">
               <Icona nome="ok" size={18} />
-              <span>Abbiamo scritto a <strong>{email}</strong>. Inserisci qui il codice che trovi nell'email, oppure apri il link. Non arriva? Guarda nello spam.</span>
+              <span>Abbiamo scritto a <strong>{email}</strong>. {installata ? 'Copia il codice dall\'email e scrivilo qui. Il link nell\'email apre il browser, non questa app.' : 'Inserisci qui il codice che trovi nell\'email, oppure apri il link.'} Non arriva? Guarda nello spam.</span>
             </div>
             <form className="ca-acc-code" onSubmit={async (e) => {
               e.preventDefault(); setMsg(null); setOccupato(true);
@@ -49,7 +52,7 @@ export default function Account({ variante, emailIniziale = '', onEmailUsata, on
                 onChange={(e) => setCodice(e.target.value.replace(/\D/g, ''))} aria-label="Codice di accesso" />
               <button className="btn btn-ink" disabled={occupato || codice.length < 6}>{occupato ? 'Verifica…' : 'Entra'}</button>
             </form>
-            <button className="ca-link muted ca-acc-again" onClick={() => { setFase('modulo'); setCodice(''); setMsg(null); }}>Usa un'altra email o richiedi un nuovo codice</button>
+            <button className="ca-link muted ca-acc-again" onClick={() => { ricordaCodice(null); setFase('modulo'); setCodice(''); setMsg(null); }}>Usa un'altra email o richiedi un nuovo codice</button>
           </>
         ) : (
           <CampoEmail variante={variante} email={email} setEmail={setEmail} onInvio={manda} occupato={occupato} />

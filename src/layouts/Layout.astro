@@ -5,11 +5,11 @@ import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '../styles/tokens.css';
 import QRCode from 'qrcode';
 
-interface Props { title: string; description?: string; app?: boolean; ogImage?: string; schema?: object[]; noindex?: boolean; tipo?: string; }
+interface Props { title: string; description?: string; app?: boolean; banda?: boolean; ogImage?: string; schema?: object[]; noindex?: boolean; tipo?: string; }
 const {
   title,
   description = 'Tutti i costi della tua casa in un posto solo: carichi la bolletta, SoldiBuoni la legge, la archivia e ti avvisa quando qualcosa cambia.',
-  app = false, ogImage = '/og.png', schema = [], noindex = false, tipo = 'website',
+  app = false, banda = false, ogImage = '/og.png', schema = [], noindex = false, tipo = 'website',
 } = Astro.props;
 // Percorso pulito: niente .html, niente /index, niente barra finale (tranne la home).
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/';
@@ -33,6 +33,15 @@ const navMobile = [
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 // QR per aprire l'app dal telefono (generato in fase di build, nessuna richiesta esterna).
 const qr = await QRCode.toString('https://soldibuoni.it/casa?origine=qr', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#17150f', light: '#0000' } });
+// Simboli della guida "Scarica l'app": disegnati come i tasti di iOS.
+const ico = (d: string) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="app-glifo"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const icoCondividi = ico('<path d="M12 14.5V3.5M8.5 7 12 3.5 15.5 7"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/>');
+const icoMenu = ico('<path d="M4 7h16M4 12h16M4 17h10"/>');
+const icoPunti = ico('<path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/>');
+const icoAggiungi = ico('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>');
+const icoGiu = ico('<circle cx="12" cy="12" r="9"/><path d="M8.5 10.5 12 14l3.5-3.5"/>');
+const icoSchede = ico('<rect x="8" y="4" width="12" height="12" rx="2.5"/><path d="M16 19.5H7A2.5 2.5 0 0 1 4.500 17V8"/>');
+const icoLibro = ico('<path d="M12 6.500C10 5 7 5 4 5.500v12.500c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V5.500c-3-.5-6-.5-8 1ZM12 6.500V19"/>');
 const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.3" r=".9" fill="currentColor"/></svg>';
 ---
 <!DOCTYPE html>
@@ -144,6 +153,45 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
 </head>
 <body class:list={['site', { 'is-app': app }]}>
   <a class="skip" href="#main">Vai al contenuto</a>
+  <script is:inline>
+    // Dispositivo e browser, una volta sola per la striscia qui sotto, la guida e l'app.
+    // Da iOS 26 Safari dichiara sempre "iPhone OS 18": la versione vera sta in "Version/".
+    window.__sbAmb = (function () {
+      var ua = navigator.userAgent || '';
+      var ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var ios = ipad || /iPhone|iPod/.test(ua);
+      var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      var v = +((/Version\/(\d+)/.exec(ua) || [])[1] || 0), browser = null;
+      if (ios) {
+        if (/Instagram|FBAN|FBAV|Barcelona/.test(ua)) browser = 'meta';
+        else if (/CriOS/.test(ua)) browser = 'chrome';
+        else if (!v || /FxiOS|EdgiOS|OPT\/|OPiOS|GSA\/|DuckDuckGo|LinkedInApp|Pinterest|Snapchat|TikTok|BytedanceWebview|Twitter|Line\//.test(ua)) browser = 'altro';
+        else browser = ipad ? 'ipad' : v >= 27 ? 's27' : v === 26 ? 's26' : 's18';
+      }
+      return { ios: ios, android: /Android/.test(ua), standalone: standalone, browser: browser };
+    })();
+    if (window.__sbAmb.standalone) document.documentElement.classList.add('in-app');
+  </script>
+  {(banda || app) && <>
+    <aside id="app-banda" class="app-banda" aria-label="Installa l'app" hidden>
+      <button type="button" class="app-banda-x" aria-label="Nascondi"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <img src="/icon-192.png" alt="" width="40" height="40" />
+      <p><b>SoldiBuoni sulla Home</b><span>Si apre come un'app. Gratis.</span></p>
+      <button type="button" class="btn btn-ink app-banda-go" data-app-apri="banda">Installa</button>
+    </aside>
+    <script is:inline>
+      // Prima del disegno della pagina, così niente si sposta. Su Android la striscia compare solo se Chrome
+      // ha già detto, in una visita precedente, che l'app si può installare (e quindi non lo è).
+      (function () {
+        var a = window.__sbAmb, el = document.getElementById('app-banda'), K = 'sb_invito_app', via = 0, ok = null;
+        try { via = +localStorage.getItem(K) || 0; ok = localStorage.getItem('sb_installabile'); } catch (e) {}
+        if (!a.standalone && (a.ios || (a.android && ok)) && Date.now() - via > 21 * 864e5) el.hidden = false;
+        el.querySelector('.app-banda-x').addEventListener('click', function () {
+          el.hidden = true; try { localStorage.setItem(K, String(Date.now())); } catch (e) {}
+        });
+      })();
+    </script>
+  </>}
   {app ? (
     <header class="hdr hdr-solo">
       <div class="hdr-in hdr-in-solo">
@@ -182,13 +230,13 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
     <nav id="mnav" class="mnav" aria-label="Menu mobile" hidden>
       <div class="wrap">
         <a href="/casa" class="mnav-a">Entra o crea la tua casa</a>
+        <button type="button" class="mnav-a mnav-app" data-app-apri="menu">Scarica l'app</button>
         {navMobile.map((g) => (<>
           <p class="eyebrow mnav-g">{g.t}</p>
           {g.voci.map((n) => <a href={n.href} class="mnav-a">{n.label}</a>)}
         </>))}
         <p class="eyebrow mnav-g">SoldiBuoni</p>
         <a href="/chi-siamo" class="mnav-a">Chi siamo</a>
-        <button type="button" class="mnav-a mnav-app" data-app-apri="menu">Scarica l'app</button>
       </div>
     </nav>
   </header>
@@ -253,22 +301,51 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
       </button>
       <img src="/icon-192.png" alt="" width="64" height="64" class="app-dlg-ico" />
       <p class="eyebrow">App gratuita · iPhone e Android</p>
-      <h2 id="app-dlg-t" class="display app-dlg-t">SoldiBuoni<br /><em>sul telefono.</em></h2>
+      <h2 id="app-dlg-t" class="display app-dlg-t">SoldiBuoni <br /><em>sul telefono.</em></h2>
       <p class="app-dlg-s">Si apre come un'app, funziona anche senza rete e ti avvisa il giorno delle scadenze. Nessuno store, nessun download pesante: si installa dal browser in pochi secondi.</p>
 
       <div data-v="prompt" hidden>
         <button type="button" class="btn btn-ink app-dlg-go" data-app-installa>Installa SoldiBuoni</button>
       </div>
 
-      <ol class="app-passi" data-v="ios" hidden>
-        <li><span>1</span><p>Tocca <strong>Condividi</strong> <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="app-glifo"><path d="M12 14.5V3.5M8.5 7 12 3.5 15.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> nella barra di Safari, in basso o in alto.</p></li>
-        <li><span>2</span><p>Scorri e scegli <strong>Aggiungi alla schermata Home</strong>.</p></li>
-        <li><span>3</span><p>Tocca <strong>Aggiungi</strong>, poi apri SoldiBuoni dalla Home.</p></li>
-      </ol>
+      <!-- iPhone e iPad. I passaggi seguono la guida Apple per iOS 27 e 26 e quella di Google per Chrome:
+           la posizione del tasto cambia con la versione di Safari, quindi il primo passo ha una variante per ciascuna. -->
+      <div data-v="ios" hidden>
+        <p class="app-avviso" data-app-solo-qui hidden>La casa che hai creato è salvata solo in questo browser e nell'app non comparirebbe. <a href="/casa#/impostazioni" data-app-chiudi>Prima salvala con la tua email</a>.</p>
+        <div class="app-barra" data-s="s27" aria-hidden="true" hidden><i>‹</i><span class="app-ind"><b class="qui"><Fragment set:html={icoMenu} /></b><em>soldibuoni.it</em></span><i><Fragment set:html={icoSchede} /></i></div>
+        <div class="app-barra" data-s="s26" aria-hidden="true" hidden><i>‹</i><span class="app-ind"><em>soldibuoni.it</em></span><b class="qui"><Fragment set:html={icoPunti} /></b></div>
+        <div class="app-barra larga" data-s="s18" aria-hidden="true" hidden><i>‹</i><i>›</i><b class="qui"><Fragment set:html={icoCondividi} /></b><i><Fragment set:html={icoLibro} /></i><i><Fragment set:html={icoSchede} /></i></div>
+        <div class="app-barra" data-s="ipad" aria-hidden="true" hidden><i>‹</i><span class="app-ind"><em>soldibuoni.it</em></span><b class="qui"><Fragment set:html={icoCondividi} /></b><i>+</i></div>
+        <div class="app-barra" data-s="chrome" aria-hidden="true" hidden><span class="app-ind"><em>soldibuoni.it</em><b class="qui"><Fragment set:html={icoCondividi} /></b></span></div>
+        <ol class="app-passi">
+          <li data-s="s27" hidden><span></span><p>Tocca <strong>le tre linee</strong> <Fragment set:html={icoMenu} /> a sinistra dell'indirizzo.<small>Se nella barra vedi già <Fragment set:html={icoCondividi} />, tocca quello e salta al passo 3.</small></p></li>
+          <li data-s="s26" hidden><span></span><p>Tocca <strong>i tre puntini</strong> <Fragment set:html={icoPunti} /> a destra dell'indirizzo.<small>Se nella barra vedi già <Fragment set:html={icoCondividi} />, tocca quello e salta al passo 3.</small></p></li>
+          <li data-s="s27 s26" hidden><span></span><p>Tocca <strong>Condividi</strong> <Fragment set:html={icoCondividi} />.</p></li>
+          <li data-s="s18" hidden><span></span><p>Tocca <strong>Condividi</strong> <Fragment set:html={icoCondividi} /> nella barra in basso.</p></li>
+          <li data-s="ipad" hidden><span></span><p>Tocca <strong>Condividi</strong> <Fragment set:html={icoCondividi} /> in alto, accanto all'indirizzo.</p></li>
+          <li data-s="chrome" hidden><span></span><p>Tocca <strong>Condividi</strong> <Fragment set:html={icoCondividi} /> a destra dell'indirizzo.</p></li>
+          <li><span></span><p>Tocca <strong>Aggiungi alla schermata Home</strong> <Fragment set:html={icoAggiungi} />.<small data-s="s27 s26" hidden>Se non la vedi, tocca il tasto tondo con la freccia in giù <Fragment set:html={icoGiu} /> oppure scorri l'elenco.</small><small data-s="s18 ipad chrome" hidden>Se non la vedi, scorri l'elenco verso il basso.</small></p></li>
+          <li><span></span><p>Tocca <strong>Aggiungi</strong>, poi apri SoldiBuoni dalla Home.<small data-app-dopo></small></p></li>
+        </ol>
+        <p class="app-nota" data-s="s27 s26" hidden>La barra di Safari si è ristretta? Tocca l'indirizzo e i tasti tornano.</p>
+      </div>
 
+      <!-- Browser interni alle app e browser diversi da Safari e Chrome: prima si passa a Safari. -->
       <div data-v="ios-altro" hidden>
-        <p class="app-avviso">Su iPhone l'app si installa da <strong>Safari</strong>. Copia il link, aprilo in Safari e tocca Condividi → Aggiungi alla schermata Home.</p>
-        <button type="button" class="btn btn-ink app-dlg-go" data-app-copia>Copia il link</button>
+        <p class="app-avviso">Per installare l'app usa <strong>Safari</strong>. Aprilo con il pulsante: trovi i passaggi già pronti.</p>
+        <a class="btn btn-ink app-dlg-go" data-app-safari href="x-safari-https://soldibuoni.it/casa?app=1">Apri in Safari</a>
+        <p class="app-nota">Non succede niente? Copia il link e incollalo in Safari.</p>
+        <button type="button" class="btn btn-line app-dlg-go" data-app-copia>Copia il link</button>
+      </div>
+
+      <div data-v="ios-meta" hidden>
+        <p class="app-avviso">Sei nel browser interno dell'app da cui arrivi: da qui l'installazione non è possibile.</p>
+        <ol class="app-passi">
+          <li><span></span><p>Tocca <strong>i tre puntini</strong> <Fragment set:html={icoPunti} /> in alto a destra.</p></li>
+          <li><span></span><p>Scegli la voce che apre la pagina nel <strong>browser esterno</strong>.</p></li>
+          <li><span></span><p>In Safari tocca <strong>Installa</strong> in cima alla pagina.</p></li>
+        </ol>
+        <button type="button" class="btn btn-line app-dlg-go" style="margin-top:18px" data-app-copia>Copia il link per Safari</button>
       </div>
 
       <ol class="app-passi" data-v="android" hidden>
@@ -286,7 +363,7 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
       </div>
 
       <p class="app-ok" data-v="installata" hidden>Hai già l'app installata su questo dispositivo: aprila dalla schermata Home.</p>
-      <p class="app-nota">I dati restano gli stessi tra sito e app. Con l'accesso via email li ritrovi su tutti i dispositivi.</p>
+      <p class="app-nota app-nota-dati">Entrando con la stessa email ritrovi la tua casa su tutti i dispositivi.</p>
     </div>
   </dialog>
 
@@ -326,47 +403,71 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
         });
       });
       // ── Scarica l'app: un solo punto di ingresso per tutto il sito e per l'app ──
-      var ua = navigator.userAgent || '';
-      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var android = /Android/.test(ua);
-      var safari = ios && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
-      var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-      if (standalone) document.documentElement.classList.add('in-app');
+      var amb = window.__sbAmb, banda = document.getElementById('app-banda');
+      var leggi = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
       window.__sbPrompt = window.__sbPrompt || null;
-      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__sbPrompt = e; document.dispatchEvent(new Event('sb-installabile')); });
-      window.addEventListener('appinstalled', function () { window.__sbPrompt = null; document.dispatchEvent(new Event('sb-installata')); });
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__sbPrompt = e; try { localStorage.setItem('sb_installabile', '1'); } catch (x) {} document.dispatchEvent(new Event('sb-installabile')); });
+      window.addEventListener('appinstalled', function () { window.__sbPrompt = null; if (banda) banda.hidden = true; try { localStorage.removeItem('sb_installabile'); } catch (x) {} document.dispatchEvent(new Event('sb-installata')); });
       var dlg = document.getElementById('app-dlg');
       function variante() {
-        if (standalone) return 'installata';
-        if (ios) return safari ? 'ios' : 'ios-altro';
-        if (android) return window.__sbPrompt ? 'prompt' : 'android';
+        if (amb.standalone) return 'installata';
+        if (amb.ios) return amb.browser === 'meta' ? 'ios-meta' : amb.browser === 'altro' ? 'ios-altro' : 'ios';
+        if (amb.android) return window.__sbPrompt ? 'prompt' : 'android';
         return 'desktop';
+      }
+      // Email di chi è già entrato in questo browser (dalla sessione salvata), se c'è.
+      function emailQui() {
+        try {
+          for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) return JSON.parse(localStorage.getItem(localStorage.key(i))).user.email || null;
+        } catch (e) {}
+        return null;
+      }
+      var invito = function () { var i = leggi('sb_invito'); return i && /^[A-Z2-9]{8}$/.test(i) ? i : null; };
+      // L'app sulla Home dell'iPhone ha una memoria separata dal browser: iOS ci copia solo i cookie, al
+      // momento dell'aggiunta. Ne lasciamo uno per un giorno con l'email e l'eventuale invito, mai la
+      // sessione: l'app lo legge al primo avvio e lo cancella (prendiPassaggio in src/casa/dispositivo.js).
+      function preparaIphone() {
+        var e = emailQui(), i = invito(), casa = null;
+        if (e || i) document.cookie = 'sb_passaggio=' + encodeURIComponent(JSON.stringify({ e: e, i: i })) + '; Path=/casa; Max-Age=86400; SameSite=Strict' + (location.protocol === 'https:' ? '; Secure' : '');
+        try { casa = JSON.parse(leggi('sb_casa_v1') || 'null').casa; } catch (x) {}
+        dlg.querySelector('[data-app-solo-qui]').hidden = !(casa && !e);
+        dlg.querySelector('[data-app-dopo]').textContent = e ? 'La prima volta l\'app ti chiede di entrare di nuovo: usa ' + e + ' e ritrovi la tua casa.' : 'Scrivi lì la tua email: così entri una volta sola.';
+        dlg.querySelectorAll('[data-s]').forEach(function (el) { el.hidden = el.getAttribute('data-s').split(' ').indexOf(amb.browser) < 0; });
+      }
+      var linkApp = function () { var i = invito(); return 'https://soldibuoni.it/casa?app=1' + (i ? '&invito=' + i : ''); };
+      function chiediInstalla() {
+        var p = window.__sbPrompt; if (!p) return;
+        p.prompt(); p.userChoice.then(function () { window.__sbPrompt = null; if (dlg.open) dlg.close(); }).catch(function () {});
       }
       function apri(origine) {
         var v = variante();
+        if (v === 'ios') preparaIphone();
+        dlg.querySelector('[data-app-safari]').href = linkApp().replace('https:', 'x-safari-https:');
+        dlg.classList.toggle('guida', /^ios/.test(v));
         dlg.querySelectorAll('[data-v]').forEach(function (el) { el.hidden = el.getAttribute('data-v') !== v; });
         var pc = dlg.querySelector('.app-qr-pc'); if (pc) pc.hidden = !window.__sbPrompt;
         if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-        try { window.sbConta && window.sbConta('invito_install', (origine || 'sito') + '·' + v); } catch (e) {}
+        try { window.sbConta && window.sbConta('invito_install', (origine || 'sito') + '·' + (v === 'ios' ? 'ios-' + amb.browser : v)); } catch (e) {}
       }
       window.sbApp = { apri: apri, variante: variante };
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('[data-app-apri]');
-        if (a) { e.preventDefault(); apri(a.getAttribute('data-app-apri') || 'sito'); }
+        if (!a) return;
+        e.preventDefault();
+        var o = a.getAttribute('data-app-apri') || 'sito';
+        // Su Android con il pulsante di sistema disponibile si va diretti lì: un tocco in meno.
+        if (variante() === 'prompt') { try { window.sbConta && window.sbConta('invito_install', o + '·prompt'); } catch (x) {} chiediInstalla(); }
+        else apri(o);
       });
       dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-      dlg.querySelector('[data-app-chiudi]').addEventListener('click', function () { dlg.close(); });
+      dlg.querySelectorAll('[data-app-chiudi]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
       dlg.querySelectorAll('[data-app-installa]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var p = window.__sbPrompt; if (!p) return;
-          p.prompt(); p.userChoice.then(function () { window.__sbPrompt = null; dlg.close(); }).catch(function () {});
-        });
+        b.addEventListener('click', chiediInstalla);
       });
-      var cp = dlg.querySelector('[data-app-copia]');
-      if (cp) cp.addEventListener('click', function () {
-        var u = 'https://soldibuoni.it/casa';
+      dlg.querySelectorAll('[data-app-copia]').forEach(function (cp) { cp.addEventListener('click', function () {
+        var u = linkApp();
         (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cp.textContent = 'Link copiato'; }, function () { cp.textContent = u; });
-      });
+      }); });
       if (new URLSearchParams(location.search).get('app') === '1') window.addEventListener('load', function () { apri('link'); });
 
       if ('serviceWorker' in navigator) {
@@ -385,6 +486,14 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   #main { flex: 1; }
   .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px; z-index: 100; }
   .skip:focus { left: 8px; }
+
+  .app-banda { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 4px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .app-banda[hidden], .in-app .app-banda { display: none; }
+  .app-banda img { width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0; }
+  .app-banda p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+  .app-banda b { display: block; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+  .app-banda-x { width: 36px; height: 44px; border: 0; background: none; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; margin-right: -6px; }
+  .app-banda-go { height: 44px; padding: 0 18px; font-size: 14.5px; flex-shrink: 0; }
 
   .hdr { view-transition-name: testata; position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
   .hdr-in { height: 68px; display: flex; align-items: center; gap: 32px; }
@@ -445,6 +554,28 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   .app-passi li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .app-passi li span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--f-display); font-style: italic; font-size: 17px; }
   .app-passi p { font-size: 15.5px; line-height: 1.45; color: var(--ink); }
+  /* Guida per iPhone: niente presentazione, i passaggi devono stare in una schermata sola. */
+  .app-dlg.guida .app-dlg-in { padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 24px); }
+  .app-dlg.guida .app-dlg-ico, .app-dlg.guida .eyebrow, .app-dlg.guida .app-dlg-s, .app-dlg.guida .app-nota-dati, .app-dlg.guida .app-dlg-t br { display: none; }
+  .app-dlg.guida .app-dlg-t { font-size: 27px; line-height: 1.05; margin: 4px 48px 16px 0; }
+  .app-dlg.guida .app-passi li { padding: 11px 0; align-items: start; }
+  .app-dlg.guida .app-passi p { padding-top: 5px; }
+  .app-passi { counter-reset: passo; }
+  .app-passi li { counter-increment: passo; }
+  .app-passi li > span:empty::before { content: counter(passo); }
+  .app-passi small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+  .app-passi small:empty { display: none; }
+  .app-passi .app-glifo { display: inline-block; }
+  .app-dlg.guida .app-nota { margin: 14px 0 10px; }
+  .app-passi small .app-glifo { vertical-align: -3px;  width: 17px; height: 17px; }
+  .app-barra { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px; border-radius: 16px; background: var(--paper-2); color: var(--ink-3); }
+  .app-barra i, .app-barra b { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; font-style: normal; font-weight: 400; font-size: 22px; line-height: 1; }
+  .app-barra .app-glifo { color: inherit; vertical-align: 0; }
+  .app-ind { flex: 1; display: flex; align-items: center; height: 40px; padding: 0 3px; border-radius: 999px; background: var(--card); }
+  .app-ind em { flex: 1; text-align: center; font-style: normal; font-size: 14.5px; color: var(--ink); }
+  .app-barra.larga { justify-content: space-between; padding: 12px 18px; }
+  .app-barra .qui { border-radius: 50%; color: #0a64d6; background: var(--card); box-shadow: 0 0 0 2.5px #0a64d6; }
+  .app-avviso a { text-decoration: underline; text-underline-offset: 3px; }
   .app-glifo { vertical-align: -4px; color: #0a64d6; }
   .app-avviso { font-size: 15px; line-height: 1.5; background: var(--brass-soft); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; color: var(--ink); }
   .app-qr { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 22px; align-items: center; padding: 18px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--paper); }
