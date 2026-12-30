@@ -26,4 +26,4 @@ export function CampoEmail({ variante, email, setEmail, onInvio, occupato }) {
   );
 }
 
-export const NotaAccesso = () => <p className="ca-acc-in-n">Gratis e senza password. Accedendo accetti i <a href="/termini">termini</a> e hai letto la <a href="/privacy">privacy</a>.</p>;
+export const NotaAccesso = () => <p className="ca-acc-in-n">Gratis e senza password. Accedendo accetti i <a href="/termini">termini</a> e hai letto la <a href="/privacy">privacy</a>. Il lunedì, se c'è qualcosa in scadenza, ti mandiamo un riepilogo: lo disattivi quando vuoi.</p>;

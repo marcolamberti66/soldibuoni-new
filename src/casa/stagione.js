@@ -6,13 +6,13 @@
 
 const TUTTI = [
   {
-    id: 'imu-saldo', mesi: [11, 12], quando: (c) => c.titolo !== 'affitto',
+    id: 'imu-saldo', mesi: [11, 12], fino: '12-16', quando: (c) => c.titolo !== 'affitto',
     titolo: 'IMU: saldo entro il 16 dicembre',
     testo: 'Riguarda seconde case, immobili non abitativi e abitazioni principali di lusso (A/1, A/8, A/9). Sulla prima casa ordinaria non è dovuta.',
     categoria: 'imu', link: { href: '/guida/imu#calcola', t: 'Calcola il saldo' },
   },
   {
-    id: 'imu-acconto', mesi: [5, 6], quando: (c) => c.titolo !== 'affitto',
+    id: 'imu-acconto', mesi: [5, 6], fino: '06-16', quando: (c) => c.titolo !== 'affitto',
     titolo: 'IMU: acconto entro il 16 giugno',
     testo: 'Vale per seconde case e immobili non abitativi. Se hai solo la prima casa ordinaria non devi nulla.',
     categoria: 'imu', link: { href: '/guida/imu#calcola', t: 'Come si calcola' },
@@ -97,7 +97,17 @@ const TUTTI = [
   },
 ];
 
+// Un consiglio con una scadenza (`fino`, mese e giorno) sparisce il giorno dopo. Se la data cade di sabato
+// o domenica il termine slitta al lunedì (art. 7, comma 1, lettera h, DL 70/2011).
+function scaduto(fino, oggi) {
+  if (!fino) return false;
+  const d = new Date(oggi.slice(0, 4) + '-' + fino + 'T12:00:00Z');
+  while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() + 1);
+  return oggi > d.toISOString().slice(0, 10);
+}
+
 export function consigliDelMese(casa, data = new Date()) {
-  const m = data.getMonth() + 1;
-  return TUTTI.filter((t) => t.mesi.includes(m) && t.quando(casa || {}));
+  const oggi = data.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+  const m = Number(oggi.slice(5, 7));
+  return TUTTI.filter((t) => t.mesi.includes(m) && !scaduto(t.fino, oggi) && t.quando(casa || {}));
 }

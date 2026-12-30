@@ -236,7 +236,7 @@ export async function POST({ request, clientAddress }) {
   }).filter(Boolean);
 
   if (!pulito.length && !spese.length) {
-    if (out.serve_riferimento) return json({ errore: riferimento ? `Non trovo "${riferimento}" nel documento: controlla come è scritto (cognome o numero di unità).` : 'Il documento riguarda molte unità: scrivi il tuo cognome o il numero della tua unità e ricaricalo.', serve_riferimento: true }, 422);
+    if (out.serve_riferimento) return json({ errore: riferimento ? `Non trovo "${riferimento}" nel documento: copia il cognome o il numero dalla riga della tua unità, scritto come nella tabella (per esempio "12", "A/12" o "int. 12"). Se il numero non basta, prova con il cognome.` : 'Il documento riguarda molte unità: serve il tuo cognome o il numero della tua unità.', serve_riferimento: true }, 422);
     return json({ errore: 'Non ho trovato importi leggibili nel documento.' }, 422);
   }
   return json({ documenti: pulito, spese, affidabilita: out.affidabilita || 'media' });

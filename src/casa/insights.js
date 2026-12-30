@@ -7,6 +7,7 @@ import {
   CATEGORIE, FREQUENZE, RIFERIMENTO_ARERA, oggiISO, giorniTra, addGiorni, addMesi,
   dataDoc, consumoAnnuo, costoUnitarioPieno, num, dataBreve, eur, mesiCoperti,
 } from './model.js';
+import { bollettaConFine } from './contratto.js';
 import { scadenzeRegistro } from './registro.js';
 
 const ordineLivello = { urgente: 0, attenzione: 1, info: 2 };
@@ -44,11 +45,9 @@ export function calcolaScadenze(stato, orizzonteGiorni = 120) {
     }
   }
 
-  // Fine condizioni: solo dall'ultimo documento per categoria
+  // Fine condizioni: solo dal contratto in corso, non da quello di un fornitore precedente
   for (const cat of Object.keys(CATEGORIE)) {
-    const ultimo = stato.documenti
-      .filter((d) => d.categoria === cat && d.fine_condizioni)
-      .sort((a, b) => (dataDoc(b) || '').localeCompare(dataDoc(a) || ''))[0];
+    const ultimo = bollettaConFine(stato.documenti, cat);
     if (ultimo && ultimo.fine_condizioni >= addGiorni(oggi, -30) && ultimo.fine_condizioni <= addGiorni(oggi, 400)) {
       out.push({
         id: 'cond-' + ultimo.id, data: ultimo.fine_condizioni, categoria: cat, tipo: 'fine_condizioni', docId: ultimo.id,

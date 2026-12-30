@@ -4,6 +4,7 @@
 // I confronti in euro sono calcoli nostri e lo dicono.
 // ─────────────────────────────────────────────────────────────
 import { CATEGORIE, FREQUENZE, dataDoc, documentiRecenti, consumoAnnuo, giorniTra, oggiISO, mesiCoperti } from './model.js';
+import { datiContratto } from './contratto.js';
 import { LUCE, GAS } from '../data/energia.js';
 
 // ── 1. Le tue scadenze di prezzo ─────────────────────────────
@@ -27,9 +28,9 @@ export function scadenzePrezzo(stato, oggi = oggiISO()) {
     const docs = (stato.documenti || []).filter((d) => d.categoria === cat).sort((a, b) => (dataDoc(b) || '').localeCompare(dataDoc(a) || ''));
     if (!docs.length) continue;
     const ultimo = docs[0];
-    const conFine = docs.find((d) => d.fine_condizioni);
-    const fine = conFine?.fine_condizioni || null;
-    const voce = { cat, label: CATEGORIE[cat].label, fornitore: ultimo.fornitore || null, tipo: ultimo.tipo_prezzo || null, fine, giorni: fine ? giorniTra(oggi, fine) : null };
+    const contratto = datiContratto(docs, cat, oggi);
+    const fine = contratto.fine?.valore || null;
+    const voce = { cat, label: CATEGORIE[cat].label, fornitore: contratto.fornitore?.valore || null, tipo: contratto.tipo?.valore || null, fine, giorni: fine ? giorniTra(oggi, fine) : null };
     if (RIF[cat]) {
       const tuo = costoUnitario12(stato, cat);
       const ca = consumoAnnuo(stato, cat);

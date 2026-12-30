@@ -3,7 +3,8 @@
 // finiscono nel calendario del telefono, con un promemoria
 // qualche giorno prima. Nessun account, nessun server.
 // ─────────────────────────────────────────────────────────────
-import { CATEGORIE, FREQUENZE, oggiISO, dataDoc, addGiorni } from './model.js';
+import { CATEGORIE, FREQUENZE, oggiISO, addGiorni } from './model.js';
+import { bollettaConFine } from './contratto.js';
 
 const d8 = (iso) => iso.replace(/-/g, '');
 const giornoDopo = (iso) => d8(addGiorni(iso, 1));
@@ -40,13 +41,9 @@ export function creaICS(stato) {
     }
   }
 
-  const ultimi = {};
-  for (const d of stato.documenti) {
-    if (!d.fine_condizioni) continue;
-    if (!ultimi[d.categoria] || (dataDoc(d) || '') > (dataDoc(ultimi[d.categoria]) || '')) ultimi[d.categoria] = d;
-  }
-  for (const d of Object.values(ultimi)) {
-    if (d.fine_condizioni < oggi) continue;
+  for (const cat of Object.keys(CATEGORIE)) {
+    const d = bollettaConFine(stato.documenti, cat);
+    if (!d || d.fine_condizioni < oggi) continue;
     const tlc = d.categoria === 'internet' || d.categoria === 'mobile';
     ev.push(evento({
       uid: 'cond-' + d.id, data: d.fine_condizioni, anticipo: 30,

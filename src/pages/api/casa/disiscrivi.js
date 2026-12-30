@@ -23,8 +23,8 @@ function parametri(url) {
 
 export async function GET({ url }) {
   const { u, t } = parametri(url);
-  if (!verifica(u, t, env('SUPABASE_SERVICE_ROLE_KEY'))) return pagina('Link non valido', 'Il link non è valido o è incompleto. Puoi disattivare l\'email del lunedì da La casa, dopo aver fatto l\'accesso.');
-  return pagina('Email del lunedì', 'Vuoi smettere di ricevere il riepilogo settimanale? Puoi riattivarlo quando vuoi da La casa.',
+  if (!verifica(u, t, env('SUPABASE_SERVICE_ROLE_KEY'))) return pagina('Link non valido', 'Il link non è valido o è incompleto. Puoi disattivare l\'email del lunedì dalle Impostazioni dell\'app, dopo aver fatto l\'accesso.');
+  return pagina('Email del lunedì', 'Vuoi smettere di ricevere il riepilogo settimanale? Puoi riattivarlo quando vuoi dalle Impostazioni dell\'app.',
     `<form method="post"><button type="submit">Non inviarmela più</button></form>`);
 }
 
@@ -36,7 +36,7 @@ export async function POST({ url }) {
   const { error } = await db.from('notifiche').update({ email_avvisi: false }).eq('user_id', u);
   if (error) {
     console.error('disiscrivi', error.message);
-    return pagina('Qualcosa non va', 'Non sono riuscito a registrare la richiesta. Riprova tra poco, oppure disattiva l\'email da La casa.');
+    return pagina('Qualcosa non va', 'Non sono riuscito a registrare la richiesta. Riprova tra poco, oppure disattiva l\'email dalle Impostazioni dell\'app.');
   }
   return pagina('Fatto', 'Non riceverai più l\'email del lunedì. Il tuo account e i dati della casa restano come sono.');
 }
