@@ -41,7 +41,7 @@ function andamento(v) {
  * voci: come vociCosto().voci ({ cat, mensile, quota, fonte, andamento?, confronto? })
  * mancanti: categorie attese senza dati; titolo: casa.titolo
  */
-export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false, invito }) {
+export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false, invito, sotto }) {
   const [attivo, setAttivo] = useState(null);
   const [sera, setSera] = useState(false);
   useEffect(() => { const h = new Date().getHours(); setSera(h >= 18 || h < 7); }, []);
@@ -143,6 +143,7 @@ export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = 
     <figure className={'tav ca-tav' + (attivo ? ' scelto' : '') + (sera ? ' sera' : '')} data-modo={d.fond.modo}>
       <TavolaCasa piani={d.piani} fond={d.fond} totale={d.totale} attivo={attivo} onScegli={scegli} onEsci={() => setAttivo(null)}
         titolo="La tua casa disegnata: ogni piano è una voce di spesa, alto quanto pesa sul mese. Seleziona un piano per la scheda." />
+      {sotto}
       <div className="tav-scheda" aria-live="polite">
         {!scheda ? (
           <p className="tav-vt">{invito || <>Ogni piano è una delle tue spese, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</>}</p>

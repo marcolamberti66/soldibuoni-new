@@ -44,6 +44,8 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
           <p aria-live="polite">{mia ? <><b>Una casa come la tua{st.citta ? ` a ${st.citta.citta}` : ''}</b>, stima</> : <><b>Casa di esempio</b> con numeri inventati</>}</p>
           <button type="button" className="btn btn-ink ca-sm" onClick={vaiEmail}>Crea la tua</button>
         </div>
+        <CasaDisegno key={mia ? 'stima' : 'esempio'} voci={voci} titolo={mia ? q.titolo : 'proprieta_mutuo'} stima={mia} mancanti={mia ? ['internet', 'acqua', 'condominio'] : []} vai={mia ? vaiEmail : onEsempio}
+          sotto={<>
         <form className="ca-acc-in-q" onSubmit={(e) => { e.preventDefault(); vaiEmail(); }} aria-label="Come è la tua casa">
           <label><span>La tua città</span>
             <input list="ca-acc-comuni" value={q.citta || ''} placeholder="Scrivi il comune" maxLength={60} autoComplete="address-level2"
@@ -59,7 +61,7 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
           </div>
         </form>
         {q.citta && !st.citta && uscita && <p className="ca-acc-in-nota">Per questo comune non abbiamo la TARI: usiamo la media dei capoluoghi.</p>}
-        <CasaDisegno key={mia ? 'stima' : 'esempio'} voci={voci} titolo={mia ? q.titolo : 'proprieta_mutuo'} stima={mia} mancanti={mia ? ['internet', 'acqua', 'condominio'] : []} vai={mia ? vaiEmail : onEsempio}
+          </>}
           invito={mia
             ? <>Luce, gas e TARI sono stime, mutuo e affitto medie nazionali. <strong>Tocca un piano</strong> per la fonte.</>
             : <>Ogni piano è una spesa, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</>} />
