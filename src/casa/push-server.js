@@ -5,7 +5,7 @@
 // servisse fissarle, VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY su
 // Netlify hanno la precedenza.
 // ─────────────────────────────────────────────────────────────
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 const env = (k) =>
   (typeof process !== 'undefined' && process.env?.[k]) ||

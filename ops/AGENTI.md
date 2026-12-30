@@ -166,6 +166,17 @@ aggiorna `verificato`.
 - dimensione dei bundle e immagini pesanti.
 Corregge ciò che è sicuro correggere nella stessa PR; il resto va nel registro come "da decidere".
 
+**Sicurezza (ogni lunedì, dal 30 dicembre 2026).**
+1. `bash scripts/sicurezza-db/prova.sh`: ricrea il database su una copia locale vuota con dati finti e prova a leggere,
+   cambiare e cancellare i dati di un'altra casa. Deve finire con "0 non superate". Se una riga dice CEDE, si segnala
+   subito al proprietario in cima al rapporto, con l'etichetta `legale-bloccante` sulla PR aperta, e si segue
+   `ops/VIOLAZIONI.md`. Se dice NON ESEGUITA lo si scrive nel rapporto: non vale come controllo superato.
+2. Si esegue anche prima di ogni PR che tocca `supabase/`. Una tabella nuova viene provata da sola.
+3. `npm audit --omit=dev`: se c'è una falla critica o alta con correzione disponibile senza cambio di versione maggiore,
+   si aggiorna nella stessa PR con build e prove. Le altre si annotano nel registro.
+Il database vero lo controlla la funzione Netlify `controllo-sicurezza` (lunedì, 5:45 UTC): prova ad aprire ogni tabella
+senza accesso e scrive agli amministratori se una risponde o se il controllo non riesce.
+
 ## Esecuzione del giovedì: Contenuti e SEO + Legale + rapporto
 
 **Agente Notizie.** Ogni giovedì pubblica da una a tre notizie, mai zero se nella settimana c'è un

@@ -492,3 +492,32 @@
   from = "/widget/tari/trani.html"
   to = "/tari"
   status = 301
+
+# Protezioni del browser (30 dicembre 2026). La CSP elenca gli unici domini con cui le pagine possono parlare:
+# il sito, Supabase (dati dell'app) e Google Analytics (solo dopo il consenso). Un servizio nuovo va aggiunto qui,
+# altrimenti il browser lo blocca. Gli script in linea restano ammessi perché le pagine statiche li usano.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://wudxegrfbjxwzuzadykh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
+# App e statistiche non si possono incorniciare in altri siti. I riquadri /widget/tari invece sì: servono a quello.
+[[headers]]
+  for = "/casa"
+  [headers.values]
+    X-Frame-Options = "DENY"
+[[headers]]
+  for = "/casa.html"
+  [headers.values]
+    X-Frame-Options = "DENY"
+[[headers]]
+  for = "/statistiche"
+  [headers.values]
+    X-Frame-Options = "DENY"
+[[headers]]
+  for = "/statistiche.html"
+  [headers.values]
+    X-Frame-Options = "DENY"

@@ -42,6 +42,8 @@ export default defineConfig({
   adapter: isNetlify ? netlify() : node({ mode: 'standalone' }),
   // URL senza barra finale, come il sito li ha sempre avuti (niente redirect, niente duplicati).
   trailingSlash: 'never',
+  // Da Astro 7 il valore predefinito toglie gli spazi tra elementi in linea su righe diverse e attacca le parole.
+  compressHTML: true,
   build: { inlineStylesheets: 'auto', format: 'file' },
   integrations: [
     react(),
