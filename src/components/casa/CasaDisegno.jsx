@@ -19,6 +19,7 @@ const FOND = new Set(['mutuo', 'affitto']);
 const MAX_PIANI = 6;
 
 function provenienza(v) {
+  if (v.nota) return v.nota;
   if (v.fonte === 'stima') return 'Stima per una casa come la tua, finché non carichi il documento.';
   if (v.fonte === 'ricorrente') return 'Spesa fissa inserita da te, riportata a un mese.';
   return 'Media mensile delle bollette caricate.';
@@ -118,7 +119,7 @@ export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = 
           <p className="tav-num"><span className="num">{eur(f.mese)}</span><small>al mese · {quota(f.mese)}% del totale</small></p>
           <i className="tav-bar"><em style={{ width: quota(f.mese) + '%' }} /></i>
           <p className="tav-nota">{provenienza(d.base)}</p>
-          <button type="button" className="tav-link tav-btn" onClick={() => vai('voce/' + d.base.cat)}>Apri {CATEGORIE[d.base.cat].label.toLowerCase()} →</button>
+          <button type="button" className="tav-link tav-btn" onClick={() => vai(stima ? 'aggiungi?cat=' + d.base.cat : 'voce/' + d.base.cat)}>{stima ? `Metti ${d.base.cat === 'mutuo' ? 'la tua rata' : 'il tuo canone'}` : `Apri ${CATEGORIE[d.base.cat].label.toLowerCase()}`} →</button>
         </>}
       </>
     );
