@@ -1,3 +1,4 @@
+@import './ingresso.css';
 /* ─────────────────────────────────────────────────────────────
    App "La tua casa" — mobile first.
    Su telefono: tab bar in basso. Da 900px: barra laterale.
@@ -53,7 +54,6 @@
 .ca-head p { margin-top: 8px; max-width: 560px; }
 .ca-back { margin-left: -8px; margin-top: 6px; }
 .ca-sm { height: 38px; font-size: 14px; padding: 0 14px; }
-.ca-muted { color: var(--ink-3); }
 .small { font-size: 13.5px; }
 .ca-h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin: 36px 0 12px; display: flex; align-items: center; gap: 8px; }
 .ca-h2-row { display: flex; align-items: baseline; justify-content: space-between; }
@@ -100,7 +100,6 @@
 @media (min-width: 1100px) { .ca-cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 
 /* card e liste */
-.ca-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px; margin-bottom: 14px; }
 .ca-card.flush { padding: 6px; }
 .ca-empty-s { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 15px; flex-wrap: wrap; }
 .ca-list { display: flex; flex-direction: column; }
@@ -133,8 +132,6 @@
 .ca-av h3 { font-size: 15.5px; font-weight: 600; color: var(--ink); line-height: 1.35; }
 .ca-av p { font-size: 14.5px; margin-top: 4px; }
 .ca-av-act { display: flex; gap: 18px; margin-top: 10px; }
-.ca-link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font-weight: 500; font-size: 14.5px; text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
-.ca-link.muted { color: var(--ink-3); text-decoration-color: var(--line-strong); }
 .ca-link.danger, .btn.danger { color: var(--warn); }
 
 .ca-alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r); font-size: 14px; margin-bottom: 14px; }
@@ -315,15 +312,6 @@
 .ca-act-note { margin-bottom: 20px; max-width: 560px; }
 
 /* account */
-.ca-acc { margin-bottom: 18px; }
-.ca-acc-k { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
-.ca-acc-t { font-family: var(--f-display); font-weight: 500; font-size: 26px; line-height: 1.1; color: var(--ink); margin: 8px 0 8px; letter-spacing: -0.02em; }
-.ca-acc-f { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-.ca-acc-f input { flex: 1; min-width: 200px; height: 48px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 18px; font-size: 16px; background: var(--card); color: var(--ink); }
-.ca-acc-f input:focus { outline: none; border-color: var(--ink); }
-.ca-acc-ok { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--ok-soft); color: var(--ok); font-size: 14.5px; }
-.ca-acc-ok svg { flex-shrink: 0; margin-top: 2px; }
-.ca-acc-err { margin-top: 10px; font-size: 14px; color: var(--warn); }
 .ca-acc-user { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; color: var(--ink); }
 .ca-acc-toggle { align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .ca-acc-toggle input { margin-top: 3px; }
@@ -360,12 +348,6 @@
 /* numeri: niente cifre tabellari nelle righe, solo dove serve allineare */
 .ca-row-v, .ca-kpi-v, .ca-month-tot { font-variant-numeric: lining-nums; }
 
-.ca-acc-code { display: flex; gap: 8px; margin-top: 14px; }
-.ca-acc-code input { width: 170px; height: 52px; border: 1px solid var(--ink); border-radius: 12px; padding: 0 16px; font-size: 24px; letter-spacing: .3em; text-align: center; background: var(--card); color: var(--ink); }
-.ca-acc-code input:focus { outline: none; box-shadow: 0 0 0 3px var(--brass-soft); }
-.ca-acc-code .btn { height: 52px; }
-.ca-acc-code .btn:disabled { opacity: .4; }
-.ca-acc-again { display: block; margin-top: 12px; font-size: 13.5px; }
 .ca-acc-del { display: block; margin-top: 18px; font-size: 13px; }
 
 /* ── telefono: app installata e notifiche ─────────────────── */
@@ -611,41 +593,6 @@
 .ca-altro-i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--paper-2); color: var(--ink); flex-shrink: 0; }
 
 /* Ingresso con account */
-.ca-acc-in { display: grid; gap: 22px; max-width: 560px; margin: clamp(8px, 4vw, 40px) auto 0; }
-.ca-acc-in-k { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; }
-.ca-acc-in-t { font-size: clamp(34px, 4.6vw, 56px); line-height: 1; margin: 12px 0 0; text-wrap: balance; }
-.ca-acc-in-es { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
-.ca-acc-in-es p { margin: 0; }
-.ca-acc-in-es .btn { flex-shrink: 0; white-space: nowrap; }
-.ca-acc-in-es b { color: var(--ink); font-weight: 600; }
-.ca-acc-in-casa .ca-link { margin-top: 12px; }
-.ca-acc-in-q { display: flex; gap: 14px; margin: 14px 0 18px; }
-.ca-acc-in-q label { flex: 1; min-width: 0; }
-.ca-acc-in-q span { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 5px; }
-.ca-acc-in-q input { width: 100%; height: 44px; border: 1px solid var(--line-strong); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; background: var(--card); color: var(--ink); }
-.ca-acc-in-q input:focus { outline: none; border-color: var(--ink); }
-.ca-acc-in-q p { display: flex; align-items: center; height: 44px; margin: 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); }
-.ca-acc-in-q p b { min-width: 28px; text-align: center; font-weight: 500; font-size: 17px; }
-.ca-acc-in-q button { width: 44px; height: 42px; border: 0; background: none; color: var(--ink); font-size: 20px; cursor: pointer; border-radius: 12px; }
-.ca-acc-in-q button:disabled { opacity: .3; cursor: default; }
-.ca-acc-in-nota { font-size: 13.5px; color: var(--ink-2); margin: -8px 0 16px; }
-.ca-acc-in-t em { color: var(--brass); display: inline-block; }
-.ca-acc-in-form .ca-acc { margin-bottom: 0; border-color: var(--ink); }
-.ca-acc-in-l { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--line-strong); }
-.ca-acc-in-l li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); line-height: 1.45; }
-.ca-acc-in-l span { font-family: var(--f-display); font-style: italic; font-size: 24px; line-height: 1; color: var(--brass); }
-.ca-acc-in-l b { display: block; color: var(--ink); font-weight: 600; }
-.ca-acc-scarica { gap: 9px; }
-@media (max-width: 480px) { .ca-acc-in-form .ca-acc-f .btn, .ca-acc-scarica { flex: 1 0 100%; width: 100%; justify-content: center; } }
-.in-app .ca-acc-scarica { display: none; }
-@media (min-width: 900px) {
-  .ca-acc-in { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); grid-template-rows: auto auto 1fr; gap: 24px clamp(40px, 6vw, 80px); max-width: 1080px; margin-top: 12px; }
-  .ca-acc-in-es .btn { display: none; }
-  .ca-acc-in-casa { grid-column: 1; grid-row: 1 / span 3; }
-  .ca-acc-in-hd, .ca-acc-in-form, .ca-acc-in-come { grid-column: 2; }
-}
-.ca-acc-in-n { font-size: 14px; color: var(--ink-2); margin-top: 14px; }
-.ca-acc-in-n a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
 .ca-onb-citta { max-width: 320px; font-size: 18px; }
 
 /* ── Cruscotto ───────────────────────────────────────────── */
