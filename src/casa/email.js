@@ -65,7 +65,7 @@ export function costruisciEmail(stato, { sito = 'https://soldibuoni.it', forza =
     <a href="${sito}/casa" style="display:inline-block;background:#17150f;color:#f5f2ec;text-decoration:none;padding:13px 22px;border-radius:999px;font-size:15px">Apri la tua casa</a>
   </td></tr>
 </table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6f6a5e">Ricevi questa email perché hai attivato l'email del lunedì su SoldiBuoni. Per non riceverla più, ${disiscrivi ? `<a href="${disiscrivi}" style="color:#47433a">disiscriviti con un clic</a> o disattivala` : 'disattivala'} in <a href="${sito}/casa#/casa" style="color:#47433a">La casa</a>. Nessuna pubblicità, nessuna affiliazione.</p>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6f6a5e">Ricevi questa email perché hai un account SoldiBuoni: il riepilogo del lunedì è attivo dall'iscrizione. Per non riceverla più, ${disiscrivi ? `<a href="${disiscrivi}" style="color:#47433a">disiscriviti con un clic</a> o disattivala` : 'disattivala'} in <a href="${sito}/casa#/impostazioni" style="color:#47433a">Impostazioni</a>. Nessuna pubblicità, nessuna affiliazione.</p>
 </td></tr></table></body></html>`;
 
   const text = [
@@ -73,6 +73,7 @@ export function costruisciEmail(stato, { sito = 'https://soldibuoni.it', forza =
     ...sett.map((x) => `- ${giorno(x.data)}: ${x.titolo}${x.importo ? ' ' + eur(x.importo, 2) : ''}`),
     daFare.length ? '\nDa fare:' : '', ...daFare.map((a) => `- ${a.titolo}`),
     `\nApri la tua casa: ${sito}/casa`,
+    '\nRicevi questa email perché hai un account SoldiBuoni: il riepilogo del lunedì è attivo dall\'iscrizione.',
     disiscrivi ? `Non vuoi più riceverla? ${disiscrivi}` : '',
   ].filter(Boolean).join('\n');
 

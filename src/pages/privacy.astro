@@ -32,7 +32,13 @@ import Layout from '../layouts/Layout.astro';
 
       <h3>2.3 Lettura dei documenti</h3>
       <p>
-        Quando carichi un documento (bolletta, rate o riparto del condominio, avviso TARI, F24, piano del mutuo), il file passa dal nostro server e viene inviato ad Anthropic, che lo elabora con un modello di intelligenza artificiale per conto nostro. <strong>Noi non salviamo il file</strong>: ne teniamo solo i dati economici restituiti (importi, rate, periodo, consumi, scadenze, condizioni dell'offerta). Se per un riparto condominiale indichi il tuo cognome o numero di unità, lo usiamo solo per trovare la tua riga: resta sul tuo dispositivo e non lo salviamo. Lo schema di estrazione non prevede campi per i dati personali.
+        Quando carichi un documento (bolletta, rate o riparto del condominio, avviso TARI, F24, piano del mutuo), il file passa dal nostro server e viene inviato ad Anthropic, che lo elabora con un modello di intelligenza artificiale per conto nostro. <strong>Noi non salviamo il file</strong>: ne teniamo solo i dati economici restituiti (importi, rate, periodo, consumi, scadenze, condizioni dell'offerta). Lo schema di estrazione non prevede campi per nomi, indirizzi o codici personali.
+      </p>
+      <p>
+        Per trovare la tua riga in un riparto condominiale puoi indicare il tuo cognome o il numero della tua unità. Il testo che scrivi resta memorizzato nel tuo browser e viene inviato, insieme a ogni documento che carichi, al nostro server e ad Anthropic, finché non lo cancelli dal campo. Sul nostro server lo usiamo solo per la lettura e non lo salviamo; per Anthropic valgono i tempi indicati qui sotto.
+      </p>
+      <p>
+        Un riparto può contenere anche i dati degli altri condomini: di solito nomi, unità e importi. Il file viene letto per intero, ma chiediamo al modello di estrarre solo la riga che ti riguarda, e non salviamo gli altri dati. Prima di caricarlo puoi coprire i nomi e le righe degli altri. Trattiamo questi dati per il legittimo interesse a fornirti la lettura che hai chiesto (art. 6, par. 1, lett. f GDPR). Se sei un condomino e vuoi informazioni o vuoi opporti, scrivici.
       </p>
       <p>
         Il file, però, contiene anche i dati che il fornitore stampa in bolletta: di solito nome, indirizzo di fornitura e codici POD o PDR. Anthropic (Stati Uniti) cancella automaticamente input e risultati dai propri sistemi entro 30 giorni, salvo i casi previsti dalle sue condizioni: necessità di verificare abusi del servizio o obblighi di legge. Anthropic non usa questi dati per addestrare i suoi modelli. Se preferisci, puoi caricare una foto o un PDF con i dati personali coperti: la lettura funziona lo stesso.
@@ -40,12 +46,12 @@ import Layout from '../layouts/Layout.astro';
 
       <h3>2.4 Email del lunedì</h3>
       <p>
-        Con l'account ricevi l'email del lunedì: il riepilogo di pagamenti, scadenze e cose da fare della tua casa, mandata solo quando c'è qualcosa da dire. È parte del servizio, non contiene pubblicità né offerte di terzi. Puoi disattivarla in ogni momento da “La casa” o con il link presente in ogni email, senza bisogno di accedere. Come ogni servizio di invio, Brevo registra la consegna di ogni email e, se il tuo programma di posta scarica le immagini, l'apertura: questi dati servono solo a gestire la consegna.
+        Con l'account ricevi l'email del lunedì, attiva dall'iscrizione: il riepilogo di pagamenti, scadenze e cose da fare della tua casa, mandata solo quando c'è qualcosa da dire. È parte del servizio, non contiene pubblicità né offerte di terzi. Puoi disattivarla in ogni momento dalle “Impostazioni” dell'app o con il link presente in ogni email, senza bisogno di accedere. Come ogni servizio di invio, Brevo registra la consegna di ogni email e, se il tuo programma di posta scarica le immagini, l'apertura: questi dati servono solo a gestire la consegna.
       </p>
 
       <h3>2.5 Notifiche sul telefono</h3>
       <p>
-        Se attivi le notifiche, conserviamo l'indirizzo tecnico di consegna fornito dal tuo browser o telefono (un codice anonimo del servizio di notifiche di Apple, Google o Mozilla), collegato al tuo account. Puoi disattivarle in ogni momento dalla sezione “Casa” o dalle impostazioni del telefono; uscendo dall'account vengono disattivate su quel dispositivo.
+        Se attivi le notifiche, conserviamo l'indirizzo tecnico di consegna fornito dal tuo browser o telefono (un codice anonimo del servizio di notifiche di Apple, Google o Mozilla), collegato al tuo account. Puoi disattivarle in ogni momento dalle “Impostazioni” dell'app o da quelle del telefono; uscendo dall'account vengono disattivate su quel dispositivo.
       </p>
 
       <h3>2.6 Dati di altre persone: “Dividi” e contatti del registro</h3>
@@ -99,6 +105,11 @@ import Layout from '../layouts/Layout.astro';
         Non vendiamo e non cediamo a nessuno i dati delle case, nemmeno in forma anonima. Se un giorno pubblicheremo statistiche sulle bollette, per esempio il costo medio al kWh per area, saranno solo totali e medie calcolati su almeno 30 case diverse per ogni gruppo, senza righe che riguardano una singola casa o un singolo documento.
       </p>
 
+      <h3>2.10 quater Messaggi che ci scrivi</h3>
+      <p>
+        Se ci scrivi, riceviamo il tuo indirizzo email e quello che metti nel messaggio, e li usiamo per risponderti. La casella è su Gmail: Google tratta i messaggi anche negli Stati Uniti, secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">propria informativa</a>. Base giuridica: legittimo interesse a rispondere (art. 6, par. 1, lett. f GDPR) o, se eserciti un diritto sui tuoi dati, obbligo di legge (lett. c).
+      </p>
+
       <h3>2.11 Minori</h3>
       <p>
         Il servizio è rivolto ai maggiorenni. Non raccogliamo consapevolmente dati di minori: se ti accorgi che un minore ha creato un account, scrivici e lo cancelliamo.
@@ -108,20 +119,22 @@ import Layout from '../layouts/Layout.astro';
       <p>
         · Erogare l'app: sincronizzazione, condivisione, calcoli, avvisi e scadenze<br/>
         · Inviare l'email del lunedì e le notifiche<br/>
-        · Leggere le bollette caricate e restituirne i dati economici<br/>
+        · Leggere i documenti caricati e restituirne i dati economici<br/>
+        · Rispondere ai messaggi che ci scrivi<br/>
         · Misurare le visite (Google Analytics, solo con consenso) e l'uso del servizio in forma anonima<br/>
         · Sicurezza e prevenzione degli abusi
       </p>
 
       <h2>4. Base giuridica</h2>
       <p>
-        Esecuzione del servizio richiesto (art. 6, par. 1, lett. b GDPR) per account, sincronizzazione, lettura delle bollette, email del lunedì e notifiche; consenso (lett. a) per Google Analytics; legittimo interesse (lett. f) per sicurezza, statistiche anonime e per i dati delle altre persone inserite in “Dividi”, limitati a quanto serve a tenere i conti comuni, e per i contatti di lavoro salvati nel registro della casa, limitati a quanto serve a gestire la casa.
+        Esecuzione del servizio richiesto (art. 6, par. 1, lett. b GDPR) per account, sincronizzazione, lettura dei documenti, email del lunedì e notifiche; consenso (lett. a) per Google Analytics; legittimo interesse (lett. f) per sicurezza, statistiche anonime e per i dati delle altre persone inserite in “Dividi”, limitati a quanto serve a tenere i conti comuni, e per i contatti di lavoro salvati nel registro della casa, limitati a quanto serve a gestire la casa. Le basi giuridiche per i dati degli altri condomini e per i messaggi sono ai punti 2.3 e 2.10 quater.
       </p>
 
       <h2>5. Conservazione dei dati</h2>
       <p>
-        <strong>Account e dati della casa:</strong> finché l'account resta attivo. Puoi cancellare la casa o l'intero account in ogni momento dalla sezione “Casa”: la cancellazione è immediata e definitiva.<br/>
-        <strong>Bollette:</strong> nessuna conservazione del file da parte nostra; presso Anthropic fino a 30 giorni, salvo le eccezioni indicate al punto 2.3.<br/>
+        <strong>Account e dati della casa:</strong> finché l'account resta attivo. Puoi cancellare la casa o l'intero account in ogni momento dalle “Impostazioni” dell'app: la cancellazione è immediata e definitiva.<br/>
+        <strong>Documenti caricati:</strong> nessuna conservazione del file da parte nostra; presso Anthropic fino a 30 giorni, salvo le eccezioni indicate al punto 2.3.<br/>
+        <strong>Messaggi:</strong> per il tempo necessario a gestire la richiesta.<br/>
         <strong>Notifiche:</strong> fino alla disattivazione, o finché il servizio di notifiche segnala che il dispositivo non è più raggiungibile.<br/>
         <strong>Eventi anonimi e pagine viste:</strong> fino a 24 mesi, in forma aggregata.<br/>
         <strong>Google Analytics:</strong> per il periodo impostato nel servizio, al massimo 14 mesi.
@@ -132,10 +145,13 @@ import Layout from '../layouts/Layout.astro';
         Usiamo questi fornitori, che trattano i dati per nostro conto e solo per le finalità indicate:<br/>
         · <strong>Supabase</strong>: database e accesso (dati conservati in Unione Europea)<br/>
         · <strong>Netlify</strong>: hosting e funzioni del sito (Stati Uniti)<br/>
-        · <strong>Anthropic</strong>: lettura delle bollette (Stati Uniti)<br/>
+        · <strong>Anthropic</strong>: lettura dei documenti (Stati Uniti)<br/>
         · <strong>Brevo</strong>: invio delle email (Unione Europea)<br/>
         · <strong>Google</strong>: Google Analytics, solo con consenso (Stati Uniti)<br/>
         · <strong>Apple, Google e Mozilla</strong>: consegna delle notifiche; il testo viaggia cifrato e non è leggibile da loro
+      </p>
+      <p>
+        I messaggi che ci scrivi arrivano su una casella Gmail, gestita da Google (punto 2.10 quater).
       </p>
       <p>
         I trasferimenti verso gli Stati Uniti avvengono sulla base dell'EU-US Data Privacy Framework, per i fornitori che vi aderiscono, o delle clausole contrattuali standard approvate dalla Commissione europea, previste nei contratti sul trattamento dei dati di ciascun fornitore.
@@ -143,7 +159,7 @@ import Layout from '../layouts/Layout.astro';
 
       <h2>7. Diritti dell'utente</h2>
       <p>
-        Ai sensi del GDPR puoi accedere ai tuoi dati, chiederne rettifica, cancellazione, limitazione o portabilità, opporti al trattamento e revocare il consenso. Dalla sezione “Casa” puoi farlo anche da solo: esportare i dati, cancellare la casa o cancellare l'account. Per tutto il resto scrivi a <strong>redazione.soldibuoni@gmail.com</strong>: rispondiamo entro 30 giorni. Puoi inoltre proporre reclamo al Garante per la protezione dei dati personali.
+        Ai sensi del GDPR puoi accedere ai tuoi dati, chiederne rettifica, cancellazione, limitazione o portabilità, opporti al trattamento e revocare il consenso. Dalle “Impostazioni” dell'app puoi farlo anche da solo: esportare i dati, cancellare la casa o cancellare l'account. Per tutto il resto scrivi a <strong>redazione.soldibuoni@gmail.com</strong>: rispondiamo entro 30 giorni. Puoi inoltre proporre reclamo al Garante per la protezione dei dati personali.
       </p>
 
       <h2>8. Cookie</h2>

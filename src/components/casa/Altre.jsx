@@ -169,7 +169,7 @@ export function Casa({ stato, vai }) {
       </Sezione>
       <Sezione titolo="I tuoi dati" stato="Backup e cancellazione">
         <div className="ca-card ca-data">
-          <p><Icona nome="lucchetto" size={18} /> Senza account i dati restano solo in questo browser. Con l'account sono salvati anche sul nostro database in Europa, visibili solo a te e a chi condivide la casa con te. Le bollette caricate non le conserviamo: le legge un servizio di AI che le cancella entro 30 giorni. <a href="/privacy">Informativa privacy</a></p>
+          <p><Icona nome="lucchetto" size={18} /> Senza account i dati restano solo in questo browser. Con l'account sono salvati anche sul nostro database in Europa, visibili solo a te e a chi condivide la casa con te. Le bollette caricate non le conserviamo: le legge un servizio di AI che di norma le cancella entro 30 giorni. <a href="/privacy">Informativa privacy</a></p>
           <div className="ca-data-act">
             <button className="btn btn-line" onClick={azioni.esporta}>Esporta backup</button>
             <button className="btn btn-line" onClick={() => inImp.current.click()}>Importa backup</button>

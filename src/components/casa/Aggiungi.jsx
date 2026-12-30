@@ -20,7 +20,7 @@ export default function Aggiungi({ parametri, vai }) {
   const [stato, setStato] = useState(null);  // { fatti, totale, errori: [] }
   const [salvati, setSalvati] = useState(0);
   const [sopra, setSopra] = useState(false);
-  // Per i riparti del condominio: cognome o numero di unità. Resta solo su questo dispositivo.
+  // Per i riparti del condominio: cognome o numero di unità. Si ricorda su questo dispositivo e parte con ogni documento letto (server e Anthropic), senza essere salvato.
   const [rif, setRif] = useState(() => { try { return localStorage.getItem('sb_rif') || ''; } catch { return ''; } });
   const [mostraRif, setMostraRif] = useState(false);
   useEffect(() => { try { rif ? localStorage.setItem('sb_rif', rif) : localStorage.removeItem('sb_rif'); } catch {} }, [rif]);
@@ -210,14 +210,14 @@ export default function Aggiungi({ parametri, vai }) {
       </div>
       {mostraRif || rif ? (
         <label className={'ca-rif' + (mostraRif ? ' evid' : '')}>
-          <span>Documento del condominio con tutte le unità? Scrivi come compari: cognome o numero di unità.</span>
+          <span>Documento del condominio con tutte le unità? Scrivi come compari: cognome o numero di unità. Lo inviamo con il documento per trovare la tua riga e non lo salviamo.</span>
           <input value={rif} onChange={(e) => setRif(e.target.value)} placeholder="Es. Rossi, oppure 55 e 127" maxLength={80} />
           {stato?.errori?.length > 0 && mostraRif && <small>{stato.errori[0].msg}</small>}
         </label>
       ) : (
         <button type="button" className="ca-link muted ca-rif-apri" onClick={() => setMostraRif(true)}>Carichi il riparto del condominio, con tutte le unità?</button>
       )}
-      <p className="ca-privacy"><Icona nome="lucchetto" size={16} /> Non salviamo il file: lo legge un servizio di AI (Anthropic), che lo cancella entro 30 giorni. Teniamo solo i numeri: niente nomi, indirizzi, POD, PDR o IBAN. Se vuoi, prima di caricarlo copri nome, indirizzo e codici POD o PDR: per la lettura bastano importi, consumi e date (nei riparti del condominio lascia visibile la tua unità).</p>
+      <p className="ca-privacy"><Icona nome="lucchetto" size={16} /> Non salviamo il file: lo legge un servizio di AI (Anthropic), che di norma lo cancella entro 30 giorni. Teniamo solo i numeri: niente nomi, indirizzi, POD, PDR o IBAN. Se vuoi, prima di caricarlo copri nome, indirizzo e codici POD o PDR: per la lettura bastano importi, consumi e date (nei riparti del condominio lascia visibile la tua unità e, se puoi, copri i nomi degli altri).</p>
 
       <div className="ca-alt">
         <button className="ca-alt-b" onClick={() => { setCoda([{ categoria: preset && CATEGORIE[preset]?.bolletta ? preset : 'luce', fonte: 'manuale' }]); setFase('revisione'); }}>
