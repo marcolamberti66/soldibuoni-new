@@ -4,6 +4,7 @@ import CasaEsempioDisegno from '../components/CasaEsempioDisegno.jsx';
 import { casaEsempio } from '../casa/esempio.js';
 import { vociCosto } from '../casa/cruscotto.js';
 import { eur } from '../casa/model.js';
+import { confronto, fontiConfronto, letto } from '../data/confronto-app.js';
 import '../styles/casa-stima.css';
 
 // Pagina che spiega l'app "La tua casa" a chi la cerca su Google ("app gestione spese casa",
@@ -89,6 +90,18 @@ const schema = [
     </div>
   </section>
 
+  <section class="wrap asc-sez" aria-labelledby="asc-scelta">
+    <h2 id="asc-scelta" class="display asc-h2">Quale app scegliere per le spese di casa</h2>
+    <p class="asc-intro">Dipende da cosa devi seguire. Per dividere le spese di un gruppo basta Splitwise, per poche voci basta un foglio di calcolo. La tua casa serve quando bollette, condominio, mutuo o affitto e scadenze vanno tenuti insieme.</p>
+    <table class="asc-conf">
+      <thead><tr><th scope="col">Cosa devi fare</th><th scope="col">Cosa usare</th><th scope="col">Perché</th></tr></thead>
+      <tbody>
+        {confronto.map((r) => <tr><th scope="row">{r.serve}</th><td class="asc-sc">{r.scelta}</td><td>{r.perche}</td></tr>)}
+      </tbody>
+    </table>
+    <p class="asc-cap">La tua casa è la nostra app. Non abbiamo rapporti con Splitwise. Fonti, lette il {letto}: {fontiConfronto.map(([t, u], i) => <>{i > 0 && '; '}<a href={u} rel="noopener">{t}</a></>)}.</p>
+  </section>
+
   <section class="wrap asc-sez" aria-labelledby="asc-chi">
     <h2 id="asc-chi" class="display asc-h2">Per chi è</h2>
     <ul class="asc-chi">
@@ -136,6 +149,12 @@ const schema = [
   .asc-f p { font-size: 15.5px; }
   .asc-due { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; border-top: 1px solid var(--line); margin-top: 40px; }
   .asc-testo p { font-size: 16px; margin-bottom: 14px; max-width: 620px; }
+  .asc-intro { font-size: 17px; max-width: 700px; margin-bottom: 24px; }
+  .asc-conf { width: 100%; border-collapse: collapse; }
+  .asc-conf th, .asc-conf td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .asc-conf thead th { font-size: 13px; font-weight: 500; color: var(--ink-3); border-top: 0; padding-bottom: 10px; }
+  .asc-conf tbody th { width: 30%; font-weight: 600; color: var(--ink); }
+  .asc-conf .asc-sc { width: 18%; color: var(--ink); }
   .asc-chi { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 760px; }
   .asc-chi li { font-size: 16px; padding-left: 18px; position: relative; }
   .asc-chi li::before { content: ''; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--brass); }
@@ -151,5 +170,10 @@ const schema = [
     .asc-top { grid-template-columns: 1fr; gap: 12px; }
     .asc-tav { max-width: 340px; }
     .asc-due { grid-template-columns: 1fr; gap: 8px; }
+    .asc-conf, .asc-conf tbody, .asc-conf tr, .asc-conf tbody th, .asc-conf td { display: block; width: auto; }
+    .asc-conf thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .asc-conf tr { border-top: 1px solid var(--line); padding: 16px 0; }
+    .asc-conf tbody th, .asc-conf td, .asc-conf .asc-sc { border: 0; padding: 0 0 6px; width: auto; }
+    .asc-conf .asc-sc { color: var(--brass); }
   }
 </style>
