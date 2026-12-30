@@ -25,6 +25,9 @@ export default function Aggiungi({ parametri, vai }) {
   const [rif, setRif] = useState(() => { try { return localStorage.getItem('sb_rif') || ''; } catch { return ''; } });
   const [mostraRif, setMostraRif] = useState(false);
   useEffect(() => { try { rif ? localStorage.setItem('sb_rif', rif) : localStorage.removeItem('sb_rif'); } catch {} }, [rif]);
+  // Documenti che chiedono il riferimento: restano in memoria finché la schermata è aperta, per rileggerli senza ricaricarli.
+  const [attesa, setAttesa] = useState([]);
+  const [errRif, setErrRif] = useState(null);
   const inFile = useRef(null), inFoto = useRef(null);
   const [aggiornaGia, setAggiornaGia] = useState(true); // la bolletta è già in casa: si aggiorna, non si aggiunge
   const inAvanzamento = useRef(false);
@@ -56,7 +59,8 @@ export default function Aggiungi({ parametri, vai }) {
     if (!lista.length || esempio) return; // nella casa di esempio non si leggono documenti
     setFase('lettura');
     setStato({ fatti: 0, totale: lista.length, errori: [] });
-    const trovati = [], errori = [];
+    setErrRif(null);
+    const trovati = [], errori = [], daRileggere = [];
     for (let i = 0; i < lista.length; i++) {
       try {
         const r = await leggi(lista[i], { riferimento: rif.trim() });
@@ -69,14 +73,19 @@ export default function Aggiungi({ parametri, vai }) {
           tipo_tasso: x.tipo_tasso || null, debito_residuo: x.debito_residuo ?? null, domiciliazione: x.domiciliazione ?? null,
         }));
       } catch (e) {
-        if (e.serveRiferimento) setMostraRif(true);
-        errori.push({ nome: lista[i].name, msg: e.message });
+        if (e.serveRiferimento) daRileggere.push(lista[i]);
+        errori.push({ nome: lista[i].name, msg: e.message, rif: !!e.serveRiferimento });
       }
       setStato({ fatti: i + 1, totale: lista.length, errori: [...errori] });
     }
+    const stesso = (a, b) => a.name === b.name && a.size === b.size;
+    setAttesa((l) => [...l.filter((f) => !lista.some((x) => stesso(x, f))), ...daRileggere]);
+    // Se manca solo il riferimento lo chiede già il testo del campo; se è stato scritto e non si trova, si spiega.
+    setErrRif(errori.filter((e) => !e.rif || rif.trim()).map((e) => (lista.length > 1 ? `${e.nome}: ${e.msg}` : e.msg)).join(' ') || null);
     if (trovati.length) conta('bolletta_letta', trovati.length);
     if (errori.length) conta('bolletta_errore', errori.length);
-    if (!trovati.length && errori.length && errori.length === lista.length && mostraRifDopo(errori)) {
+    // Un riparto senza riferimento: si torna al caricamento con il campo in vista.
+    if (!trovati.length && daRileggere.length) {
       setFase('scegli');
       return;
     }
@@ -88,10 +97,18 @@ export default function Aggiungi({ parametri, vai }) {
     setFase('revisione');
   }
 
-  function mostraRifDopo(errori) {
-    // Un riparto senza riferimento: si torna al caricamento con il campo in vista e il messaggio.
-    return errori.some((e) => /cognome o il numero|Non trovo "/.test(e.msg));
-  }
+  // Il campo per i riparti. Se un documento aspetta il riferimento, il pulsante rilegge quel file senza ricaricarlo.
+  const rileggi = (e) => { e.preventDefault(); if (attesa.length && rif.trim()) elabora(attesa); };
+  const campoRif = (
+    <form className={'ca-rif' + (mostraRif || attesa.length ? ' evid' : '')} onSubmit={rileggi}>
+      <label htmlFor="ca-rif-in">{attesa.length
+        ? `${attesa.map((f) => '«' + f.name + '»').join(', ')}: ${attesa.length > 1 ? 'documenti' : 'documento'} con molte unità. Scrivi il cognome o il numero della tua unità come compare nella tabella.`
+        : 'Documento del condominio con tutte le unità? Scrivi come compari: cognome o numero di unità.'} Lo inviamo con il documento per trovare la tua riga e non lo salviamo.</label>
+      <input id="ca-rif-in" value={rif} onChange={(e) => { setRif(e.target.value); setErrRif(null); }} placeholder="Es. Rossi, oppure 55 e 127" maxLength={80} aria-describedby={errRif ? 'ca-rif-err' : undefined} />
+      {errRif && <small id="ca-rif-err" role="alert">{errRif}</small>}
+      {attesa.length > 0 && <button type="submit" className="btn btn-ink btn-sm" disabled={!rif.trim()}>{attesa.length > 1 ? 'Rileggi i documenti' : 'Rileggi il documento'}</button>}
+    </form>
+  );
   const confermaSpesa = (r) => {
     azioni.salvaRicorrente(r);
     conta('spesa_letta', r.categoria);
@@ -132,7 +149,7 @@ export default function Aggiungi({ parametri, vai }) {
       <section className="ca-page ca-center">
         <div className="ca-reading" aria-live="polite">
           <div className="ca-reading-doc" aria-hidden="true"><span /><span /><span /><span /><i /></div>
-          <p className="display ca-reading-t">Sto leggendo {stato.totale > 1 ? `${stato.fatti + 1 > stato.totale ? stato.totale : stato.fatti + 1} di ${stato.totale}` : 'la bolletta'}…</p>
+          <p className="display ca-reading-t">Sto leggendo {stato.totale > 1 ? `${stato.fatti + 1 > stato.totale ? stato.totale : stato.fatti + 1} di ${stato.totale}` : 'il documento'}…</p>
           <p className="ca-muted">Estraggo importi, rate, consumi e scadenze. Il file non viene salvato.</p>
         </div>
       </section>
@@ -154,7 +171,7 @@ export default function Aggiungi({ parametri, vai }) {
         {stato?.errori?.length > 0 && (
           <div className="ca-alert warn" role="status">
             <Icona nome="allerta" size={18} />
-            <span>{stato.errori.map((e) => `${e.nome}: ${e.msg}`).join(' · ')}</span>
+            <span>{stato.errori.map((e) => `${e.nome}: ${e.msg}`).join(' · ')}{attesa.length > 0 ? ' Lo chiediamo dopo queste conferme.' : ''}</span>
           </div>
         )}
         <div className="ca-card">
@@ -187,6 +204,7 @@ export default function Aggiungi({ parametri, vai }) {
         <div className="ca-done">
           <span className="ca-done-ico"><Icona nome="ok" size={30} /></span>
           <p className="display ca-done-t">{salvati ? (salvati === 1 ? 'Aggiunto alla tua casa.' : `${salvati} voci aggiunte.`) : 'Nessuna voce salvata.'}</p>
+          {attesa.length > 0 && campoRif}
           <div className="ca-done-act">
             <button className="btn btn-line" onClick={() => { setSalvati(0); setStato(null); setFase('scegli'); }}>Aggiungine un'altra</button>
             {daVoce ? <button className="btn btn-ink" onClick={() => vai('voce/' + daVoce)}>Torna a {CATEGORIE[daVoce].label}</button>
@@ -224,13 +242,7 @@ export default function Aggiungi({ parametri, vai }) {
         <input ref={inFile} type="file" accept="application/pdf,image/*" multiple hidden onChange={(e) => elabora(e.target.files)} />
         <input ref={inFoto} type="file" accept="image/*" capture="environment" hidden onChange={(e) => elabora(e.target.files)} />
       </div>
-      {mostraRif || rif ? (
-        <label className={'ca-rif' + (mostraRif ? ' evid' : '')}>
-          <span>Documento del condominio con tutte le unità? Scrivi come compari: cognome o numero di unità. Lo inviamo con il documento per trovare la tua riga e non lo salviamo.</span>
-          <input value={rif} onChange={(e) => setRif(e.target.value)} placeholder="Es. Rossi, oppure 55 e 127" maxLength={80} />
-          {stato?.errori?.length > 0 && mostraRif && <small>{stato.errori[0].msg}</small>}
-        </label>
-      ) : (
+      {mostraRif || rif || attesa.length ? campoRif : (
         <button type="button" className="ca-link muted ca-rif-apri" onClick={() => setMostraRif(true)}>Carichi il riparto del condominio, con tutte le unità?</button>
       )}
       <p className="ca-privacy"><Icona nome="lucchetto" size={16} /> Non salviamo il file: lo legge un servizio di AI (Anthropic), che di norma lo cancella entro 30 giorni. Teniamo solo i numeri: niente nomi, indirizzi, POD, PDR o IBAN. Se vuoi, prima di caricarlo copri nome, indirizzo e codici POD o PDR: per la lettura bastano importi, consumi e date (nei riparti del condominio lascia visibile la tua unità e, se puoi, copri i nomi degli altri).</p>
