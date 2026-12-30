@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount, inviaLink, verificaCodice, esci, leggiNotifiche, impostaNotifiche, emailDiProva, eliminaAccount } from '../../casa/sync.js';
 import { azioni } from '../../casa/store.js';
 import { Icona } from './ui.jsx';
 
 /** Accesso con link via email, stato della sincronizzazione, email del lunedì. */
-export default function Account({ variante } = {}) {
+export default function Account({ variante, emailIniziale = '', onEmailUsata } = {}) {
   const acc = useAccount();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(emailIniziale);
   const [fase, setFase] = useState('modulo'); // modulo | inviato
   const [msg, setMsg] = useState(null);
   const [notif, setNotif] = useState(null);
@@ -17,13 +17,23 @@ export default function Account({ variante } = {}) {
     if (acc.utente) leggiNotifiche().then((n) => setNotif(n ? n.email_avvisi : true)).catch(() => {});
   }, [acc.utente?.id]);
 
+  async function manda() {
+    setMsg(null); setOccupato(true);
+    try { await inviaLink(email.trim()); setFase('inviato'); }
+    catch (err) { setMsg(/rate|limit/i.test(err.message) ? 'Troppe richieste ravvicinate: riprova tra qualche minuto.' : 'Invio non riuscito: controlla l\'indirizzo e riprova.'); }
+    finally { setOccupato(false); }
+  }
+  // Email già scritta nella casa di esempio: il codice parte subito, una volta sola.
+  const partita = useRef(false);
+  useEffect(() => { if (emailIniziale && !partita.current) { partita.current = true; onEmailUsata?.(); manda(); } }, []);
+
   if (!acc.utente) {
     return (
       <div className="ca-card ca-acc">
         <p className="ca-acc-k">{variante === 'rientro' ? 'Bentornato' : variante === 'invito' ? 'Ultimo passo' : variante === 'accesso' ? 'Si parte da qui' : 'Account'}</p>
-        <h3 className="ca-acc-t">{variante === 'rientro' ? 'Ritrova la tua casa.' : variante === 'invito' ? 'Entra con la tua email.' : variante === 'accesso' ? 'Scrivi la tua email.' : 'Salva la tua casa nell\'account.'}</h3>
+        <h3 className="ca-acc-t">{variante === 'rientro' ? 'Ritrova la tua casa.' : variante === 'invito' ? 'Entra con la tua email.' : variante === 'accesso' ? 'Crea la tua casa.' : 'Salva la tua casa nell\'account.'}</h3>
         <p className="ca-muted">{variante === 'accesso'
-          ? 'Ti mandiamo un codice di 6 cifre. Lo inserisci e crei la tua casa, con le tue spese. Se ti sei già registrato, ritrovi i tuoi dati.'
+          ? 'Scrivi la tua email: ti mandiamo un codice di 6 cifre e parti con le tue spese. Se ti sei già registrato, ritrovi i tuoi dati.'
           : variante === 'rientro'
           ? 'Scrivi l\'email con cui ti sei registrato: ti mandiamo un link, lo apri e i tuoi dati compaiono qui.'
           : variante === 'invito'
@@ -48,12 +58,7 @@ export default function Account({ variante } = {}) {
             <button className="ca-link muted ca-acc-again" onClick={() => { setFase('modulo'); setCodice(''); setMsg(null); }}>Usa un'altra email o richiedi un nuovo codice</button>
           </>
         ) : (
-          <form className="ca-acc-f" onSubmit={async (e) => {
-            e.preventDefault(); setMsg(null); setOccupato(true);
-            try { await inviaLink(email.trim()); setFase('inviato'); }
-            catch (err) { setMsg(/rate|limit/i.test(err.message) ? 'Troppe richieste ravvicinate: riprova tra qualche minuto.' : 'Invio non riuscito: controlla l\'indirizzo e riprova.'); }
-            finally { setOccupato(false); }
-          }}>
+          <form className="ca-acc-f" onSubmit={(e) => { e.preventDefault(); manda(); }}>
             <input type="email" required autoComplete="email" inputMode="email" id={variante === 'accesso' ? 'ca-email' : undefined} placeholder="nome@email.it" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
             <button className="btn btn-ink" disabled={occupato}>{occupato ? 'Invio…' : variante === 'accesso' ? 'Continua' : 'Mandami il codice'}</button>
           </form>

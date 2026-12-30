@@ -190,7 +190,7 @@ export default function Aggiungi({ parametri, vai }) {
         titolo={primo ? 'Ora il primo documento' : 'Aggiungi una spesa'}
         sotto={primo ? 'Una bolletta, le rate del condominio, un avviso TARI: PDF o foto, lo leggo io in pochi secondi.' : 'Bollette, condominio, TARI, F24, mutuo: PDF o foto, li leggo io. Oppure inserisci a mano qui sotto.'}
       />
-      {esempio && <p className="ca-alert info" role="status"><Icona nome="info" size={18} /><span>Nella casa di esempio non si caricano documenti. Crea la tua casa con il pulsante in basso per far leggere le tue bollette.</span></p>}
+      {esempio && <p className="ca-alert info" role="status"><Icona nome="info" size={18} /><span>Nella casa di esempio non si caricano documenti. Per far leggere le tue bollette scrivi l'email in basso e crea la tua casa.</span></p>}
       {primo && <button className="ca-link ca-salta" onClick={() => vai('')}>Salta, la carico dopo: vai alla panoramica <Icona nome="freccia" size={16} /></button>}
       <div
         className={'ca-drop' + (sopra ? ' over' : '')}

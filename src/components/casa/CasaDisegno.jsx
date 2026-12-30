@@ -40,7 +40,7 @@ function andamento(v) {
  * voci: come vociCosto().voci ({ cat, mensile, quota, fonte, andamento?, confronto? })
  * mancanti: categorie attese senza dati; titolo: casa.titolo
  */
-export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false }) {
+export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false, invito }) {
   const [attivo, setAttivo] = useState(null);
   const [sera, setSera] = useState(false);
   useEffect(() => { const h = new Date().getHours(); setSera(h >= 18 || h < 7); }, []);
@@ -144,7 +144,7 @@ export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = 
         titolo="La tua casa disegnata: ogni piano è una voce di spesa, alto quanto pesa sul mese. Seleziona un piano per la scheda." />
       <div className="tav-scheda" aria-live="polite">
         {!scheda ? (
-          <p className="tav-vt">Ogni piano è una delle tue spese, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</p>
+          <p className="tav-vt">{invito || <>Ogni piano è una delle tue spese, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</>}</p>
         ) : (
           <div className="tav-piena" key={attivo}>
             <button type="button" className="tav-x ca-tav-x" onClick={() => setAttivo(null)} aria-label="Chiudi la scheda">

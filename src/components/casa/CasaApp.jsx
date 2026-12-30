@@ -64,6 +64,7 @@ export default function CasaApp() {
   const acc = useAccount();
   const esempio = useEsempio();
   const [invito, setInvito] = useState(null);
+  const [emailEsempio, setEmailEsempio] = useState('');
   // Il titolo statico di /casa serve a chi legge la pagina senza JavaScript (motori di ricerca):
   // quando l'app parte ogni schermata ha il suo h1, quindi quello statico si toglie.
   useEffect(() => { document.getElementById('casa-h1')?.remove(); }, []);
@@ -113,7 +114,8 @@ export default function CasaApp() {
   const [percorso, query] = rotta.split('?');
   const parametri = new URLSearchParams(query || '');
   const vai = (r) => { location.hash = '#/' + r; };
-  function apriEsempio() {
+  function apriEsempio(rottaIniziale) {
+    if (typeof rottaIniziale === 'string') location.hash = '#/' + rottaIniziale;
     entraEsempio(casaEsempio());
     conta('schermata', 'esempio');
     // Tornando indietro da uno strumento del sito si ritrova la schermata da cui si era partiti.
@@ -136,7 +138,7 @@ export default function CasaApp() {
   }
   // Si entra con l'account. Chi ha già una casa solo su questo dispositivo (versione
   // precedente) continua a usarla: in panoramica trova l'invito a salvarla.
-  if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso onEsempio={apriEsempio} /></div></div>;
+  if (!stato.casa && !acc.utente) return <div className="ca ca-solo"><div className="ca-main"><Accesso onEsempio={apriEsempio} emailIniziale={emailEsempio} onEmailUsata={() => setEmailEsempio('')} /></div></div>;
   if (!stato.casa) return <div className="ca ca-solo"><div className="ca-main"><Benvenuto /></div></div>;
   const affittata = rende(stato.casa);
   const tabs = [T_CASA, T_SCADENZE, T_PIU, affittata ? T_AFFITTO : T_DIVIDI, T_STRUMENTI];
@@ -195,10 +197,16 @@ export default function CasaApp() {
       </div>
       {esempio && (
         <aside className="ca-esempio" role="status">
-          <p><b>Questa è una casa di esempio,</b> con numeri inventati. Per creare la tua basta l'email.</p>
-          <div>
-            <button className="btn ca-sm" onClick={() => { esciEsempio(); location.hash = '#/'; window.scrollTo(0, 0); setTimeout(() => document.getElementById('ca-email')?.focus({ preventScroll: true }), 80); }}>Crea la tua casa</button>
-          </div>
+          <p><b>Questa è una casa di esempio.</b> Per creare la tua scrivi l'email.</p>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            setEmailEsempio(new FormData(e.currentTarget).get('email').trim());
+            esciEsempio(); location.hash = '#/';
+            setTimeout(() => document.querySelector('.ca-acc-in-form')?.scrollIntoView({ block: 'center' }), 80);
+          }}>
+            <input type="email" name="email" required autoComplete="email" inputMode="email" placeholder="nome@email.it" aria-label="La tua email" />
+            <button className="btn ca-sm">Crea la tua casa</button>
+          </form>
         </aside>
       )}
     </div>
