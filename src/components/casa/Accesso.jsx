@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Account from './Account.jsx';
+import { NotaAccesso } from './RiquadroEmail.jsx';
 import CasaDisegno from './CasaDisegno.jsx';
+import ComeLaTua from './ComeLaTua.jsx';
 import { Icona } from './ui.jsx';
 import { casaEsempio } from '../../casa/esempio.js';
 import { vociCosto } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
-import { TARI } from '../../data/tari.js';
 import { ISTAT } from '../../data/energia.js';
 
 // Stessa memoria della stima in home: chi arriva da lì ritrova comune e persone,
@@ -46,20 +47,7 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
         </div>
         <CasaDisegno key={mia ? 'stima' : 'esempio'} voci={voci} titolo={mia ? q.titolo : 'proprieta_mutuo'} stima={mia} mancanti={mia ? ['internet', 'acqua', 'condominio'] : []} vai={mia ? vaiEmail : onEsempio}
           sotto={<>
-        <form className="ca-acc-in-q" onSubmit={(e) => { e.preventDefault(); vaiEmail(); }} aria-label="Come è la tua casa">
-          <label><span>La tua città</span>
-            <input list="ca-acc-comuni" value={q.citta || ''} placeholder="Scrivi il comune" maxLength={60} autoComplete="address-level2"
-              onFocus={() => setUscita(false)} onBlur={() => setUscita(true)} onChange={(e) => cambia({ citta: e.target.value })} />
-            <datalist id="ca-acc-comuni">{TARI.map((t) => <option key={t.slug} value={t.citta} />)}</datalist>
-          </label>
-          <div role="group" aria-label="Persone in casa"><span>Persone</span>
-            <p>
-              <button type="button" aria-label="Una persona in meno" disabled={q.persone <= 1} onClick={() => cambia({ persone: q.persone - 1 })}>−</button>
-              <b className="num" aria-live="polite">{q.persone >= 5 ? '5+' : q.persone}</b>
-              <button type="button" aria-label="Una persona in più" disabled={q.persone >= 5} onClick={() => cambia({ persone: q.persone + 1 })}>+</button>
-            </p>
-          </div>
-        </form>
+        <ComeLaTua q={q} cambia={cambia} onInvio={vaiEmail} onDentro={(x) => setUscita(!x)} />
         {q.citta && !st.citta && uscita && <p className="ca-acc-in-nota">Per questo comune non abbiamo la TARI: usiamo la media dei capoluoghi.</p>}
           </>}
           invito={mia
@@ -69,7 +57,7 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
       </div>
       <div className="ca-acc-in-form">
         <Account variante="accesso" emailIniziale={emailIniziale} onEmailUsata={onEmailUsata} />
-        <p className="ca-acc-in-n">Gratis e senza password. Accedendo accetti i <a href="/termini">termini</a> e hai letto la <a href="/privacy">privacy</a>.</p>
+        <NotaAccesso />
       </div>
       <div className="ca-acc-in-come">
         <ol className="ca-acc-in-l">

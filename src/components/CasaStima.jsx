@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stimaCasa } from '../data/stima-casa.js';
-import { TARI, FONTE_TARI } from '../data/tari.js';
+import { FONTE_TARI } from '../data/tari.js';
 import { ISTAT } from '../data/energia.js';
 import TavolaCasa from './TavolaCasa.jsx';
+import ComeLaTua from './casa/ComeLaTua.jsx';
+import EmailHome from './EmailHome.jsx';
 import '../styles/casa-stima.css';
+import '../styles/ingresso.css';
 
 // ─────────────────────────────────────────────────────────────
 // La casa della home: una sezione architettonica in cui ogni piano è
@@ -99,26 +102,7 @@ export default function CasaStima() {
           </button>
           <p>Si parte dall'email. L'app è gratuita, per iPhone, Android e computer.</p>
         </div>
-        <form className="cs-q" onSubmit={(e) => e.preventDefault()} aria-label="La tua casa">
-          <label className="cs-f cs-f-c">
-            <span>Comune</span>
-            <input list="cs-comuni" value={q.citta} onChange={(e) => setQ({ ...q, citta: e.target.value })} placeholder="Scrivi la tua città" autoComplete="address-level2" maxLength={60} />
-            <datalist id="cs-comuni">{TARI.map((t) => <option key={t.slug} value={t.citta} />)}</datalist>
-          </label>
-          <fieldset className="cs-f">
-            <legend>Persone</legend>
-            <div className="cs-seg">
-              {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} aria-pressed={q.persone === n} className={q.persone === n ? 'on' : ''} onClick={() => setQ({ ...q, persone: n })}>{n === 5 ? '5+' : n}</button>)}
-            </div>
-          </fieldset>
-          <fieldset className="cs-f">
-            <legend>Riscaldamento</legend>
-            <div className="cs-seg">
-              {RISC.map((o) => <button type="button" key={o.v} aria-pressed={q.riscaldamento === o.v} className={q.riscaldamento === o.v ? 'on' : ''} onClick={() => setQ({ ...q, riscaldamento: o.v })}>{o.l}</button>)}
-            </div>
-          </fieldset>
-        </form>
-              </div>
+      </div>
 
       <figure className={'tav' + (attivo ? ' scelto' : '') + (sera ? ' sera' : '')} data-modo={q.modo}>
         <div className="tav-top">
@@ -132,6 +116,14 @@ export default function CasaStima() {
 
         <TavolaCasa piani={voci} fond={{ label: fond.label, sub: fond.sub, mese: fond.eur, pieno: q.modo === 'proprieta' }} totale={totale}
           attivo={attivo} onScegli={(id, tastiera) => (tastiera ? setAttivo(id) : scegli(id))} onEsci={() => setAttivo(null)} />
+
+        <ComeLaTua q={q} cambia={(x) => setQ({ ...q, ...x })} onInvio={() => document.getElementById('ca-email')?.focus()} />
+        <fieldset className="cs-risc">
+          <legend>Riscaldamento</legend>
+          <div className="cs-seg">
+            {RISC.map((o) => <button type="button" key={o.v} aria-pressed={q.riscaldamento === o.v} className={q.riscaldamento === o.v ? 'on' : ''} onClick={() => setQ({ ...q, riscaldamento: o.v })}>{o.l}</button>)}
+          </div>
+        </fieldset>
 
         <div className="tav-scheda" aria-live="polite">
           {!scelto ? (
@@ -163,6 +155,8 @@ export default function CasaStima() {
         </div>
         <figcaption>Luce e gas: prezzi ARERA di questo trimestre, consumi per numero di persone secondo nostre ipotesi. TARI: {st.tariComunale ? `tariffe del Comune di ${st.citta.citta}, 100 m²` : `Cittadinanzattiva ${FONTE_TARI.anno}`}. Mutuo e affitto: medie ISTAT nazionali. <a href="/metodo#stima-casa">Come lo calcoliamo</a></figcaption>
       </figure>
+
+      <EmailHome />
     </div>
   );
 }

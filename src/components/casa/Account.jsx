@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount, inviaLink, verificaCodice, esci, leggiNotifiche, impostaNotifiche, emailDiProva, eliminaAccount } from '../../casa/sync.js';
 import { azioni } from '../../casa/store.js';
 import { Icona } from './ui.jsx';
+import { TestaEmail, CampoEmail } from './RiquadroEmail.jsx';
 
-/** Accesso con link via email, stato della sincronizzazione, email del lunedì. */
-export default function Account({ variante, emailIniziale = '', onEmailUsata } = {}) {
+/** Accesso con link via email, stato della sincronizzazione, email del lunedì.
+ *  onEntrato: fuori dall'app (home), cosa fare quando il codice è giusto. */
+export default function Account({ variante, emailIniziale = '', onEmailUsata, onEntrato } = {}) {
   const acc = useAccount();
   const [email, setEmail] = useState(emailIniziale);
   const [fase, setFase] = useState('modulo'); // modulo | inviato
@@ -30,15 +32,7 @@ export default function Account({ variante, emailIniziale = '', onEmailUsata } =
   if (!acc.utente) {
     return (
       <div className="ca-card ca-acc">
-        <p className="ca-acc-k">{variante === 'rientro' ? 'Bentornato' : variante === 'invito' ? 'Ultimo passo' : variante === 'accesso' ? 'Si parte da qui' : 'Account'}</p>
-        <h3 className="ca-acc-t">{variante === 'rientro' ? 'Ritrova la tua casa.' : variante === 'invito' ? 'Entra con la tua email.' : variante === 'accesso' ? 'Crea la tua casa.' : 'Salva la tua casa nell\'account.'}</h3>
-        <p className="ca-muted">{variante === 'accesso'
-          ? 'Scrivi la tua email: ti mandiamo un codice di 6 cifre e parti con le tue spese. Se ti sei già registrato, ritrovi i tuoi dati.'
-          : variante === 'rientro'
-          ? 'Scrivi l\'email con cui ti sei registrato: ti mandiamo un link, lo apri e i tuoi dati compaiono qui.'
-          : variante === 'invito'
-            ? 'Ti mandiamo un codice di 6 cifre: lo scrivi qui e la casa condivisa compare, con bollette e scadenze. Niente password.'
-            : 'Oggi i dati sono solo in questo browser. Con l\'account restano anche se cambi telefono, e ogni lunedì ricevi il riepilogo. Niente password, ti mandiamo un codice.'}</p>
+        <TestaEmail variante={variante} />
         {fase === 'inviato' ? (
           <>
             <div className="ca-acc-ok">
@@ -47,21 +41,18 @@ export default function Account({ variante, emailIniziale = '', onEmailUsata } =
             </div>
             <form className="ca-acc-code" onSubmit={async (e) => {
               e.preventDefault(); setMsg(null); setOccupato(true);
-              try { await verificaCodice(email.trim(), codice); }
+              try { await verificaCodice(email.trim(), codice); onEntrato?.(); }
               catch { setMsg('Codice non valido o scaduto. Controlla le cifre o chiedine uno nuovo.'); }
               finally { setOccupato(false); }
             }}>
-              <input className="num" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="Codice" value={codice}
+              <input className="num" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="Codice" value={codice} autoFocus={variante === 'accesso'}
                 onChange={(e) => setCodice(e.target.value.replace(/\D/g, ''))} aria-label="Codice di accesso" />
               <button className="btn btn-ink" disabled={occupato || codice.length < 6}>{occupato ? 'Verifica…' : 'Entra'}</button>
             </form>
             <button className="ca-link muted ca-acc-again" onClick={() => { setFase('modulo'); setCodice(''); setMsg(null); }}>Usa un'altra email o richiedi un nuovo codice</button>
           </>
         ) : (
-          <form className="ca-acc-f" onSubmit={(e) => { e.preventDefault(); manda(); }}>
-            <input type="email" required autoComplete="email" inputMode="email" id={variante === 'accesso' ? 'ca-email' : undefined} placeholder="nome@email.it" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
-            <button className="btn btn-ink" disabled={occupato}>{occupato ? 'Invio…' : variante === 'accesso' ? 'Continua' : 'Mandami il codice'}</button>
-          </form>
+          <CampoEmail variante={variante} email={email} setEmail={setEmail} onInvio={manda} occupato={occupato} />
         )}
         {msg && <p className="ca-acc-err">{msg}</p>}
       </div>
