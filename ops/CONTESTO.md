@@ -38,7 +38,7 @@ anonimato della persona dietro il sito (comunicazioni esterne firmate "la redazi
 | Elemento | Valore |
 | --- | --- |
 | Repository | GitHub `marcolamberti66/soldibuoni-new`, branch principale `main` |
-| Framework | Astro 6, build statica con `build.format: 'file'`, isole React |
+| Framework | Astro 7 (`compressHTML: true` in `astro.config.mjs`: il valore predefinito di Astro 7 attacca le parole), build statica con `build.format: 'file'`, isole React |
 | Hosting | Netlify, progetto ubiquitous-naiad-bc663b. Ogni deploy di produzione costa 15 crediti; le anteprime sono gratuite. Piano Free dal 25 novembre 2026 (300 crediti al mese più quelli concessi ad aprile; se finiscono il sito si ferma, non si paga). Resta da chiedere il rimborso dell'ultima fattura Personal da 9 $ (proprietario). Regola: al massimo un deploy di produzione al giorno, con tutte le modifiche pronte; i test si fanno sulle deploy preview |
 | Database e accesso | Supabase, progetto wudxegrfbjxwzuzadykh, in UE. Accesso con codice via email. Regole di sicurezza per riga su tutte le tabelle |
 | Email | Brevo (UE): solo l'email del lunedì dell'app. Newsletter e promemoria auto del vecchio sito chiusi il 30 novembre 2026: 4 contatti esterni cancellati, funzioni rimosse (PR 17). Su Brevo manca l'autenticazione a due fattori (da attivare, proprietario) |
@@ -53,6 +53,8 @@ Note operative:
   ambienti cloud.
 - Test locale: `npm run build`, poi `node dist/server/entry.mjs` sulla porta 4321, URL con `.html`;
   Playwright per i controlli.
+- Un servizio esterno nuovo chiamato dal browser va aggiunto alla Content-Security-Policy in `netlify.toml`, altrimenti viene
+  bloccato. In locale le intestazioni non ci sono: si provano sulla deploy preview.
 - La migrazione Supabase 5 (colonna citta) è facoltativa: il codice tollera l'assenza.
 - La funzione mensile `pulizia-dati` (il 1° del mese, 3:17 UTC) e l'email del lunedì richiedono la
   variabile `SUPABASE_SERVICE_ROLE_KEY` su Netlify, inserita dal proprietario.
@@ -83,7 +85,7 @@ Note operative:
   `email.js`).
 - `src/components/casa/`: schermate dell'app (CasaApp, Panoramica, Scadenze, Strumenti, Aggiungi, Documento, Voce, Dividi,
   Accesso, Account...).
-- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`, `controllo-visite`.
+- `netlify/functions/`: `email-lunedi`, `push-quotidiano`, `disiscrivi-1click`, `pulizia-dati`, `controllo-visite`, `controllo-sicurezza`.
 - `STILE.md`: regole di scrittura. `ops/`: questo file, istruzioni, checklist legale e memoria degli
   agenti programmati.
 
@@ -120,6 +122,7 @@ Note operative:
 | 45 | Pubblicata il 28 dicembre. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
 | 46 | Pubblicata il 29 dicembre. App riorganizzata, sostituisce la struttura della PR 27. Barra: Casa (invariata; dentro ci sono Spese, L'anno, Registro), Scadenze (`#/scadenze`, unisce Oggi e Calendario), più, Dividi (Affitto per le case affittate), Strumenti (`#/strumenti`). Elenco unico degli strumenti in `src/data/strumenti.js`, letto da app e `/strumenti`: un nuovo strumento si aggiunge lì. Guide e notizie fuori dagli strumenti: testata, blocco sotto l'app, rimando in fondo. I vecchi indirizzi (`#/oggi`, `#/pratiche`, `#/altro`, `#/casa`) funzionano. Corretto l'errore di fuso per cui in Italia le date ripetute slittavano di un giorno al mese (`addGiorni`, `addMesi` in `src/casa/model.js`) |
 | 48 | Pubblicata il 30 dicembre. `/casa` per chi non è entrato: casa di esempio da toccare, comune e persone (stessa memoria `sb_stima` della home) che trasformano il disegno in una stima, campo email nella stessa pagina. Home: "Crea la tua casa" e "Scarica l'app" nella prima schermata. App chiamata SoldiBuoni ovunque. `/app-spese-casa`: confronto con altre app (`src/data/confronto-app.js`). Contatore: riconosce `utm_source=chatgpt.com`. Contatti: redazione.soldibuoni@gmail.com |
+| 49 | Sicurezza: librerie aggiornate (Astro 7, web-push 4, SDK Anthropic 1), intestazioni di protezione e CSP in `netlify.toml`, funzione settimanale `controllo-sicurezza`, prova delle regole del database in `scripts/sicurezza-db/`. Nessun cambiamento visibile |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 

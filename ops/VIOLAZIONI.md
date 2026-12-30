@@ -82,5 +82,7 @@ non sono salvati da noi, ma passano dal server e da Anthropic.
 - Nessuna chiave segreta nel repository; le chiavi le inserisce il proprietario su Netlify e Supabase.
 - I file caricati non vengono salvati; i log non contengono email.
 - Pulizia mensile dei dati non più necessari (funzione `pulizia-dati`).
+- Dal 30 dicembre 2026: controllo settimanale degli accessi al database (funzione `controllo-sicurezza`), prova delle
+  regole su una copia vuota (`scripts/sicurezza-db/prova.sh`), Content-Security-Policy e altre protezioni del browser.
 - Da attivare: autenticazione a due fattori su Brevo. Da verificare che sia attiva su GitHub,
   Netlify, Supabase e Google.
