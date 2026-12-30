@@ -58,7 +58,7 @@ export default function Panoramica({ stato, vai }) {
   const nome = stato.casa?.nome || 'La tua casa';
   const nDoc = stato.documenti.length + stato.ricorrenti.length;
   const mancanti = vociAttese(stato.casa).filter((c) => !costi.voci.find((v) => v.cat === c));
-  const salva = !acc.utente && <div className="ca-salva"><Account /></div>;
+  const salva = !acc.utente && stato.casa?.id !== 'esempio' && <div className="ca-salva"><Account /></div>;
 
   // Casa ancora vuota: la stima per una casa come questa, finché non arrivano i dati veri.
   if (!nDoc) {

@@ -19,6 +19,7 @@ const FOND = new Set(['mutuo', 'affitto']);
 const MAX_PIANI = 6;
 
 function provenienza(v) {
+  if (v.nota) return v.nota;
   if (v.fonte === 'stima') return 'Stima per una casa come la tua, finché non carichi il documento.';
   if (v.fonte === 'ricorrente') return 'Spesa fissa inserita da te, riportata a un mese.';
   return 'Media mensile delle bollette caricate.';
@@ -40,7 +41,7 @@ function andamento(v) {
  * voci: come vociCosto().voci ({ cat, mensile, quota, fonte, andamento?, confronto? })
  * mancanti: categorie attese senza dati; titolo: casa.titolo
  */
-export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false }) {
+export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = false, invito, sotto }) {
   const [attivo, setAttivo] = useState(null);
   const [sera, setSera] = useState(false);
   useEffect(() => { const h = new Date().getHours(); setSera(h >= 18 || h < 7); }, []);
@@ -118,7 +119,7 @@ export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = 
           <p className="tav-num"><span className="num">{eur(f.mese)}</span><small>al mese · {quota(f.mese)}% del totale</small></p>
           <i className="tav-bar"><em style={{ width: quota(f.mese) + '%' }} /></i>
           <p className="tav-nota">{provenienza(d.base)}</p>
-          <button type="button" className="tav-link tav-btn" onClick={() => vai('voce/' + d.base.cat)}>Apri {CATEGORIE[d.base.cat].label.toLowerCase()} →</button>
+          <button type="button" className="tav-link tav-btn" onClick={() => vai(stima ? 'aggiungi?cat=' + d.base.cat : 'voce/' + d.base.cat)}>{stima ? `Metti ${d.base.cat === 'mutuo' ? 'la tua rata' : 'il tuo canone'}` : `Apri ${CATEGORIE[d.base.cat].label.toLowerCase()}`} →</button>
         </>}
       </>
     );
@@ -142,9 +143,10 @@ export default function CasaDisegno({ voci, mancanti = [], titolo, vai, stima = 
     <figure className={'tav ca-tav' + (attivo ? ' scelto' : '') + (sera ? ' sera' : '')} data-modo={d.fond.modo}>
       <TavolaCasa piani={d.piani} fond={d.fond} totale={d.totale} attivo={attivo} onScegli={scegli} onEsci={() => setAttivo(null)}
         titolo="La tua casa disegnata: ogni piano è una voce di spesa, alto quanto pesa sul mese. Seleziona un piano per la scheda." />
+      {sotto}
       <div className="tav-scheda" aria-live="polite">
         {!scheda ? (
-          <p className="tav-vt">Ogni piano è una delle tue spese, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</p>
+          <p className="tav-vt">{invito || <>Ogni piano è una delle tue spese, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</>}</p>
         ) : (
           <div className="tav-piena" key={attivo}>
             <button type="button" className="tav-x ca-tav-x" onClick={() => setAttivo(null)} aria-label="Chiudi la scheda">

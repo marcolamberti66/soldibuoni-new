@@ -4,9 +4,10 @@ import CasaEsempioDisegno from '../components/CasaEsempioDisegno.jsx';
 import { casaEsempio } from '../casa/esempio.js';
 import { vociCosto } from '../casa/cruscotto.js';
 import { eur } from '../casa/model.js';
+import { confronto, fontiConfronto, letto } from '../data/confronto-app.js';
 import '../styles/casa-stima.css';
 
-// Pagina che spiega l'app "La tua casa" a chi la cerca su Google ("app gestione spese casa",
+// Pagina che spiega l'app SoldiBuoni a chi la cerca su Google ("app gestione spese casa",
 // "app spese appartamento", "app bollette casa"). L'app vera sta su /casa: qui il testo è
 // tutto HTML statico. In cima c'è il disegno della casa di esempio (src/casa/esempio.js),
 // con le voci calcolate in fase di build.
@@ -33,14 +34,14 @@ const perChi = [
 
 const faq = [
   ['L\'app è gratuita?', 'Sì. Non ci sono abbonamenti, pubblicità o link di affiliazione, e SoldiBuoni non riceve compensi da fornitori di luce, gas o internet. Le regole sono nei termini del servizio.'],
-  ['Si scarica dall\'App Store o da Google Play?', 'No. La tua casa è un\'app web: si apre dal browser e si installa sulla schermata Home del telefono, da Safari su iPhone e da Chrome su Android. Una volta installata si apre come le altre app e manda le notifiche.'],
+  ['Si scarica dall\'App Store o da Google Play?', 'No. SoldiBuoni è un\'app web: si apre dal browser e si installa sulla schermata Home del telefono, da Safari su iPhone e da Chrome su Android. Una volta installata si apre come le altre app e manda le notifiche.'],
   ['Serve un account?', 'Sì, ma senza password: si entra con l\'email e un codice che ti mandiamo. L\'account serve a salvare la casa, a sincronizzarla tra i tuoi dispositivi e a condividerla. Per provare l\'app senza lasciare l\'email c\'è la casa di esempio.'],
   ['Funziona per le spese del condominio?', 'Sì. Puoi caricare le rate e il riparto che manda l\'amministratore: l\'app legge gli importi e le scadenze delle rate. Ogni addebito si confronta con la media dei precedenti.'],
   ['Dove finiscono i miei dati?', 'Con l\'account, le spese della casa stanno su un database in Unione Europea. Il documento che carichi viene letto da un modello di intelligenza artificiale di Anthropic (Stati Uniti), che di norma lo cancella entro 30 giorni; noi non salviamo il file, solo i dati economici letti, come importi e scadenze. Puoi scaricare tutti i dati o cancellare l\'account dall\'app. I dettagli sono nell\'informativa privacy.'],
 ];
 
 const schema = [
-  { '@type': 'WebApplication', name: 'SoldiBuoni · La tua casa', url: 'https://soldibuoni.it/casa', applicationCategory: 'FinanceApplication', operatingSystem: 'Web, iOS, Android', inLanguage: 'it-IT',
+  { '@type': 'WebApplication', name: 'SoldiBuoni', url: 'https://soldibuoni.it/casa', applicationCategory: 'FinanceApplication', operatingSystem: 'Web, iOS, Android', inLanguage: 'it-IT',
     description: 'App gratuita per gestire le spese di casa e dell\'appartamento: lettura automatica delle bollette, scadenzario con avvisi, condominio, mutuo o affitto, spese divise tra conviventi.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } },
   { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
@@ -52,7 +53,7 @@ const schema = [
 ---
 <Layout
   title="App per gestire le spese di casa e dell'appartamento, gratis | SoldiBuoni"
-  description="La tua casa è un'app gratuita per le spese dell'appartamento: legge le bollette da PDF o foto, avvisa prima delle scadenze, tiene condominio, mutuo e affitto. Senza pubblicità."
+  description="SoldiBuoni è un'app gratuita per le spese dell'appartamento: legge le bollette da PDF o foto, avvisa prima delle scadenze, tiene condominio, mutuo e affitto. Senza pubblicità."
   schema={schema}
 >
   <section class="wrap asc-top">
@@ -63,12 +64,12 @@ const schema = [
     <div class="asc-head">
       <p class="eyebrow">App gratuita · senza pubblicità · senza affiliazioni</p>
       <h1 class="display asc-t">App per gestire<br /><em>le spese di casa.</em></h1>
-      <p class="asc-s">La tua casa è l'app gratuita di SoldiBuoni che tiene in un posto solo le spese di un appartamento o di una casa: bollette di luce, gas e acqua, condominio, mutuo o affitto, TARI e IMU. Carichi la bolletta in PDF o in foto, l'app la legge e ti avvisa prima della scadenza.</p>
+      <p class="asc-s">SoldiBuoni legge bollette, rate e tasse della casa e ti avvisa prima di ogni scadenza.</p>
       <div class="asc-cta">
         <a href="/casa" class="btn btn-ink btn-lg">Crea la tua casa <span aria-hidden="true">→</span></a>
-        <a href="/casa?esempio" class="asc-link">Guarda la casa di esempio</a>
+        <button type="button" class="btn btn-line btn-lg asc-scarica" data-app-apri="landing">Scarica l'app</button>
       </div>
-      <p class="asc-n">Si usa dal browser e si installa sul telefono. Non serve uno store e non serve una password.</p>
+      <p class="asc-n">Per iniziare basta l'email: ti mandiamo un codice e crei la tua casa. Prima di iscriverti puoi <a href="/casa?esempio">guardare la casa di esempio</a>.</p>
     </div>
   </section>
 
@@ -84,9 +85,21 @@ const schema = [
       <h2 id="asc-diff" class="display asc-h2">Cosa cambia rispetto a un'app di budget</h2>
     </div>
     <div class="asc-testo">
-      <p>Le app di budget chiedono di registrare a mano ogni spesa e di dividerla in categorie. La tua casa parte dai documenti che arrivano già: bollette, rate, avvisi. L'unità di misura è la casa, con le sue voci fisse e le sue scadenze.</p>
+      <p>Le app di budget chiedono di registrare a mano ogni spesa e di dividerla in categorie. SoldiBuoni parte dai documenti che ricevi già: carichi una bolletta e l'app registra importo e scadenza.</p>
       <p>Le app dei comparatori e dei fornitori mostrano le bollette per proporti un'offerta. SoldiBuoni non vende offerte e non è pagato dai fornitori: il confronto si fa con i prezzi di riferimento ARERA, che sono pubblici. Come lavoriamo è scritto nella pagina <a href="/metodo">Metodo e correzioni</a>.</p>
     </div>
+  </section>
+
+  <section class="wrap asc-sez" aria-labelledby="asc-scelta">
+    <h2 id="asc-scelta" class="display asc-h2">Quale app scegliere per le spese di casa</h2>
+    <p class="asc-intro">SoldiBuoni è utile se vuoi seguire nello stesso posto bollette, condominio, mutuo o affitto e scadenze. Se ti serve solo dividere una vacanza con gli amici, usa Splitwise. Se hai tre spese al mese da segnare, va bene un foglio di calcolo.</p>
+    <table class="asc-conf">
+      <thead><tr><th scope="col">Cosa devi fare</th><th scope="col">Cosa usare</th><th scope="col">Perché</th></tr></thead>
+      <tbody>
+        {confronto.map((r) => <tr><th scope="row">{r.serve}</th><td class="asc-sc">{r.scelta}</td><td>{r.perche}</td></tr>)}
+      </tbody>
+    </table>
+    <p class="asc-cap">SoldiBuoni è la nostra app. Non abbiamo rapporti con Splitwise. Fonti, lette il {letto}: {fontiConfronto.map(([t, u], i) => <>{i > 0 && '; '}<a href={u} rel="noopener">{t}</a></>)}.</p>
   </section>
 
   <section class="wrap asc-sez" aria-labelledby="asc-chi">
@@ -119,14 +132,15 @@ const schema = [
   .asc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 72px); align-items: start; padding-top: clamp(24px, 4vw, 56px); padding-bottom: 40px; }
   .asc-tav { max-width: 480px; width: 100%; justify-self: center; }
   .asc-cap { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
-  .asc-cap a, .asc-testo a, .asc-g a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+  .asc-cap a, .asc-testo a, .asc-g a, .asc-n a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
   .asc-head { padding-top: clamp(0px, 4vw, 56px); }
   .asc-t { font-size: clamp(44px, 6.5vw, 84px); line-height: .95; margin: 14px 0 18px; }
   .asc-t em { color: var(--brass); }
   .asc-s { font-size: 18px; max-width: 580px; margin-bottom: 26px; }
   .asc-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
   .asc-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
-  .asc-n { font-size: 14px; color: var(--ink-3); margin-top: 16px; }
+  .asc-n { font-size: 15px; color: var(--ink-2); margin-top: 16px; max-width: 520px; }
+  :global(.in-app) .asc-scarica { display: none; }
   .asc-sez { padding-top: 56px; padding-bottom: 8px; max-width: 1100px; }
   .asc-h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.02; margin-bottom: 22px; }
   .asc-f { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 40px; }
@@ -136,6 +150,12 @@ const schema = [
   .asc-f p { font-size: 15.5px; }
   .asc-due { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; border-top: 1px solid var(--line); margin-top: 40px; }
   .asc-testo p { font-size: 16px; margin-bottom: 14px; max-width: 620px; }
+  .asc-intro { font-size: 17px; max-width: 700px; margin-bottom: 24px; }
+  .asc-conf { width: 100%; border-collapse: collapse; }
+  .asc-conf th, .asc-conf td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .asc-conf thead th { font-size: 13px; font-weight: 500; color: var(--ink-3); border-top: 0; padding-bottom: 10px; }
+  .asc-conf tbody th { width: 30%; font-weight: 600; color: var(--ink); }
+  .asc-conf .asc-sc { width: 18%; color: var(--ink); }
   .asc-chi { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 760px; }
   .asc-chi li { font-size: 16px; padding-left: 18px; position: relative; }
   .asc-chi li::before { content: ''; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--brass); }
@@ -151,5 +171,10 @@ const schema = [
     .asc-top { grid-template-columns: 1fr; gap: 12px; }
     .asc-tav { max-width: 340px; }
     .asc-due { grid-template-columns: 1fr; gap: 8px; }
+    .asc-conf, .asc-conf tbody, .asc-conf tr, .asc-conf tbody th, .asc-conf td { display: block; width: auto; }
+    .asc-conf thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .asc-conf tr { border-top: 1px solid var(--line); padding: 16px 0; }
+    .asc-conf tbody th, .asc-conf td, .asc-conf .asc-sc { border: 0; padding: 0 0 6px; width: auto; }
+    .asc-conf .asc-sc { color: var(--brass); }
   }
 </style>

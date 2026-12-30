@@ -6,7 +6,7 @@ const aree = Object.entries(ISTAT.aree);
 const faq = [
   { q: 'Quanto spende in media una famiglia italiana al mese?', a: `${eur(ISTAT.spesaMese)} euro nel 2025, secondo l'ISTAT, in pratica come nel 2024 (+1%). Chi vive da solo spende in media ${eur(ISTAT.single)} euro.` },
   { q: 'Qual è la spesa più pesante per una famiglia?', a: `La casa: abitazione, acqua, elettricità e gas valgono il ${eur(ISTAT.quotaAbitazione, 1)}% della spesa, seguite dai trasporti. Nella voce casa l'ISTAT include l'affitto figurativo di chi vive in una casa di proprietà.` },
-  { q: 'Come si dividono le spese di casa tra coinquilini o in coppia?', a: 'In parti uguali, in proporzione al reddito o per uso. Il metodo più semplice è annotare chi paga cosa e pareggiare una volta al mese: lo spiega la <a href="/guida/dividere-spese-casa">guida su come dividere le spese</a>, e Dividi in La tua casa fa il conto da solo.' },
+  { q: 'Come si dividono le spese di casa tra coinquilini o in coppia?', a: 'In parti uguali, in proporzione al reddito o per uso. Il metodo più semplice è annotare chi paga cosa e pareggiare una volta al mese: lo spiega la <a href="/guida/dividere-spese-casa">guida su come dividere le spese</a>, e Dividi nell\'app SoldiBuoni fa il conto da solo.' },
 ];
 ---
 <Hub
@@ -19,7 +19,7 @@ const faq = [
   lead={`Nel 2025 una famiglia italiana spende in media <strong>${eur(ISTAT.spesaMese)} € al mese</strong>. Più di un terzo se ne va per la casa e le sue utenze. Qui trovi i dati ISTAT, le differenze tra Nord e Sud e come organizzare le spese comuni in famiglia, in coppia o tra coinquilini.`}
   aggiornato="2026-11-27"
   strumenti={[
-    { href: '/casa', t: 'La tua casa', d: 'Il tuo costo mensile reale, voce per voce, con gli avvisi prima delle scadenze.' },
+    { href: '/casa', t: 'Crea la tua casa', d: 'Il tuo costo mensile reale, voce per voce, con gli avvisi prima delle scadenze.' },
     { href: '/casa#/dividi', t: 'Dividi le spese', d: 'Per coppie e coinquilini: chi ha pagato cosa e chi deve quanto a chi.' },
   ]}
   guide={['dividere-spese-casa', 'costi-casa', 'spese-condominiali', 'bolletta-luce-media']}

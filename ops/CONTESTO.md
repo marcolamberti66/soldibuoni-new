@@ -1,6 +1,6 @@
 # SoldiBuoni, contesto del progetto
 
-Aggiornato al 29 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
+Aggiornato al 30 dicembre 2026. Riassume decisioni e stato del lavoro fino a questa data.
 
 Questo file è la fonte di contesto per ogni chat del progetto Claude "SoldiBuoni" e per gli agenti
 programmati. Sostituisce il file caricato a mano tra i file del progetto. Si aggiorna con un commit
@@ -22,7 +22,7 @@ Due parti, separate nella navigazione:
   agenti), pagine dati
   (bollette, TARI per città, tasse sulla casa, costi casa, famiglia), strumenti (controlla bolletta,
   mutuo, affitto vs mutuo, calcolo stipendio, Dividi le spese).
-- **L'app "La tua casa"** (`/casa`, installabile come PWA): account con email, cruscotto per tipo di
+- **L'app SoldiBuoni** (si chiama come il sito; "La tua casa" è solo la pagina personale) (`/casa`, installabile come PWA): account con email, cruscotto per tipo di
   spesa con andamento e calendario, lettura automatica di qualsiasi documento (bollette, rate e
   riparti del condominio, TARI, F24, piano del mutuo), spese fisse, avvisi, email del lunedì,
   notifiche push, casa condivisa, Dividi tra conviventi, esportazione e cancellazione dei dati.
@@ -119,6 +119,7 @@ Note operative:
 | 44 (agenti 24 dicembre) | Contenuta nella PR del 28 dicembre senza i cambi di title e h1: non pubblicarla da sola. Notizia sul rialzo BCE del 17 dicembre, guida sulle spese del mutuo, SEO di `/calcolo-stipendio` e `/mutuo` |
 | 45 | Pubblicata il 28 dicembre. Dopo il crollo su Google: 110 pagine da modello su `noindex`, TARI con tariffe comunali per 5 città (sito e app), regole contro pubblicazioni in blocco, avviso automatico `controllo-visite`, contenuti della PR 44 |
 | 46 | Pubblicata il 29 dicembre. App riorganizzata, sostituisce la struttura della PR 27. Barra: Casa (invariata; dentro ci sono Spese, L'anno, Registro), Scadenze (`#/scadenze`, unisce Oggi e Calendario), più, Dividi (Affitto per le case affittate), Strumenti (`#/strumenti`). Elenco unico degli strumenti in `src/data/strumenti.js`, letto da app e `/strumenti`: un nuovo strumento si aggiunge lì. Guide e notizie fuori dagli strumenti: testata, blocco sotto l'app, rimando in fondo. I vecchi indirizzi (`#/oggi`, `#/pratiche`, `#/altro`, `#/casa`) funzionano. Corretto l'errore di fuso per cui in Italia le date ripetute slittavano di un giorno al mese (`addGiorni`, `addMesi` in `src/casa/model.js`) |
+| 48 | Pubblicata il 30 dicembre. `/casa` per chi non è entrato: casa di esempio da toccare, comune e persone (stessa memoria `sb_stima` della home) che trasformano il disegno in una stima, campo email nella stessa pagina. Home: "Crea la tua casa" e "Scarica l'app" nella prima schermata. App chiamata SoldiBuoni ovunque. `/app-spese-casa`: confronto con altre app (`src/data/confronto-app.js`). Contatore: riconosce `utm_source=chatgpt.com`. Contatti: redazione.soldibuoni@gmail.com |
 
 ## 5. Dati e fonti (stato al 30 novembre 2026)
 
