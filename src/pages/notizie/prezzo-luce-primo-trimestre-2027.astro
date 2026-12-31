@@ -1,0 +1,46 @@
+---
+import Articolo from '../../components/Articolo.astro';
+const COM = 'https://www.arera.it/comunicati-stampa/dettaglio/elettricita-maggior-tutela-76-nel-i-trimestre-2027-per-i-clienti-vulnerabili';
+const COM_Q1_2026 = 'https://www.arera.it/en/comunicati-stampa/dettaglio/elettricita-maggior-tutela-27-i-trimestre-2026-clienti-vulnerabili-calo-principali-voci-bolletta';
+// Notizia datata: i valori sono quelli del comunicato del 30 dicembre 2026 e non seguono src/data.
+---
+<Articolo
+  sezione="notizie"
+  slug="prezzo-luce-primo-trimestre-2027"
+  title="Prezzo luce da gennaio a marzo 2027: 40,12 c€/kWh, meno 7,6% | SoldiBuoni"
+  description="Da gennaio a marzo 2027 il prezzo di riferimento ARERA della luce per i clienti vulnerabili è 40,12 centesimi al kWh tasse incluse, il 7,6% in meno del trimestre prima. Le voci, quanto cambia al mese e cosa controllare in bolletta."
+  eyebrow="Luce"
+  titolo="Luce, 40,12 centesimi<br /><em>da gennaio a marzo</em>"
+  lead="Da gennaio a marzo 2027 il prezzo di riferimento della luce per i clienti vulnerabili serviti in maggior tutela è di 40,12 centesimi di euro al kWh, tasse incluse. Per il cliente tipo la bolletta scende del 7,6% rispetto al trimestre da ottobre a dicembre. Lo ha comunicato ARERA il 30 dicembre 2026."
+  aggiornato="2026-12-31"
+  pubblicato="2026-12-31"
+  fonti={[
+    { t: 'ARERA, comunicato del 30 dicembre 2026 sul primo trimestre 2027', url: COM, nota: 'Prezzo, composizione, variazioni e spesa annua del cliente tipo vulnerabile. Consultato il 31 dicembre 2026' },
+    { t: 'ARERA, comunicato sul primo trimestre 2026', url: COM_Q1_2026, nota: 'Prezzo di 27,97 centesimi al kWh' },
+  ]}
+>
+  <h2>Da cosa dipende il calo</h2>
+  <p>Il calo viene dal costo dell'energia, che scende dell'11,7%. ARERA lo collega alle quotazioni del gas più basse, con un clima mite e molta produzione eolica. Aumenta invece del 3,8% la voce per il trasporto e il contatore.</p>
+  <table>
+    <thead><tr><th>Voce</th><th>c€/kWh</th><th>Rispetto al trimestre prima</th></tr></thead>
+    <tbody>
+      <tr><td>Approvvigionamento dell'energia</td><td class="num">24,43</td><td>meno 11,7%</td></tr>
+      <tr><td>Commercializzazione</td><td class="num">2,11</td><td>invariata</td></tr>
+      <tr><td>Trasporto e gestione del contatore</td><td class="num">6,42</td><td>più 3,8%</td></tr>
+      <tr><td>Oneri di sistema</td><td class="num">3,29</td><td>meno 0,8%</td></tr>
+      <tr><td>Imposte (IVA e accise)</td><td class="num">3,87</td><td>meno 7,2%</td></tr>
+      <tr><td><strong>Totale</strong></td><td class="num"><strong>40,12</strong></td><td>meno 7,6% per il cliente tipo</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Quanto cambia in bolletta</h2>
+  <p>Per una famiglia che consuma 2.000 kWh l'anno, il cliente tipo di ARERA, il nuovo prezzo vale circa 67 euro al mese, contro circa 72 euro con quello in vigore da ottobre a dicembre (43,43 c€/kWh). Sono circa 5,50 euro al mese in meno (nostro calcolo, consumo distribuito in modo uniforme).</p>
+  <p>Il prezzo resta più alto di un anno fa. Da gennaio a marzo 2026 era di 27,97 centesimi: l'aumento è del 43% (nostro calcolo). Da aprile 2026 a marzo 2027 ARERA stima per il cliente tipo vulnerabile una spesa di 731,42 euro, il 23,8% in più dei 590,73 euro dei dodici mesi precedenti.</p>
+
+  <h2>A chi si applica</h2>
+  <p>Questo prezzo vale per i circa 3 milioni di clienti vulnerabili ancora serviti in maggior tutela. È vulnerabile, tra gli altri, chi ha più di 75 anni, riceve il bonus sociale o ha una disabilità riconosciuta dalla legge 104. Chi è sul mercato libero paga il prezzo del proprio contratto.</p>
+  <p>Chi è nel servizio a tutele graduali ha un'altra scadenza, il 31 marzo 2027: la spiega la notizia sulla <a href="/notizie/fine-tutele-graduali-31-marzo-2027">fine delle tutele graduali</a>.</p>
+
+  <h2>Cosa fare</h2>
+  <p>Dividi il totale di una bolletta per i kWh fatturati e confronta il risultato con il prezzo del periodo a cui si riferisce: 43,43 centesimi per i consumi da ottobre a dicembre, 40,12 per quelli da gennaio. Il metodo e la tabella per consumo sono nella guida su <a href="/guida/bolletta-luce-media">quanto costa la luce al mese</a>. Il prossimo prezzo di riferimento, da aprile a giugno 2027, è atteso a fine marzo.</p>
+</Articolo>

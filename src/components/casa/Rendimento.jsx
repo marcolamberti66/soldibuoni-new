@@ -222,7 +222,7 @@ export function ImpostazioniAffitto({ casa, aperto, onChiudi }) {
               <label className="ca-check"><input type="checkbox" checked={!!v.cedolare_ridotta} onChange={(e) => set('cedolare_ridotta')(e.target.checked)} /> È la casa che scelgo per l'aliquota del {FISCO_AFFITTI.breve.ridotta}% (altrimenti {FISCO_AFFITTI.breve.aliquota}%)</label>
             )}
             {v.regime === 'cedolare' && v.uso === 'lungo' && (
-              <label className="ca-check"><input type="checkbox" checked={!!v.concordato} onChange={(e) => set('concordato')(e.target.checked)} /> Canone concordato con i requisiti per l'aliquota del {FISCO_AFFITTI.lungo.concordato}% (altrimenti {FISCO_AFFITTI.lungo.libero}%)</label>
+              <label className="ca-check"><input type="checkbox" checked={!!v.concordato} onChange={(e) => set('concordato')(e.target.checked)} /> Canone concordato con i requisiti per l'aliquota del {FISCO_AFFITTI.lungo.concordato}% (altrimenti {FISCO_AFFITTI.lungo.libero}%). Vale per i contratti firmati entro il 2026: per quelli del 2027 l'aliquota è 5% o 1% e qui non è ancora calcolata</label>
             )}
             {v.regime === 'ordinario' && <Campo label="La tua aliquota IRPEF più alta, %" hint="Lo scaglione in cui cade il tuo reddito. Addizionali escluse."><input inputMode="decimal" className="num" value={v.aliquota_irpef} onChange={set('aliquota_irpef')} placeholder="33" /></Campo>}
             {v.uso === 'breve' && (

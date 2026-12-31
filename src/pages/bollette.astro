@@ -4,7 +4,7 @@ import { LUCE, GAS, eur } from '../data/energia.js';
 const luceAnno = LUCE.prezzoKwh * LUCE.consumoTipo;
 const gasAnno = GAS.prezzoSmc * GAS.consumoTipo;
 const faq = [
-  { q: 'Quanto costa la bolletta della luce al mese?', a: `Con il prezzo di riferimento ARERA di ${LUCE.periodo} (${eur(LUCE.prezzoKwh * 100, 2)} centesimi al kWh tasse incluse) una famiglia che consuma ${eur(LUCE.consumoTipo)} kWh l'anno spenderebbe circa ${eur(luceAnno / 12)} euro al mese. Su tutto il 2026 ARERA stima per lo stesso cliente ${eur(LUCE.spesaAnno2026, 2)} euro, perché nei mesi precedenti il prezzo era più basso.` },
+  { q: 'Quanto costa la bolletta della luce al mese?', a: `Con il prezzo di riferimento ARERA di ${LUCE.periodo} (${eur(LUCE.prezzoKwh * 100, 2)} centesimi al kWh tasse incluse) una famiglia che consuma ${eur(LUCE.consumoTipo)} kWh l'anno spenderebbe circa ${eur(luceAnno / 12)} euro al mese. Su tutto il 2026 ARERA stima per lo stesso cliente ${eur(LUCE.spesaAnno2026, 2)} euro, perché fino a settembre il prezzo era più basso.` },
   { q: 'Quanto costa la bolletta del gas al mese?', a: `Al prezzo di riferimento di ${GAS.periodo} (${eur(GAS.prezzoSmc * 100, 2)} centesimi al metro cubo) una famiglia tipo da ${eur(GAS.consumoTipo)} metri cubi l'anno spenderebbe circa ${eur(gasAnno)} euro l'anno. I consumi però si concentrano tra novembre e marzo: d'inverno la bolletta è molto più alta della media.` },
   { q: 'Come capisco se pago troppo la luce o il gas?', a: 'Guarda il costo per kWh o per metro cubo di tutta la bolletta, non il totale. Il <a href="/controlla-bolletta">controllo bolletta</a> lo calcola dalla foto o dal PDF e lo confronta con il riferimento ARERA.' },
   { q: 'Il prezzo ARERA vale anche per me?', a: 'Si applica solo ai clienti vulnerabili rimasti in tutela. Chi è sul mercato libero paga il prezzo del proprio contratto, ma può usare il prezzo ARERA come termine di confronto.' },
@@ -37,7 +37,7 @@ const faq = [
       <tr><td>Spesa se il prezzo restasse questo per 12 mesi*</td><td class="num">{eur(luceAnno)} €/anno</td><td class="num">{eur(gasAnno)} €/anno</td></tr>
     </tbody>
   </table>
-  <p><small>Fonti: <a href={LUCE.url} rel="noopener">{LUCE.fonte}</a>; <a href={GAS.url} rel="noopener">{GAS.fonte}</a>. *Il calcolo è nostro: consumo tipo moltiplicato per il prezzo del periodo. Per il 2026 intero ARERA stima {eur(LUCE.spesaAnno2026, 2)} € per la luce, perché nei mesi precedenti il prezzo era più basso.</small></p>
+  <p><small>Fonti: <a href={LUCE.url} rel="noopener">{LUCE.fonte}</a>; <a href={GAS.url} rel="noopener">{GAS.fonte}</a>. *Il calcolo è nostro: consumo tipo moltiplicato per il prezzo del periodo. Per il 2026 intero ARERA stima {eur(LUCE.spesaAnno2026, 2)} € per la luce (<a href={LUCE.urlAnno} rel="noopener">comunicato del 29 settembre 2026</a>), perché fino a settembre il prezzo era più basso.</small></p>
 
   <h2>Cosa guardare in bolletta</h2>
   <p>Il totale da solo non dice se paghi tanto o poco, perché dipende da quanto hai consumato e dal periodo. Per confrontare serve il <strong>costo medio per kWh o per metro cubo</strong>, cioè il totale diviso per il consumo fatturato. Se è molto sopra il riferimento ARERA, la tua offerta è cara oppure hai una quota fissa alta.</p>
