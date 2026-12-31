@@ -75,4 +75,5 @@ export const LUCE_TRIMESTRI = [
   { t: 'da aprile a giugno 2026', p: 30.24 },
   { t: 'da luglio a settembre 2026', p: 31.63 },
   { t: 'da ottobre a dicembre 2026', p: 43.43 },
+  { t: 'da gennaio a marzo 2027', p: 40.12 },
 ];

@@ -1,12 +1,15 @@
 // Prezzi di riferimento ARERA per i clienti vulnerabili: l'unico prezzo "ufficiale" pubblicato per una
 // famiglia tipo. Sul mercato libero ognuno paga il prezzo del proprio contratto.
 export const LUCE = {
-  periodo: 'ottobre, novembre e dicembre 2026', aggiornato: '2026-09-29',
-  prezzoKwh: 0.4343, // €/kWh tasse incluse, cliente tipo vulnerabile in Maggior Tutela
+  periodo: 'gennaio, febbraio e marzo 2027', aggiornato: '2026-12-30',
+  prezzoKwh: 0.4012, // €/kWh tasse incluse, cliente tipo vulnerabile in Maggior Tutela
   consumoTipo: 2000, potenzaTipo: 3, // kWh/anno, kW
   spesaAnno2026: 665.38, // € spesa annua stimata del cliente tipo, dal 1/1 al 31/12/2026
-  fonte: 'ARERA, comunicato del 29 settembre 2026',
-  url: 'https://www.arera.it/comunicati-stampa/dettaglio/elettricità-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili',
+  // La spesa 2026 sta nel comunicato del quarto trimestre 2026, non in quello del prezzo corrente.
+  fonteAnno: 'ARERA, comunicato del 29 settembre 2026',
+  urlAnno: 'https://www.arera.it/comunicati-stampa/dettaglio/elettricità-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili',
+  fonte: 'ARERA, comunicato del 30 dicembre 2026',
+  url: 'https://www.arera.it/comunicati-stampa/dettaglio/elettricita-maggior-tutela-76-nel-i-trimestre-2027-per-i-clienti-vulnerabili',
 };
 export const GAS = {
   periodo: 'novembre 2026', aggiornato: '2026-12-02',

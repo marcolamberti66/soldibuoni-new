@@ -19,6 +19,9 @@ export const ACQUISTO = {
   detrazioneAgenzia: { aliquota: 0.19, tetto: 1000 },
   // Termine per vendere la casa già posseduta e tenere l'agevolazione prima casa.
   anniVendita: 2,
+  // Termine per trasferire la residenza nel Comune della casa: due anni dal 1° gennaio 2027 (prima 18
+  // mesi), anche per gli acquisti già fatti se i 18 mesi non erano scaduti. Legge 242/2026, art. 1, commi 158 e 159.
+  anniResidenza: 2,
   fonti: [
     { t: 'Agenzia delle Entrate, "L\'acquisto della casa: le imposte e le agevolazioni fiscali"', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/3949367/Guida_acquisto__Casa_imposte_e_agevolazioni.pdf/2acccb92-af1e-e9ed-1cb8-754a3b8c5a1e', nota: 'imposte da privato e da impresa, prima casa, prezzo-valore e valore catastale' },
     { t: 'DPR 131/1986, Tariffa parte prima, art. 1 e nota II-bis (imposta di registro e requisiti prima casa)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-04-26;131' },
@@ -26,6 +29,7 @@ export const ACQUISTO = {
     { t: 'Legge 266/2005, art. 1, comma 497 (prezzo-valore)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2005-12-23;266' },
     { t: 'TUIR (DPR 917/1986), art. 15, comma 1, lettera b-bis (detrazione della provvigione dell\'agenzia)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art15' },
     { t: 'Legge 207/2024, art. 1, comma 116 (due anni per vendere la casa già posseduta)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207' },
+    { t: 'Legge 30 dicembre 2026, n. 242 (Bilancio 2027), art. 1, commi da 2 a 4, 158 e 159', url: 'https://www.gazzettaufficiale.it/eli/gu/2026/12/30/302/so/48/sg/pdf', nota: 'due anni per trasferire la residenza e proroga della garanzia del Fondo prima casa, consultata il 31 dicembre 2026' },
   ],
 };
 

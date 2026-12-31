@@ -22,6 +22,8 @@ export const FISCO_AFFITTI = {
   lungo: {
     // Cedolare sulle locazioni abitative ordinarie: 21%, 10% per il canone concordato
     // nei comuni previsti. Fonte: istruzioni Redditi PF 2026, quadro RB, colonna 11.
+    // Il 10% resta per i contratti concordati firmati entro il 31/12/2026. Per quelli firmati nel 2027
+    // è 5% (1% con inquilino sotto i 36 anni): legge 242/2026, art. 1, comma 23. Non ancora nei calcoli.
     libero: 21,
     concordato: 10,
   },

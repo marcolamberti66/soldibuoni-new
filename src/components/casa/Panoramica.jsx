@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { azioni } from '../../casa/store.js';
+import { azioni, elencoCase, useEsempio } from '../../casa/store.js';
 import { CATEGORIE, ORDINE, GRUPPI, vociAttese, costoMensile, eur, num, dataBreve, giorniTra, oggiISO, addGiorni } from '../../casa/model.js';
 import { calcolaAvvisi, calcolaScadenze } from '../../casa/insights.js';
 import { Icona, IconaCategoria } from './ui.jsx';
@@ -10,7 +10,7 @@ import { vociCosto, calendarioAnno, nomeMese } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
 import CasaDisegno from './CasaDisegno.jsx';
 import { riepilogoRegistro } from '../../casa/registro.js';
-import { SelettoreCasa, RiquadroRendimento } from './Case.jsx';
+import { NomeCasa, RiquadroRendimento } from './Case.jsx';
 
 export function Avviso({ a, vai }) {
   const ico = a.livello === 'info' ? 'info' : 'allerta';
@@ -55,7 +55,10 @@ export default function Panoramica({ stato, vai }) {
   const cal = useMemo(() => calendarioAnno(stato), [stato]);
   const avvisi = useMemo(() => calcolaAvvisi(stato), [stato]);
   const [meseSel, setMeseSel] = useState(null);
-  const nome = stato.casa?.nome || 'La tua casa';
+  // Con più case il nome sta nella fila in cima: il suo posto lo prende il titolo e il disegno sale.
+  const esempio = useEsempio();
+  const piuCase = !esempio && elencoCase().length > 1;
+  const titolo = <h1 className="ca-h2" id="dash-costo">Quanto costa la casa</h1>;
   const nDoc = stato.documenti.length + stato.ricorrenti.length;
   const mancanti = vociAttese(stato.casa).filter((c) => !costi.voci.find((v) => v.cat === c));
   const salva = !acc.utente && stato.casa?.id !== 'esempio' && <div className="ca-salva"><Account /></div>;
@@ -66,7 +69,7 @@ export default function Panoramica({ stato, vai }) {
     return (
       <section className="ca-page">
         <header className="ca-casa-hd">
-          <SelettoreCasa stato={stato} vai={vai} />
+          {piuCase ? <h1 className="ca-h2">Quanto costa la casa</h1> : <NomeCasa stato={stato} vai={vai} />}
           <button className="ca-imp-btn" onClick={() => vai('impostazioni')}><Icona nome="menu" size={16} /> Impostazioni</button>
         </header>
         <div className="ca-card ca-stima">
@@ -103,11 +106,11 @@ export default function Panoramica({ stato, vai }) {
     <section className="ca-page ca-dash">
       {/* La casa disegnata è la prima cosa che si vede: tutto il resto viene dopo. */}
       <header className="ca-casa-hd">
-        <SelettoreCasa stato={stato} vai={vai} />
+        {piuCase ? titolo : <NomeCasa stato={stato} vai={vai} />}
         <button className="ca-imp-btn" onClick={() => vai('impostazioni')}><Icona nome="menu" size={16} /> Impostazioni</button>
       </header>
       <section className="ca-dash-s" aria-labelledby="dash-costo">
-        <h1 className="ca-h2" id="dash-costo">Quanto costa la casa</h1>
+        {!piuCase && titolo}
         <div className="ca-card ca-costo">
           <div className="ca-costo-g">
           <CasaDisegno voci={costi.voci} mancanti={mancanti} titolo={stato.casa?.titolo} vai={vai} />

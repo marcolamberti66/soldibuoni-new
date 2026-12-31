@@ -52,7 +52,7 @@ export default function SimulatoreAffitti() {
           {campo('soloBreve', 'Utenze, TARI, condominio ordinario', 'All\'anno: nell\'affitto lungo le paga l\'inquilino.', '€')}
           {campo('proprietario', 'Spese che restano a te in ogni caso', 'All\'anno: IMU, assicurazione, manutenzione.', '€')}
           <label className="sim-c"><input type="checkbox" checked={v.ridotta} onChange={set('ridotta')} /> Cedolare al {FISCO_AFFITTI.breve.ridotta}% (una sola casa); altrimenti {FISCO_AFFITTI.breve.aliquota}%</label>
-          <label className="sim-c"><input type="checkbox" checked={v.concordato} onChange={set('concordato')} /> Per l'affitto lungo: canone concordato, cedolare al {FISCO_AFFITTI.lungo.concordato}%</label>
+          <label className="sim-c"><input type="checkbox" checked={v.concordato} onChange={set('concordato')} /> Per l'affitto lungo: canone concordato, cedolare al {FISCO_AFFITTI.lungo.concordato}% (contratti firmati entro il 2026; per quelli del 2027 l'aliquota è 5% o 1% e qui non è ancora calcolata)</label>
         </fieldset>
       </form>
 

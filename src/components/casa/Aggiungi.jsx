@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { conta } from '../../casa/dispositivo.js';
-import { azioni, getStato, useEsempio } from '../../casa/store.js';
+import { azioni, elencoCase, getStato, useEsempio } from '../../casa/store.js';
 import { CATEGORIE, dataBreve, eur } from '../../casa/model.js';
 import { Icona, Percorso } from './ui.jsx';
 import { SchedaDocumento, SchedaRicorrente } from './Documento.jsx';
@@ -8,8 +8,9 @@ import { leggi } from '../../casa/lettura.js';
 import { ritiraFile, stessaBolletta, unisciBolletta } from '../../casa/contratto.js';
 import { useAccount } from '../../casa/sync.js';
 import Account from './Account.jsx';
+import { Destinazione, nomeCasa } from './Case.jsx';
 
-export default function Aggiungi({ parametri, vai }) {
+export default function Aggiungi({ parametri, vai, casa }) {
   const esempio = useEsempio();
   const preset = parametri.get('cat');
   const primo = parametri.get('primo') === '1';
@@ -31,6 +32,17 @@ export default function Aggiungi({ parametri, vai }) {
   const inFile = useRef(null), inFoto = useRef(null);
   const [aggiornaGia, setAggiornaGia] = useState(true); // la bolletta è già in casa: si aggiorna, non si aggiunge
   const inAvanzamento = useRef(false);
+  // Cambiando casa a cose fatte si ricomincia; durante la revisione cambia solo la destinazione.
+  const idCasa = casa.casa.id, primaCasa = useRef(idCasa);
+  useEffect(() => {
+    if (primaCasa.current === idCasa) return;
+    primaCasa.current = idCasa;
+    setAggiornaGia(true);
+    if (fase === 'fatto') { setSalvati(0); setStato(null); setFase('scegli'); }
+  }, [idCasa]);
+  // La conferma è più corta del modulo: senza tornare in cima non si leggerebbe dove è finita la spesa.
+  useEffect(() => { if (fase === 'fatto') window.scrollTo(0, 0); }, [fase]);
+  const dove = elencoCase().length > 1 ? nomeCasa(casa.casa) : null;
   const daVoce = parametri.get('da') === 'voce' && CATEGORIE[preset] ? preset : null;
 
   // File arrivati da "Condividi → SoldiBuoni" (app installata): il service worker li ha messi in cache.
@@ -134,6 +146,7 @@ export default function Aggiungi({ parametri, vai }) {
         <Testata titolo={una ? 'Spesa una tantum' : 'Spesa fissa'}
           sotto={una ? 'Un conguaglio, una riparazione, una rata straordinaria: importo e data.' : 'Mutuo, condominio, TARI, assicurazione: importo e frequenza, oppure rate di importo diverso.'}
           onIndietro={() => setFase('scegli')} />
+        <Destinazione stato={casa} />
         <div className="ca-card">
           <SchedaRicorrente
             iniziale={{ categoria: preset && CATEGORIE[preset] && !CATEGORIE[preset].bolletta ? preset : una ? 'manutenzione' : 'condominio', ...(una ? { frequenza: 'una_tantum' } : {}) }}
@@ -168,6 +181,7 @@ export default function Aggiungi({ parametri, vai }) {
             : 'Basta l\'importo: il resto è facoltativo ma rende gli avvisi più precisi.'}
           onIndietro={() => { setCoda([]); setFase('scegli'); }}
         />
+        <Destinazione stato={casa} />
         {stato?.errori?.length > 0 && (
           <div className="ca-alert warn" role="status">
             <Icona nome="allerta" size={18} />
@@ -203,7 +217,7 @@ export default function Aggiungi({ parametri, vai }) {
       <section className="ca-page ca-center">
         <div className="ca-done">
           <span className="ca-done-ico"><Icona nome="ok" size={30} /></span>
-          <p className="display ca-done-t">{salvati ? (salvati === 1 ? 'Aggiunto alla tua casa.' : `${salvati} voci aggiunte.`) : 'Nessuna voce salvata.'}</p>
+          <p className="display ca-done-t">{salvati ? (salvati === 1 ? (dove ? `Aggiunto a ${dove}.` : 'Aggiunto alla tua casa.') : `${salvati} voci aggiunte.`) : 'Nessuna voce salvata.'}</p>
           {attesa.length > 0 && campoRif}
           <div className="ca-done-act">
             <button className="btn btn-line" onClick={() => { setSalvati(0); setStato(null); setFase('scegli'); }}>Aggiungine un'altra</button>
@@ -225,6 +239,7 @@ export default function Aggiungi({ parametri, vai }) {
         sotto={primo ? 'Una bolletta, le rate del condominio, un avviso TARI: PDF o foto, lo leggo io in pochi secondi.' : 'Bollette, condominio, TARI, F24, mutuo: PDF o foto, li leggo io. Oppure inserisci a mano qui sotto.'}
       />
       {esempio && <p className="ca-alert info" role="status"><Icona nome="info" size={18} /><span>Nella casa di esempio non si caricano documenti. Per far leggere le tue bollette scrivi l'email in basso e crea la tua casa.</span></p>}
+      <Destinazione stato={casa} />
       {primo && <button className="ca-link ca-salta" onClick={() => vai('')}>Salta, la carico dopo: vai alla panoramica <Icona nome="freccia" size={16} /></button>}
       <div
         className={'ca-drop' + (sopra ? ' over' : '')}

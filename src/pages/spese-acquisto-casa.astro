@@ -22,7 +22,7 @@ const faq = [
   { q: 'E per la seconda casa?', a: `Da un privato l'imposta di registro sale al 9% del valore catastale; dal costruttore l'IVA è al 10%. Sull'esempio da 200.000 € con rendita di 900 € il registro passa da ${e(esPrivato.voci[0].v)} € a ${e(esSeconda.voci[0].v)} €.` },
   { q: 'Le spese del notaio sono fisse?', a: 'No. Gli onorari dei notai non hanno una tariffa pubblica obbligatoria: chiedi più preventivi e confronta l\'onorario separato dalle imposte, che sono uguali con qualunque notaio.' },
   { q: 'Quali spese di acquisto si detraggono nel 730?', a: 'Per l\'abitazione principale il 19% della provvigione dell\'agenzia, fino a 1.000 € (quindi fino a 190 € di detrazione). Gli oneri del mutuo, come notaio del mutuo, istruttoria e imposta sostitutiva, rientrano nel tetto di 4.000 € degli interessi detraibili al 19%. Imposte di registro e notaio della compravendita non si detraggono.' },
-  { q: 'Se ho già una casa posso avere le agevolazioni prima casa?', a: `Sì, se ti impegni a vendere quella che hai entro ${A.anniVendita} anni dal nuovo acquisto (legge 207/2024, art. 1, comma 116). Restano gli altri requisiti: casa nel Comune di residenza o dove lavori, residenza da trasferire entro 18 mesi, categoria diversa da A/1, A/8 e A/9.` },
+  { q: 'Se ho già una casa posso avere le agevolazioni prima casa?', a: `Sì, se ti impegni a vendere quella che hai entro ${A.anniVendita} anni dal nuovo acquisto (legge 207/2024, art. 1, comma 116). Restano gli altri requisiti: casa nel Comune di residenza o dove lavori, residenza da trasferire entro ${A.anniResidenza} anni dall'acquisto, categoria diversa da A/1, A/8 e A/9.` },
 ];
 const schema = [
   { '@type': 'WebApplication', name: 'Spese per comprare casa', url, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'it-IT', description: 'Calcola imposte di registro, ipotecaria e catastale, IVA e imposta sostitutiva del mutuo per l\'acquisto della prima o della seconda casa.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': 'https://soldibuoni.it/#org' } },
@@ -74,10 +74,10 @@ const schema = [
       <h2>I requisiti per le agevolazioni prima casa</h2>
       <ul>
         <li>La casa non è in categoria A/1, A/8 o A/9.</li>
-        <li>È nel Comune dove hai la residenza, o dove la trasferisci entro 18 mesi, o dove lavori.</li>
+        <li>È nel Comune dove hai la residenza, o dove la trasferisci entro {A.anniResidenza} anni dall'acquisto, o dove lavori. Fino al 31 dicembre 2026 il termine era di 18 mesi (<a href="/notizie/prima-casa-due-anni-residenza-2027">cosa cambia per chi ha già comprato</a>).</li>
         <li>Non possiedi un'altra casa nello stesso Comune e non hai, in tutta Italia, una casa comprata con le agevolazioni. Se ce l'hai, devi venderla entro {A.anniVendita} anni dal nuovo acquisto.</li>
       </ul>
-      <p>Le agevolazioni fiscali per gli under 36 (niente imposte di registro, ipotecaria e catastale, decreto legge 73/2021, art. 64) sono scadute e per gli acquisti del 2026 non si applicano. Resta la garanzia del <a href="https://www.consap.it/fondo-prima-casa/" rel="noopener">Fondo prima casa gestito da Consap</a> sul mutuo, che è un'altra cosa. Se la legge di Bilancio 2027 cambierà queste regole, aggiorneremo la pagina.</p>
+      <p>Le agevolazioni fiscali per gli under 36 (niente imposte di registro, ipotecaria e catastale, decreto legge 73/2021, art. 64) sono scadute e non si applicano agli acquisti di oggi. Resta la garanzia del <a href="https://www.consap.it/fondo-prima-casa/" rel="noopener">Fondo prima casa gestito da Consap</a> sul mutuo, che è un'altra cosa: per le categorie prioritarie la garanzia fino all'80% è prorogata al 31 dicembre 2029 (legge 242/2026, art. 1, commi da 2 a 4).</p>
 
       <h2>Domande frequenti</h2>
       {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}

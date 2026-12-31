@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { createClient } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { getStato, aggiorna, subscribe as subscribeStato, inEsempio, esciEsempio, registraCaseRemote, cambiaCasa, togliCasa, casaVuota, elencoCase } from './store.js';
+import { getStato, aggiorna, subscribe as subscribeStato, inEsempio, esciEsempio, registraCaseRemote, cambiaCasa, togliCasa, casaVuota, elencoCase, statoCasa, caseDaSalvare, segnaDaSalvare, togliDaSalvare, scriviCasaChiusa, quandoSiChiude } from './store.js';
 
 // Chiave pubblicabile: è fatta per stare nel codice del sito; i dati sono
 // protetti dalle regole Row Level Security del database.
@@ -158,45 +158,32 @@ async function idValidi() {
   aggiorna((st) => ({ casa: fix(st.casa), documenti: st.documenti.map(fix), ricorrenti: st.ricorrenti.map(fix), promemoria: st.promemoria.map(fix) }));
 }
 
-async function sincronizza(uid) {
-  await idValidi();
-  const c = sb();
-  const lista = await caseRemote();
-  registraCaseRemote(lista);
-  const s = getStato();
-  let riga = s.casa ? lista.find((x) => x.id === s.casa.id) || null : null;
-  if (!riga && lista.length) {
-    // Primo accesso da un dispositivo con una casa creata prima di entrare: confluisce nella
-    // casa dell'account, come prima. Una casa aggiunta qui con "Aggiungi casa" invece si carica.
-    const soloQuesta = elencoCase().filter((x) => !x.remota).length <= 1;
-    if (!s.casa || (!s.casa._nuova && !giaSalvata(s) && soloQuesta)) riga = casaPreferita(lista, uid);
-  }
-  if (s.casa?._remota && !riga) {
-    // Casa che non è più sull'account (eliminata o non più condivisa): sparisce da qui.
-    togliCasa(s.casa.id);
-    return;
-  }
+/** Unisce una casa del dispositivo con la stessa casa (o quella dell'account) scaricata dal database. */
+function unisciCasa(s, r) {
   const sy = s._sync || vuotoSync();
+  // Se la casa locale è un'altra (prima volta), i dati locali non ancora salvati
+  // confluiscono nella casa del database.
+  const stessa = s.casa && s.casa.id === r.casa.id;
+  let casa = stessa && quando(s.casa) > quando(r.casa) ? { ...r.casa, ...s.casa, proprietario: r.casa.proprietario } : r.casa;
+  // Campi che il database non ha ancora (migrazione da eseguire): restano quelli del dispositivo.
+  if (stessa) for (const k of colonneAssenti) if (casa[k] == null && s.casa[k] != null) casa = { ...casa, [k]: s.casa[k] };
+  casa = { ...casa };
+  delete casa._remota; delete casa._nuova;
+  const unito = { casa };
+  for (const t of TABELLE) unito[t] = unisciLista(s[t] || [], r[t], stessa ? sy.noti[t] || [] : [], sy.eliminati[t] || []);
+  return unito;
+}
 
-  let unito;
-  if (riga) {
-    const r = await scaricaCasa(riga);
-    // Se la casa locale è un'altra (prima volta), i dati locali non ancora salvati
-    // confluiscono nella casa del database.
-    const stessa = s.casa && s.casa.id === r.casa.id;
-    let casa = stessa && quando(s.casa) > quando(r.casa) ? { ...r.casa, ...s.casa, proprietario: r.casa.proprietario } : r.casa;
-    // Campi che il database non ha ancora (migrazione da eseguire): restano quelli del dispositivo.
-    if (stessa) for (const k of colonneAssenti) if (casa[k] == null && s.casa[k] != null) casa = { ...casa, [k]: s.casa[k] };
-    delete casa._remota; delete casa._nuova;
-    unito = { casa };
-    for (const t of TABELLE) unito[t] = unisciLista(s[t] || [], r[t], stessa ? sy.noti[t] || [] : [], sy.eliminati[t] || []);
-  } else {
-    if (!s.casa) return; // niente da nessuna parte
-    unito = { casa: { ...s.casa, proprietario: uid } };
-    for (const t of TABELLE) unito[t] = s[t] || [];
-  }
+/** Una casa mai salvata: si carica così com'è. */
+function casaNuova(s, uid) {
+  const unito = { casa: { ...s.casa, proprietario: uid } };
+  for (const t of TABELLE) unito[t] = s[t] || [];
+  return unito;
+}
 
-  // Carica: casa, elementi, cancellazioni.
+/** Carica casa, elementi e cancellazioni. Restituisce cosa il database ora conosce. */
+async function caricaCasa(unito, sy, uid) {
+  const c = sb();
   const casaId = unito.casa.id;
   const rigaCasa = versoDb(unito.casa, 'case', { user_id: unito.casa.proprietario || uid });
   const senza = () => Object.fromEntries(Object.entries(rigaCasa).filter(([k]) => !colonneAssenti.has(k)));
@@ -223,10 +210,47 @@ async function sincronizza(uid) {
     }
   }
 
-  const nuovoSync = {
+  return {
     noti: Object.fromEntries(TABELLE.map((t) => [t, assenti.has(t) ? [] : unito[t].map((x) => x.id)])),
     eliminati: { ...vuotoSync().eliminati, ...Object.fromEntries([...assenti].map((t) => [t, sy.eliminati[t] || []])) },
   };
+}
+
+/** Case chiuse con modifiche non ancora caricate (spesa aggiunta e subito dopo un'altra casa aperta). */
+async function sincronizzaChiuse(uid, lista) {
+  for (const id of caseDaSalvare()) {
+    const s = statoCasa(id);
+    const riga = lista.find((x) => x.id === id);
+    // Aperta: ci pensa la sincronizzazione normale. Mai scaricata, con id vecchi o sparita dall'account: si vede quando si apre.
+    if (id === getStato().casa?.id || !s?.casa || s.casa._remota || (!riga && giaSalvata(s))
+      || ![s.casa, ...TABELLE.flatMap((t) => s[t] || [])].every((x) => UUID.test(x.id))) { togliDaSalvare(id); continue; }
+    const unito = riga ? unisciCasa(s, await scaricaCasa(riga)) : casaNuova(s, uid);
+    const _sync = await caricaCasa(unito, s._sync || vuotoSync(), uid);
+    applicando = true;
+    try { if (scriviCasaChiusa(id, s, { ...unito, _sync })) togliDaSalvare(id); } finally { applicando = false; }
+  }
+}
+
+async function sincronizza(uid) {
+  await idValidi();
+  const lista = await caseRemote();
+  registraCaseRemote(lista);
+  const s = getStato();
+  let riga = s.casa ? lista.find((x) => x.id === s.casa.id) || null : null;
+  if (!riga && lista.length) {
+    // Primo accesso da un dispositivo con una casa creata prima di entrare: confluisce nella
+    // casa dell'account, come prima. Una casa aggiunta qui con "Aggiungi casa" invece si carica.
+    const soloQuesta = elencoCase().filter((x) => !x.remota).length <= 1;
+    if (!s.casa || (!s.casa._nuova && !giaSalvata(s) && soloQuesta)) riga = casaPreferita(lista, uid);
+  }
+  if (s.casa?._remota && !riga) {
+    // Casa che non è più sull'account (eliminata o non più condivisa): sparisce da qui.
+    togliCasa(s.casa.id);
+    return;
+  }
+  if (!riga && !s.casa) return; // niente da nessuna parte
+  const unito = riga ? unisciCasa(s, await scaricaCasa(riga)) : casaNuova(s, uid);
+  const nuovoSync = await caricaCasa(unito, s._sync || vuotoSync(), uid);
   const attuale = getStato();
   // Modificato qualcosa mentre caricavamo? Non sovrascriviamo: un nuovo giro unirà tutto.
   if (attuale !== s) { ancora = true; return; }
@@ -240,9 +264,12 @@ async function sincronizza(uid) {
   }
   // La casa locale è confluita in quella dell'account: il suo posto nell'elenco non serve più.
   if (s.casa && s.casa.id !== unito.casa.id) togliCasa(s.casa.id);
+  salvato = getStato();
+  await sincronizzaChiuse(uid, lista);
 }
 
 // ── ciclo di vita ────────────────────────────────────────────
+let salvato = null; // lo stato della casa aperta com'era all'ultima sincronizzazione riuscita
 let timer = null, avviato = false, inCorso = null, ancora = false;
 
 async function salva() {
@@ -326,12 +353,18 @@ export function avviaSync() {
       accesso(sessione.user);
       import('./dispositivo.js').then((m) => m.conta('account')).catch(() => {});
     }
-    if (evento === 'SIGNED_OUT') set({ utente: null, stato: 'off' });
+    // Le modifiche in sospeso sono di chi esce: non vanno caricate con un altro account.
+    if (evento === 'SIGNED_OUT') { salvato = null; togliDaSalvare(); set({ utente: null, stato: 'off' }); }
   });
+  quandoSiChiude((s) => { if (info.utente && s !== salvato && !s.casa._remota) segnaDaSalvare(s.casa.id); });
+  let aperta = getStato().casa?.id;
   subscribeStato(() => {
+    const id = getStato().casa?.id, cambiata = id !== aperta;
+    aperta = id;
     if (!info.utente || applicando) return;
     clearTimeout(timer);
-    timer = setTimeout(salva, 1200);
+    // Casa appena aperta: si aggiorna subito. Modifiche: si aspetta che chi scrive abbia finito.
+    timer = setTimeout(salva, cambiata ? 0 : 1200);
   });
   // Le modifiche di chi vive con te arrivano quando riapri l'app e, ad app aperta, ogni minuto.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') salva(); });

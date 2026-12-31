@@ -1,30 +1,30 @@
 ---
 import Articolo from '../../components/Articolo.astro';
-const DDL = 'https://www.senato.it/service/PDF/PDFServer/BGT/01533369.pdf';
+const LEGGE = 'https://www.gazzettaufficiale.it/eli/gu/2026/12/30/302/so/48/sg/pdf';
 const DOSSIER = 'https://www.senato.it/service/PDF/PDFServer/BGT/1533373.pdf';
 const IMU_MILANO = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_imu/download_lib.php?key=0900f23080ae94ff&nome=13159_DIMUNIC-09mi26f205d.pdf';
-// Notizia datata: i valori sono quelli del 29 dicembre 2026 e non seguono src/data.
+// Notizia datata: i valori sono quelli del 31 dicembre 2026 e non seguono src/data.
 ---
 <Articolo
   sezione="notizie"
   slug="prima-casa-due-anni-residenza-2027"
   title="Prima casa, due anni per spostare la residenza: cosa prevede la manovra 2027 | SoldiBuoni"
-  description="Il disegno di legge di Bilancio 2027 porta da 18 mesi a due anni il termine per trasferire la residenza e da uno a due anni quello per ricomprare casa. Vale anche per chi ha già comprato, se il vecchio termine non è scaduto. IMU e mutuo seguono altre regole."
+  description="La legge di Bilancio 2027 porta da 18 mesi a due anni il termine per trasferire la residenza e da uno a due anni quello per ricomprare casa. Vale anche per chi ha già comprato, se il vecchio termine non è scaduto. IMU e mutuo seguono altre regole."
   eyebrow="Acquisto casa"
   titolo="Prima casa:<br /><em>la manovra dà due anni per la residenza</em>"
-  lead="Chi compra con le agevolazioni prima casa avrebbe due anni, invece di 18 mesi, per trasferire la residenza nel Comune della casa. Non è ancora legge: lo prevede il disegno di legge di Bilancio 2027, approvato dalla Camera il 22 dicembre 2026 e atteso al voto finale del Senato il 29 dicembre. La norma vale solo dopo la pubblicazione in Gazzetta Ufficiale."
-  aggiornato="2026-12-29"
+  lead="Chi compra con le agevolazioni prima casa ha due anni, invece di 18 mesi, per trasferire la residenza nel Comune della casa. Lo prevede la legge di Bilancio 2027 (legge 30 dicembre 2026, n. 242), pubblicata in Gazzetta Ufficiale il 30 dicembre e in vigore dal 1° gennaio 2027."
+  aggiornato="2026-12-31"
   pubblicato="2026-12-29"
   fonti={[
-    { t: 'Senato della Repubblica, disegno di legge n. 2132 (Bilancio 2027), testo approvato dalla Camera il 22 dicembre 2026, art. 1, commi da 2 a 4, 158 e 159', url: DDL, nota: 'Nuovi termini e applicazione agli acquisti e alle vendite già fatti. Consultato il 29 dicembre 2026' },
+    { t: 'Legge 30 dicembre 2026, n. 242 (Bilancio 2027), art. 1, commi da 2 a 4, 158 e 159, Gazzetta Ufficiale n. 302 del 30 dicembre 2026, S.O. n. 48/L', url: LEGGE, nota: 'Nuovi termini e applicazione agli acquisti e alle vendite già fatti. Consultata il 31 dicembre 2026' },
     { t: 'Servizio studi di Senato e Camera, Legge di bilancio 2027, sintesi del contenuto, 23 dicembre 2026', url: DOSSIER, nota: 'Fondo di garanzia prima casa e termini delle agevolazioni' },
-    { t: 'Testo unico dell\'imposta di registro (d.lgs. 123/2025), allegato 1, tariffa, parte I, art. 1, nota I', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123', nota: 'Condizioni dell\'aliquota del 2%, perdita del beneficio e credito d\'imposta, con i termini attuali' },
+    { t: 'Testo unico dell\'imposta di registro (d.lgs. 123/2025), allegato 1, tariffa, parte I, art. 1, nota I', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-08-01;123', nota: 'Condizioni dell\'aliquota del 2%, perdita del beneficio e credito d\'imposta, con i termini precedenti' },
     { t: 'Dipartimento delle Finanze, prospetto delle aliquote IMU 2026 del Comune di Milano (delibera 110 del 18 dicembre 2025)', url: IMU_MILANO, nota: '1,14% per gli altri fabbricati' },
   ]}
 >
-  <h2>I termini che cambiano se la legge passa</h2>
+  <h2>I termini che cambiano</h2>
   <table>
-    <thead><tr><th>Cosa devi fare</th><th>Oggi</th><th>Con la legge</th></tr></thead>
+    <thead><tr><th>Cosa devi fare</th><th>Fino al 2026</th><th>Dal 1° gennaio 2027</th></tr></thead>
     <tbody>
       <tr><td>Trasferire la residenza nel Comune della casa comprata</td><td>18 mesi dall'acquisto</td><td>2 anni</td></tr>
       <tr><td>Ricomprare un'abitazione principale, se vendi prima di 5 anni la casa agevolata</td><td>1 anno dalla vendita</td><td>2 anni</td></tr>
@@ -32,15 +32,15 @@ const IMU_MILANO = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefi
       <tr><td>Vendere la vecchia prima casa, se compri prima la nuova</td><td>2 anni dall'acquisto</td><td>2 anni, senza modifiche</td></tr>
     </tbody>
   </table>
-  <p>C'è una seconda novità sul credito d'imposta: spetterà anche a chi compra prima la casa nuova e vende la vecchia dopo, entro due anni.</p>
+  <p>C'è una seconda novità sul credito d'imposta: spetta anche a chi compra prima la casa nuova e vende la vecchia dopo, entro due anni.</p>
 
   <h2>Vale anche se hai già comprato o venduto</h2>
-  <p>I nuovi termini si applicano agli acquisti e alle vendite già fatti, se il vecchio termine non è scaduto quando la legge entra in vigore. Con l'entrata in vigore prevista per il 1° gennaio 2027, le date sono queste (nostro calcolo):</p>
+  <p>I nuovi termini si applicano agli acquisti e alle vendite già fatti, se il vecchio termine non è scaduto il 1° gennaio 2027, giorno in cui la legge entra in vigore. Le date sono queste (nostro calcolo):</p>
   <ul>
     <li><strong>Residenza:</strong> rientra chi ha comprato dopo il 1° luglio 2025. Per un acquisto del 15 settembre 2025 il termine passa dal 15 marzo al 15 settembre 2027.</li>
     <li><strong>Riacquisto:</strong> rientra chi ha venduto dopo il 1° gennaio 2026. Per una vendita del 10 febbraio 2026 il termine passa dal 10 febbraio 2027 al 10 febbraio 2028.</li>
   </ul>
-  <p>Se il tuo termine è scaduto prima dell'entrata in vigore, la legge non lo riapre.</p>
+  <p>Se il tuo termine è scaduto prima del 1° gennaio 2027, la legge non lo riapre.</p>
 
   <h2>IMU e mutuo non aspettano due anni</h2>
   <p>La modifica riguarda l'imposta di registro. Altre due regole restano come sono:</p>
@@ -55,7 +55,7 @@ const IMU_MILANO = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefi
   <p>Il testo modifica la norma sull'imposta di registro. Per chi compra dal costruttore con IVA al 4% non abbiamo ancora trovato istruzioni dell'Agenzia delle Entrate: prima di contare sui sei mesi in più conviene chiedere al notaio.</p>
 
   <h2>Mutui: la garanzia dello Stato arriva al 2029</h2>
-  <p>Lo stesso disegno di legge proroga dal 31 dicembre 2027 al 31 dicembre 2029 la garanzia fino all'80% del Fondo prima casa per le categorie prioritarie, tra cui chi ha meno di 36 anni e le giovani coppie, con requisiti di reddito. Aggiunge 200 milioni di euro per il 2028 e altrettanti per il 2029.</p>
+  <p>La stessa legge proroga dal 31 dicembre 2027 al 31 dicembre 2029 la garanzia fino all'80% del Fondo prima casa per le categorie prioritarie, tra cui chi ha meno di 36 anni e le giovani coppie, con requisiti di reddito. Aggiunge 200 milioni di euro per il 2028 e altrettanti per il 2029.</p>
 
   <p>Le imposte sull'acquisto si calcolano nella pagina sulle <a href="/spese-acquisto-casa">spese per comprare casa</a>. L'IMU dei mesi senza residenza si calcola con la <a href="/guida/imu">guida all'IMU</a>.</p>
 </Articolo>
