@@ -20,7 +20,7 @@ import Lettere from './Lettere.jsx';
 import Scadenze from './Scadenze.jsx';
 import Strumenti from './Strumenti.jsx';
 import Accesso from './Accesso.jsx';
-import { LeTueCase } from './Case.jsx';
+import { LeTueCase, FilaCase, CasaDaScaricare } from './Case.jsx';
 import { Rendimento, Soggiorni, ImportaSoggiorni } from './Rendimento.jsx';
 import { rende } from '../../data/affitti.js';
 
@@ -146,8 +146,9 @@ export default function CasaApp() {
   const tabs = [T_CASA, T_SCADENZE, T_PIU, affittata ? T_AFFITTO : T_DIVIDI, T_STRUMENTI];
 
   let vista;
-  if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
-  else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} />;
+  if (stato.casa._remota && !['case', 'nuova-casa'].includes(percorso)) vista = <CasaDaScaricare stato={stato} vai={vai} />;
+  else if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
+  else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} casa={stato} />;
   else if (percorso === 'registro' || percorso.startsWith('registro/')) vista = <Registro stato={stato} vai={vai} tipo={percorso.split('/')[1]} />;
   else if (percorso === 'lettere' || percorso.startsWith('lettere/')) vista = <Lettere stato={stato} vai={vai} iniziale={percorso.split('/')[1]} key={percorso} />;
   else if (percorso === 'scadenze' || percorso === 'oggi') vista = <Scadenze stato={stato} vai={vai} />;
@@ -168,6 +169,9 @@ export default function CasaApp() {
   else vista = <Panoramica stato={stato} vai={vai} />;
 
   const sezione = percorso.split('/')[0];
+  // Ogni schermata riparte da zero quando cambia la casa: un modulo iniziato per una non finisce nell'altra.
+  // Fa eccezione Aggiungi, dove cambiare casa serve a scegliere la destinazione del documento già letto.
+  const chiave = sezione === 'aggiungi' ? 'aggiungi' : stato.casa.id;
   const attiva = (t) => sezione === t.r || (t.anche || []).includes(sezione);
 
   return (
@@ -188,6 +192,7 @@ export default function CasaApp() {
         <a href="#/impostazioni" className={'ca-tab-sub ca-tab-imp' + (['impostazioni', 'casa'].includes(sezione) ? ' on' : '')} aria-current={['impostazioni', 'casa'].includes(sezione) ? 'page' : undefined}><Icona nome="menu" size={17} /> Impostazioni</a>
       </nav>
       <div className="ca-main">
+        <FilaCase stato={stato} rotta={rotta} vai={vai} />
         {acc.invito && (
           <div className={'ca-alert ' + (acc.invito.ok ? 'ok' : 'warn')} role="status" style={{ marginBottom: 18 }}>
             <Icona nome={acc.invito.ok ? 'ok' : 'info'} size={18} />
@@ -195,7 +200,7 @@ export default function CasaApp() {
             <button className="ca-icon-btn" aria-label="Chiudi" onClick={chiudiAvvisoInvito}><Icona nome="chiudi" size={16} /></button>
           </div>
         )}
-        {vista}
+        <Fragment key={chiave}>{vista}</Fragment>
       </div>
       {esempio && (
         <aside className="ca-esempio" role="status">

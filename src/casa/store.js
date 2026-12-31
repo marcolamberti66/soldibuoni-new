@@ -132,13 +132,12 @@ export function ciSonoInAttesa() {
 }
 
 // ── elenco delle case ────────────────────────────────────────
-/** Tutte le case: quella aperta per prima, poi le altre nell'ordine in cui sono state aggiunte. */
+/** Tutte le case, sempre nell'ordine in cui sono state aggiunte: aprirne una non le sposta. */
 export function elencoCase() {
   carica();
   if (esempio) return stato.casa ? [{ ...metaDi(stato.casa), attiva: true }] : [];
-  const l = indiceConAttiva();
   const id = stato.casa?.id;
-  return [...l.filter((x) => x.id === id).map((x) => ({ ...x, attiva: true })), ...l.filter((x) => x.id !== id)];
+  return indiceConAttiva().map((x) => (x.id === id ? { ...x, attiva: true } : x));
 }
 
 /** Lo stato salvato di una casa non aperta (null se è solo sull'account). */
@@ -165,8 +164,31 @@ export function registraCaseRemote(righe) {
   if (cambiato) { scriviIndice(l); emetti(); }
 }
 
+// Case chiuse con modifiche che l'account non ha ancora: la sincronizzazione le carica anche da chiuse.
+const DA_SALVARE = 'sb_case_da_salvare';
+export function caseDaSalvare() {
+  try { const l = JSON.parse(localStorage.getItem(DA_SALVARE) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
+}
+const scriviDaSalvare = (l) => { try { l.length ? localStorage.setItem(DA_SALVARE, JSON.stringify(l)) : localStorage.removeItem(DA_SALVARE); } catch {} };
+export function segnaDaSalvare(id) { const l = caseDaSalvare(); if (!l.includes(id)) scriviDaSalvare([...l, id]); }
+export function togliDaSalvare(id) { scriviDaSalvare(id ? caseDaSalvare().filter((x) => x !== id) : []); }
+
+/** Riscrive una casa chiusa dopo la sincronizzazione, solo se nel frattempo nessuno l'ha aperta o modificata. */
+export function scriviCasaChiusa(id, prima, dopo) {
+  if (id === stato.casa?.id || JSON.stringify(statoCasa(id)) !== JSON.stringify(prima)) return false;
+  try { localStorage.setItem(chiaveCasa(id), JSON.stringify({ ...prima, ...dopo })); } catch { return false; }
+  scriviIndice(leggiIndice().map((x) => (x.id === id ? { ...x, ...metaDi(dopo.casa), remota: false } : x)));
+  emetti();
+  return true;
+}
+
+let suChiusura = null;
+/** La sincronizzazione guarda lo stato di una casa nel momento in cui si chiude. */
+export const quandoSiChiude = (f) => { suChiusura = f; };
+
 function archiviaAttiva() {
   if (!stato.casa || esempio) return;
+  suChiusura?.(stato);
   scriviIndice(indiceConAttiva());
   try { localStorage.setItem(chiaveCasa(stato.casa.id), JSON.stringify(stato)); } catch {}
 }
@@ -224,6 +246,7 @@ export function aggiungiSoggiorniA(id, lista) {
   if (!s2?.casa) return 0;
   const r = unisci(s2.soggiorni || []);
   try { localStorage.setItem(chiaveCasa(id), JSON.stringify({ ...s2, soggiorni: r.tutti })); } catch {}
+  if (r.aggiunti) segnaDaSalvare(id);
   emetti();
   return r.aggiunti;
 }
