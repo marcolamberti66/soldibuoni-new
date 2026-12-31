@@ -310,7 +310,7 @@ async function accesso(utente) {
     await sb().from('notifiche').upsert({ user_id: utente.id }, { onConflict: 'user_id', ignoreDuplicates: true });
   } catch (e) { console.error('accesso', e); }
   await salva();
-  import('./dispositivo.js').then((m) => m.ricollegaPush()).catch(() => {});
+  import('./dispositivo.js').then((m) => { m.dimenticaAccesso(); return m.ricollegaPush(); }).catch(() => {});
 }
 
 export function avviaSync() {

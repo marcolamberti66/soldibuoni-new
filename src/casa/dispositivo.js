@@ -10,14 +10,35 @@ const finestra = typeof window !== 'undefined';
 // ── ambiente ─────────────────────────────────────────────────
 export function ambiente() {
   if (!finestra) return {};
-  const ua = navigator.userAgent || '';
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/.test(ua);
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
-  const safari = ios && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
+  const { ios, android, standalone } = window.__sbAmb || {}; // calcolato in Layout.astro
   const push = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  return { ios, android, standalone, safari, push, mobile: ios || android };
+  return { ios, android, standalone, push, mobile: ios || android };
 }
+
+// ── primo avvio dalla Home dell'iPhone ───────────────────────
+// L'app installata non vede la memoria di Safari: arriva solo il cookie lasciato dalla guida
+// (preparaIphone in Layout.astro), con l'email e l'eventuale invito. Si legge una volta e si cancella.
+const EMAIL_NOTA = 'sb_email_nota';
+export function prendiPassaggio() {
+  if (!finestra || !ambiente().standalone) return null;
+  const m = /(?:^|; )sb_passaggio=([^;]*)/.exec(document.cookie);
+  if (!m) return null;
+  document.cookie = 'sb_passaggio=; Path=/casa; Max-Age=0';
+  try {
+    const { e, i } = JSON.parse(decodeURIComponent(m[1]));
+    if (typeof e === 'string' && e.includes('@')) localStorage.setItem(EMAIL_NOTA, e);
+    return typeof i === 'string' && /^[A-Z2-9]{8}$/.test(i) ? i : null;
+  } catch { return null; }
+}
+export const emailNota = () => { try { return localStorage.getItem(EMAIL_NOTA) || ''; } catch { return ''; } };
+
+// Codice già richiesto: chi passa all'app Mail e torna può ritrovare la pagina ricaricata.
+const CODICE = 'sb_codice';
+export function codiceChiesto() {
+  try { const c = JSON.parse(localStorage.getItem(CODICE)); return c && Date.now() - c.t < 3600000 ? c.e : null; } catch { return null; }
+}
+export function ricordaCodice(e) { try { e ? localStorage.setItem(CODICE, JSON.stringify({ e, t: Date.now() })) : localStorage.removeItem(CODICE); } catch {} }
+export function dimenticaAccesso() { ricordaCodice(null); try { localStorage.removeItem(EMAIL_NOTA); } catch {} }
 
 // ── installazione ────────────────────────────────────────────
 // Il prompt di sistema viene catturato nel layout (window.__sbPrompt),
@@ -168,7 +189,11 @@ export function useApertura() {
       sessionStorage.setItem('sb_apertura', '1');
       const oggi = new Date().toISOString().slice(0, 10);
       let primo = localStorage.getItem('sb_primo_uso');
-      if (!primo) { primo = oggi; localStorage.setItem('sb_primo_uso', oggi); }
+      if (!primo) {
+        primo = oggi; localStorage.setItem('sb_primo_uso', oggi);
+        // iOS non segnala l'installazione: la contiamo al primo avvio dalla Home.
+        if (ambiente().ios && ambiente().standalone) conta('app_installata', 'ios');
+      }
       const g = Math.round((Date.parse(oggi) - Date.parse(primo)) / 86400000);
       const fascia = g === 0 ? 'giorno0' : g <= 7 ? 'g1-7' : g <= 30 ? 'g8-30' : g <= 90 ? 'g31-90' : 'g90+';
       const origine = new URLSearchParams(location.search).get('origine');

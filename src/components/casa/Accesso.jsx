@@ -4,6 +4,7 @@ import { NotaAccesso } from './RiquadroEmail.jsx';
 import CasaDisegno from './CasaDisegno.jsx';
 import ComeLaTua from './ComeLaTua.jsx';
 import { Icona } from './ui.jsx';
+import { ambiente } from '../../casa/dispositivo.js';
 import { casaEsempio } from '../../casa/esempio.js';
 import { vociCosto } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
@@ -34,12 +35,21 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
   const st = useMemo(() => stimaCasa(q), [q]);
   const mia = !!st.citta || q.persone !== 3 || (toccata && !!q.citta && uscita);
   const voci = useMemo(() => (mia ? vociStima(st, q.titolo) : vociCosto(casaEsempio()).voci), [mia, st, q.titolo]);
+  // Dall'app installata si arriva per entrare: il campo email viene prima della casa di esempio.
+  const installata = ambiente().standalone;
+  const modulo = (
+      <div className="ca-acc-in-form">
+        <Account variante="accesso" emailIniziale={emailIniziale} onEmailUsata={onEmailUsata} />
+        <NotaAccesso />
+      </div>
+  );
   return (
     <section className="ca-acc-in">
       <div className="ca-acc-in-hd">
         <p className="ca-acc-in-k">L'app SoldiBuoni</p>
         <h1 className="display ca-acc-in-t">Tutti i conti della casa, <em>in un posto solo.</em></h1>
       </div>
+      {installata && modulo}
       <div className="ca-acc-in-casa">
         <div className="ca-acc-in-es">
           <p aria-live="polite">{mia ? <><b>Una casa come la tua{st.citta ? ` a ${st.citta.citta}` : ''}</b>, stima</> : <><b>Casa di esempio</b> con numeri inventati</>}</p>
@@ -55,17 +65,14 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
             : <>Ogni piano è una spesa, alto quanto pesa sul mese. <strong>Toccane uno</strong> per il dettaglio.</>} />
         <button type="button" className="ca-link" onClick={() => onEsempio('')}>Esplora tutta la casa di esempio →</button>
       </div>
-      <div className="ca-acc-in-form">
-        <Account variante="accesso" emailIniziale={emailIniziale} onEmailUsata={onEmailUsata} />
-        <NotaAccesso />
-      </div>
+      {!installata && modulo}
       <div className="ca-acc-in-come">
         <ol className="ca-acc-in-l">
           <li><span>1</span><p><b>Scrivi l'email</b>Ricevi un codice di 6 cifre e lo inserisci.</p></li>
           <li><span>2</span><p><b>Crei la tua casa</b>Bastano tre domande, e al posto dell'esempio c'è la tua.</p></li>
           <li><span>3</span><p><b>Carichi una bolletta</b>L'app legge importo e scadenza e ti avvisa prima del pagamento.</p></li>
         </ol>
-        <button type="button" className="btn btn-line ca-acc-scarica" data-app-apri="ingresso"><Icona nome="telefono" size={18} /> Scarica l'app sul telefono</button>
+        {!installata && <button type="button" className="btn btn-line ca-acc-scarica" data-app-apri="ingresso"><Icona nome="telefono" size={18} /> Scarica l'app sul telefono</button>}
       </div>
     </section>
   );

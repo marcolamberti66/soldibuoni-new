@@ -375,20 +375,7 @@
 .ca-switch input:focus-visible + span { outline: 2px solid var(--brass); outline-offset: 2px; }
 .ca-switch input:disabled + span { opacity: .5; }
 
-.ca-invito-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--paper); flex-shrink: 0; }
-.ca-invito-app { align-items: flex-start; }
-.ca-invito-app .ca-icon-btn { margin: -6px -6px 0 0; }
-.ca-invito-app-t { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-.ca-invito-app-t p { flex: 1 1 260px; margin: 0; }
-.ca-invito-app-t .ca-link { white-space: nowrap; }
 
-.ca-passi { list-style: none; display: grid; gap: 0; }
-.ca-passi li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
-.ca-passi li:last-child { border-bottom: 1px solid var(--line); }
-.ca-passi-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ink); font-family: var(--f-display); font-style: italic; font-size: 18px; color: var(--ink); }
-.ca-passi-t { font-size: 15.5px; color: var(--ink-2); line-height: 1.45; }
-.ca-passi-t strong { color: var(--ink); }
-.ca-passi-g { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; vertical-align: middle; border-radius: 8px; background: var(--paper-2); color: #0a64d6; }
 
 /* App installata (schermo intero): niente testata e piè di pagina del sito,
    rispetto per notch e barra di stato. */
