@@ -20,7 +20,7 @@ import Lettere from './Lettere.jsx';
 import Scadenze from './Scadenze.jsx';
 import Strumenti from './Strumenti.jsx';
 import Accesso from './Accesso.jsx';
-import { LeTueCase, FilaCase, CasaDaScaricare } from './Case.jsx';
+import { LeTueCase, CasaDaScaricare } from './Case.jsx';
 import { Rendimento, Soggiorni, ImportaSoggiorni } from './Rendimento.jsx';
 import { rende } from '../../data/affitti.js';
 
@@ -146,7 +146,8 @@ export default function CasaApp() {
   const tabs = [T_CASA, T_SCADENZE, T_PIU, affittata ? T_AFFITTO : T_DIVIDI, T_STRUMENTI];
 
   let vista;
-  if (stato.casa._remota && !['case', 'nuova-casa'].includes(percorso)) vista = <CasaDaScaricare stato={stato} vai={vai} />;
+  // Aggiungi resta aperta: quello che si inserisce si unisce alla casa quando arriva dall'account.
+  if (stato.casa._remota && !['case', 'nuova-casa', 'aggiungi'].includes(percorso)) vista = <CasaDaScaricare stato={stato} vai={vai} />;
   else if (percorso.startsWith('voce/')) vista = <Voce cat={percorso.slice(5)} stato={stato} vai={vai} />;
   else if (percorso === 'aggiungi') vista = <Aggiungi key={rotta} parametri={parametri} vai={vai} casa={stato} />;
   else if (percorso === 'registro' || percorso.startsWith('registro/')) vista = <Registro stato={stato} vai={vai} tipo={percorso.split('/')[1]} />;
@@ -192,7 +193,6 @@ export default function CasaApp() {
         <a href="#/impostazioni" className={'ca-tab-sub ca-tab-imp' + (['impostazioni', 'casa'].includes(sezione) ? ' on' : '')} aria-current={['impostazioni', 'casa'].includes(sezione) ? 'page' : undefined}><Icona nome="menu" size={17} /> Impostazioni</a>
       </nav>
       <div className="ca-main">
-        <FilaCase stato={stato} rotta={rotta} vai={vai} />
         {acc.invito && (
           <div className={'ca-alert ' + (acc.invito.ok ? 'ok' : 'warn')} role="status" style={{ marginBottom: 18 }}>
             <Icona nome={acc.invito.ok ? 'ok' : 'info'} size={18} />
