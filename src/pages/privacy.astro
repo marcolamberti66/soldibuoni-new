@@ -8,7 +8,7 @@ import Layout from '../layouts/Layout.astro';
     <h1 style="font-family: var(--f-display); font-size: 32px; color: #17150f; margin-bottom: 8px;">
       Privacy Policy
     </h1>
-    <p style="font-size: 13px; color: #8f897c; margin-bottom: 32px;">Ultimo aggiornamento: 30 dicembre 2026</p>
+    <p style="font-size: 13px; color: #8f897c; margin-bottom: 32px;">Ultimo aggiornamento: 1 gennaio 2027</p>
 
     <div class="legal-content">
 
@@ -27,7 +27,7 @@ import Layout from '../layouts/Layout.astro';
 
       <h3>2.2 L'app con account</h3>
       <p>
-        Se accedi con la tua email, conserviamo l'indirizzo email e i dati della casa che inserisci, per sincronizzarli tra i tuoi dispositivi e, se è condivisa, con le persone che hai invitato. I dati sono su un database Supabase in Unione Europea, protetto da regole che permettono a ciascun account di leggere solo i propri dati e quelli delle case condivise di cui fa parte. Non chiediamo nome, codice fiscale, indirizzo o dati bancari.
+        Se accedi con la tua email, conserviamo l'indirizzo email e i dati della casa che inserisci, per sincronizzarli tra i tuoi dispositivi e, se è condivisa, con le persone che hai invitato. I dati sono su un database Supabase in Unione Europea, protetto da regole che permettono a ciascun account di leggere solo i propri dati e quelli delle case condivise di cui fa parte. L'unica eccezione è il link ai conti di “Dividi”, se decidi di crearlo (punto 2.6). Non chiediamo nome, codice fiscale, indirizzo o dati bancari.
       </p>
 
       <h3>2.3 Lettura dei documenti</h3>
@@ -57,6 +57,9 @@ import Layout from '../layouts/Layout.astro';
       <h3>2.6 Dati di altre persone: “Dividi” e contatti del registro</h3>
       <p>
         Nella sezione “Dividi” puoi indicare con chi vivi e le spese da dividere. Questi dati riguardano persone che non hanno un rapporto con noi: inserisci solo quello che serve, per esempio un nome o un soprannome, e informale che usi l'app per tenere i conti comuni. Se sei stato aggiunto da qualcun altro e vuoi essere tolto, chiedilo a chi ti ha inserito (basta “Togli” accanto al tuo nome) oppure scrivici.
+      </p>
+      <p>
+        Chi usa “Dividi” con l'account può creare un link in sola lettura per chi non ne ha uno. <strong>Chiunque abbia il link vede, senza registrarsi, i nomi di chi divide le spese, i saldi e chi deve dare quanto a chi</strong>, aggiornati al momento in cui lo apre. Non vede le singole spese, le date, le bollette, l'email o altri dati della casa, e non può modificare niente. Il link vale 30 giorni, si può spegnere prima dall'app e si spegne da solo se una persona viene tolta dai conti o dalla casa. Del codice contenuto nel link conserviamo solo un'impronta cifrata, insieme a chi lo ha creato e alle date di creazione e scadenza; non registriamo chi lo apre. La pagina dei conti non usa Google Analytics e chiede ai motori di ricerca di non mostrarla.
       </p>
       <p>
         Nel registro della casa puoi salvare i contatti di chi lavora per la casa (tecnico della caldaia, amministratore, idraulico): nome, telefono, email e una nota. Inserisci solo recapiti di lavoro che ti sono stati dati per questo scopo. Restano visibili solo a te e a chi condivide la casa con te, e li cancelli in ogni momento dal registro.
@@ -127,12 +130,13 @@ import Layout from '../layouts/Layout.astro';
 
       <h2>4. Base giuridica</h2>
       <p>
-        Esecuzione del servizio richiesto (art. 6, par. 1, lett. b GDPR) per account, sincronizzazione, lettura dei documenti, email del lunedì e notifiche; consenso (lett. a) per Google Analytics; legittimo interesse (lett. f) per sicurezza, statistiche anonime e per i dati delle altre persone inserite in “Dividi”, limitati a quanto serve a tenere i conti comuni, e per i contatti di lavoro salvati nel registro della casa, limitati a quanto serve a gestire la casa. Le basi giuridiche per i dati degli altri condomini e per i messaggi sono ai punti 2.3 e 2.10 quater.
+        Esecuzione del servizio richiesto (art. 6, par. 1, lett. b GDPR) per account, sincronizzazione, lettura dei documenti, email del lunedì e notifiche; consenso (lett. a) per Google Analytics; legittimo interesse (lett. f) per sicurezza, statistiche anonime e per i dati delle altre persone inserite in “Dividi”, compresi quelli mostrati con il link in sola lettura, limitati a quanto serve a tenere i conti comuni, e per i contatti di lavoro salvati nel registro della casa, limitati a quanto serve a gestire la casa. Le basi giuridiche per i dati degli altri condomini e per i messaggi sono ai punti 2.3 e 2.10 quater.
       </p>
 
       <h2>5. Conservazione dei dati</h2>
       <p>
         <strong>Account e dati della casa:</strong> finché l'account resta attivo. Puoi cancellare la casa o l'intero account in ogni momento dalle “Impostazioni” dell'app: la cancellazione è immediata e definitiva.<br/>
+        <strong>Link ai conti di “Dividi”:</strong> si apre per 30 giorni al massimo; se lo spegni lo cancelliamo subito, se scade lo cancelliamo entro il mese successivo.<br/>
         <strong>Documenti caricati:</strong> nessuna conservazione del file da parte nostra; presso Anthropic fino a 30 giorni, salvo le eccezioni indicate al punto 2.3.<br/>
         <strong>Messaggi:</strong> per il tempo necessario a gestire la richiesta.<br/>
         <strong>Notifiche:</strong> fino alla disattivazione, o finché il servizio di notifiche segnala che il dispositivo non è più raggiungibile.<br/>

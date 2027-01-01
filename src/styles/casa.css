@@ -500,6 +500,14 @@
 .dv-saldi-v { font-size: 14.5px; color: var(--ink-2); }
 .dv-saldi-v.pos { color: var(--ok); font-weight: 600; }
 .dv-saldi-v.neg { color: var(--warn); font-weight: 600; }
+.dv-saldi-a { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.dv-inv-o { margin: 12px 0 0; }
+.dv-link-c { display: grid; gap: 14px; }
+.dv-link-c p { margin: 0; }
+.dv-link-l { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.dv-link-i { width: 100%; height: 46px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--card); padding: 0 14px; font-size: 16px; color: var(--ink); text-overflow: ellipsis; }
+.dv-link-c .btn svg { margin-right: 6px; }
+.dv-link-a { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .dv-chi { margin-bottom: 14px; border-color: var(--brass); }
 .dv-chi p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
 .dv-chi strong { color: var(--ink); }

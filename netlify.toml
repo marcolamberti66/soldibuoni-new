@@ -521,3 +521,15 @@
   for = "/statistiche.html"
   [headers.values]
     X-Frame-Options = "DENY"
+
+# Conti di Dividi aperti da un link riservato: fuori dai motori di ricerca e non incorniciabili. Il codice del link sta dopo il simbolo # e non arriva mai qui.
+[[headers]]
+  for = "/conti"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+[[headers]]
+  for = "/conti.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
