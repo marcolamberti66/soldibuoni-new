@@ -2,7 +2,7 @@
 // Ogni tabella e funzione deve rifiutare chi non ha fatto l'accesso. Se una risposta cambia, qualcuno
 // ha aperto un permesso: va guardato subito.
 export const TABELLE_ATTESE = ['case', 'case_membri', 'documenti', 'ricorrenti', 'promemoria', 'notifiche', 'push_iscrizioni',
-  'inviti', 'conviventi', 'movimenti', 'registro', 'soggiorni', 'eventi', 'visite', 'amministratori', 'statistiche_bollette'];
+  'inviti', 'conviventi', 'movimenti', 'registro', 'soggiorni', 'eventi', 'visite', 'amministratori', 'statistiche_bollette', 'conti_link'];
 // 401 e 403: rifiutato. 404: non esiste. 200: la porta è aperta, anche se oggi non esce nessuna riga.
 export function giudica(stato) {
   if (stato === 401 || stato === 403 || stato === 404) return 'chiusa';

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { azioni } from '../../casa/store.js';
 import { useAccount, personeCasa, creaInvito } from '../../casa/sync.js';
 import { conta } from '../../casa/dispositivo.js';
+import { statoLinkConti, creaLinkConti, spegniLinkConti } from '../../casa/link-conti.js';
 import { CATEGORIE, eur, dataBreve, oggiISO, parseNumero } from '../../casa/model.js';
 import { ripartisci, scarto, saldi as calcolaSaldi, pareggio, idIo, impostaIo, daDividere, euro } from '../../casa/conti.js';
 import { Foglio, Icona, IconaCategoria } from './ui.jsx';
@@ -177,6 +178,8 @@ export default function Dividi({ stato, vai }) {
   const acc = useAccount();
   const [scheda, setScheda] = useState(null); // null | {} | movimento
   const [gestisci, setGestisci] = useState(false);
+  const [condividi, setCondividi] = useState(false);
+  const [link, setLink] = useLinkConti(stato.casa?.id, condividi);
   const [msg, setMsg] = useState(null);
   const attivi = stato.conviventi.filter((c) => c.attivo !== false);
   const tutti = stato.conviventi;
@@ -256,11 +259,14 @@ export default function Dividi({ stato, vai }) {
               );
             })}
           </ul>
-          <button className="ca-link muted" onClick={() => setGestisci(true)}>Persone</button>
+          <div className="dv-saldi-a">
+            <button className="ca-link muted" onClick={() => setGestisci(true)}>Persone</button>
+            {link && <button className="ca-link" onClick={() => setCondividi(true)}>{link.attivo ? 'Link ai conti attivo' : 'Mostra i conti con un link'}</button>}
+          </div>
         </div>
       </div>
 
-      <InvitaConti attivi={attivi} io={io} vai={vai} />
+      <InvitaConti attivi={attivi} io={io} vai={vai} onLink={link && !link.attivo ? () => setCondividi(true) : null} />
 
       {passaggi.length > 0 && <>
         <h2 className="ca-h2">Per mettervi in pari</h2>
@@ -328,6 +334,9 @@ export default function Dividi({ stato, vai }) {
       <Foglio aperto={gestisci} onChiudi={() => setGestisci(false)} titolo="Chi divide le spese">
         <GestionePersone stato={stato} io={io} />
       </Foglio>
+      <Foglio aperto={condividi} onChiudi={() => setCondividi(false)} titolo="Link ai conti">
+        <LinkConti casaId={stato.casa?.id} link={link} setLink={setLink} />
+      </Foglio>
     </section>
   );
 }
@@ -346,7 +355,7 @@ async function mandaLink(nome, link) {
 }
 
 /** Invita nella casa condivisa chi compare nei conti senza un account collegato. */
-function InvitaConti({ attivi, io, vai }) {
+function InvitaConti({ attivi, io, vai, onLink }) {
   const acc = useAccount();
   const [chiuso, setChiuso] = useState(avvisoChiuso);
   const [account, setAccount] = useState(null); // quante altre persone hanno già accesso alla casa
@@ -397,7 +406,88 @@ function InvitaConti({ attivi, io, vai }) {
           <button className="btn btn-line btn-sm" onClick={() => vai('casa')}>Accedi</button>
         </div>
       )}
+      {onLink && <p className="ca-muted small dv-inv-o">Non vuole un account? <button className="ca-link" onClick={onLink}>Mostra solo i saldi con un link</button></p>}
       {msg && <p className="ca-muted small dv-inv-msg" role="status">{msg}</p>}
+    </div>
+  );
+}
+
+// ── link in sola lettura: chi deve a chi, senza account ──────
+/** null se non si può usare (ancora in lettura, senza accesso o migrazione 12 da eseguire). */
+function useLinkConti(casaId, aperto) {
+  const acc = useAccount();
+  const [link, setLink] = useState(null);
+  const giro = useRef(0);
+  const pronto = acc.utente && casaId;
+  // Si rilegge aprendo il foglio e dopo ogni sincronizzazione: il link può essere stato spento altrove
+  // o dal database stesso, quando si toglie una persona.
+  useEffect(() => {
+    if (!pronto) { setLink(null); return; }
+    const n = ++giro.current;
+    statoLinkConti(casaId).then((l) => n === giro.current && setLink(l))
+      .catch((e) => n === giro.current && setLink((x) => (x ? { ...x, errore: e.message } : null)));
+  }, [acc.utente?.id, casaId, aperto, acc.ultimo]);
+  // Dopo un'azione una lettura partita prima non vale più.
+  const imposta = (l) => { giro.current++; setLink(l); };
+  return [link?.casaId === casaId ? link : null, imposta];
+}
+
+const giorno = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function LinkConti({ casaId, link, setLink }) {
+  const [msg, setMsg] = useState(null);
+  const [occupato, setOccupato] = useState(false);
+  if (!link) return null;
+
+  async function esegui(fn, fatto) {
+    setMsg(null); setOccupato(true);
+    try { setLink(await fn(casaId)); setMsg(fatto); }
+    catch (e) { setMsg(e.message); }
+    finally { setOccupato(false); }
+  }
+  const crea = () => esegui(creaLinkConti, null);
+  const sostituisci = () => { if (confirm('Il link che hai già mandato smette di funzionare. Crearne uno nuovo?')) esegui(creaLinkConti, 'Il link di prima non si apre più.'); };
+  const spegni = () => { if (confirm('Chi ha il link non vedrà più i conti. Spegnerlo?')) esegui(spegniLinkConti, 'Link spento: non si apre più.'); };
+  async function manda() {
+    setMsg(null);
+    const testo = 'I conti di casa: chi deve quanto a chi. Si apre senza registrarsi.';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'I conti di casa', text: testo, url: link.link }); return; }
+      catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    copia(`${testo} ${link.link}`);
+  }
+  async function copia(t) {
+    try { await navigator.clipboard.writeText(t); setMsg('Copiato: incollalo nella chat di casa.'); }
+    catch { setMsg('Seleziona il link qui sopra e copialo.'); }
+  }
+
+  return (
+    <div className="dv-link-c">
+      {!link.attivo ? <>
+        <p>Chi apre il link vede, senza registrarsi, i nomi di chi divide le spese, i saldi e chi deve dare quanto a chi. I saldi sono sempre quelli del momento.</p>
+        <ul className="dv-link-l">
+          <li>Non vede le singole spese, le bollette o altri dati della casa.</li>
+          <li>Non può modificare niente.</li>
+          <li>Il link vale 30 giorni e lo puoi spegnere prima. Si spegne da solo se togli una persona dai conti o dalla casa.</li>
+        </ul>
+        <p className="ca-muted small">Chiunque riceva il link può aprirlo: mandalo solo a chi è in questi conti.</p>
+        <div className="ca-data-act"><button className="btn btn-ink" disabled={occupato} onClick={crea}>{occupato ? 'Creo il link…' : 'Crea il link'}</button></div>
+      </> : <>
+        <p>Il link è attivo fino al <strong>{giorno(link.scade_il)}</strong>. Chi lo apre vede solo nomi e saldi.</p>
+        {link.link ? <>
+          <input className="dv-link-i" readOnly value={link.link} aria-label="Link ai conti" onFocus={(e) => e.target.select()} />
+          <div className="ca-data-act">
+            <button className="btn btn-ink" onClick={manda}><Icona nome="condividi" size={17} /> Manda il link</button>
+            <a className="btn btn-line" href={link.link} target="_blank" rel="noopener">Guarda cosa si vede</a>
+          </div>
+        </> : <p className="ca-muted">È stato creato il {giorno(link.creato_il)} da un altro dispositivo. Per sicurezza non ne conserviamo una copia leggibile: per mandarlo ancora usa quel dispositivo, oppure creane uno nuovo.</p>}
+        <div className="dv-link-a">
+          <button className="ca-link muted" disabled={occupato} onClick={sostituisci}>Crea un link nuovo</button>
+          <button className="ca-link muted" disabled={occupato} onClick={spegni}>Spegni il link</button>
+        </div>
+      </>}
+      {(msg || link.errore) && <p className="ca-muted small" role="status">{msg || link.errore}</p>}
     </div>
   );
 }

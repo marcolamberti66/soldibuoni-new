@@ -20,9 +20,9 @@ const funzioni = [
   ['Mette le spese della casa in un posto solo', 'Mutuo o affitto, condominio, utenze, internet, TARI, IMU, assicurazione e manutenzione diventano i piani della casa disegnata, alti quanto pesano sul mese. Vedi quanto costa la casa al mese e all\'anno, voce per voce.'],
   ['Ti avvisa prima delle scadenze', 'Il calendario raccoglie rate, bollette da pagare e scadenze fiscali della casa. Con l\'account ricevi un\'email il lunedì con quello che esce nella settimana, e puoi disattivarla. Se attivi le notifiche, ti avvisa anche il telefono il giorno della scadenza.'],
   ['Confronta ogni bolletta', 'Il consumo si confronta con lo stesso periodo dell\'anno prima. Il prezzo al kWh o al metro cubo si confronta con il prezzo di riferimento pubblicato da ARERA. Le anomalie compaiono nella schermata Casa, sotto il disegno.'],
-  ['Divide le spese con chi vive con te', 'Una casa si condivide con il coinquilino o con il partner: ognuno la apre dal suo telefono, una bolletta caricata da uno compare a tutti. Le spese si dividono in parti uguali, a quote (per esempio in proporzione al reddito) o con importi esatti.'],
+  ['Divide le spese con chi vive con te', 'Una casa si condivide con il coinquilino o con il partner: ognuno la apre dal suo telefono, una bolletta caricata da uno compare a tutti. Le spese si dividono in parti uguali, a quote (per esempio in proporzione al reddito) o con importi esatti. Chi non ha un account può vedere i saldi con un link in sola lettura.'],
   ['Tiene il registro della casa', 'Apparecchi con modello, numero di serie e garanzia, manutenzioni periodiche come la caldaia, contratti con il preavviso di disdetta, contatti dei tecnici. Ci sono anche lettere pronte per disdette e reclami.'],
-  ['Funziona anche con più case', 'Seconda casa, casa in affitto lungo o affitto breve: ogni casa ha le sue spese e si passa dall\'una all\'altra con un tocco, da ogni schermata. Per le case in affitto l\'app calcola il rendimento e tiene i soggiorni, senza dati degli ospiti.'],
+  ['Funziona anche con più case', 'Seconda casa, casa in affitto lungo o affitto breve: ogni casa ha le sue spese. Per le case in affitto l\'app calcola il rendimento e tiene i soggiorni, senza dati degli ospiti.'],
 ];
 
 const perChi = [
@@ -86,7 +86,7 @@ const schema = [
       <h2 id="asc-diff" class="display asc-h2">Cosa cambia rispetto a un'app di budget</h2>
     </div>
     <div class="asc-testo">
-      <p>Le app di budget chiedono di registrare a mano ogni spesa e di dividerla in categorie. SoldiBuoni parte dai documenti che ricevi già: carichi una bolletta e l'app registra importo e scadenza.</p>
+      <p>Molte app di budget chiedono di registrare le spese a mano. Alcune, come Wallet, nella versione a pagamento le importano dalla banca. Il movimento bancario dice quanto hai pagato, ma non riporta i consumi e arriva dopo il pagamento. SoldiBuoni parte dai documenti che ricevi già: carichi una bolletta e l'app legge importo, consumi e scadenza.</p>
       <p>Le app dei comparatori e dei fornitori mostrano le bollette per proporti un'offerta. SoldiBuoni non vende offerte e non è pagato dai fornitori: il confronto si fa con i prezzi di riferimento ARERA, che sono pubblici. Come lavoriamo è scritto nella pagina <a href="/metodo">Metodo e correzioni</a>.</p>
     </div>
   </section>
@@ -100,7 +100,7 @@ const schema = [
         {confronto.map((r) => <tr><th scope="row">{r.serve}</th><td class="asc-sc">{r.scelta}</td><td>{r.perche}</td></tr>)}
       </tbody>
     </table>
-    <p class="asc-cap">SoldiBuoni è la nostra app. Non abbiamo rapporti con Splitwise. Fonti, lette il {letto}: {fontiConfronto.map(([t, u], i) => <>{i > 0 && '; '}<a href={u} rel="noopener">{t}</a></>)}.</p>
+    <p class="asc-cap">SoldiBuoni è la nostra app. Non abbiamo rapporti con Splitwise né con Wallet. Fonti, lette il {letto}: {fontiConfronto.map(([t, u], i) => <>{i > 0 && '; '}<a href={u} rel="noopener">{t}</a></>)}.</p>
   </section>
 
   <section class="wrap asc-sez" aria-labelledby="asc-chi">

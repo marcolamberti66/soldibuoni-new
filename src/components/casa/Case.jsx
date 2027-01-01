@@ -1,12 +1,11 @@
 // ─────────────────────────────────────────────────────────────
-// Più case: la fila in cima a ogni schermata, la vista
+// Più case: il selettore in cima alla schermata Casa, la vista
 // "Le tue case" con i conti di tutte e il fisco d'insieme, il
 // riquadro del rendimento per le case in affitto.
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { elencoCase, cambiaCasa, statoCasa, useEsempio } from '../../casa/store.js';
 import { useAccount, sincronizzaOra } from '../../casa/sync.js';
-import { calcolaAvvisi } from '../../casa/insights.js';
 import { eur } from '../../casa/model.js';
 import { rendimentoCasa, speseCasa, fiscoPortafoglio } from '../../casa/affitti.js';
 import { USI, usoDi, rende, FISCO_AFFITTI, FONTI_AFFITTI } from '../../data/affitti.js';
@@ -17,78 +16,8 @@ import Account from './Account.jsx';
 const pct = (v, d = 0) => (v == null || !Number.isFinite(v) ? 'n.d.' : (v * 100).toFixed(d).replace('.', ',') + '%');
 export const nomeCasa = (c, i) => c?.nome || (c?.citta ? `Casa a ${c.citta}` : i ? `Casa ${i + 1}` : 'La tua casa');
 
-/** Dove si arriva cambiando casa: la stessa schermata, se esiste anche nell'altra. */
-function schermataPer(casa, rotta) {
-  const sezione = rotta.split('?')[0].split('/')[0];
-  if (['case', 'nuova-casa'].includes(sezione)) return '';
-  if (['rendimento', 'soggiorni'].includes(sezione)) return rende(casa) ? sezione : '';
-  return rotta;
-}
-
-/** Con due o più case: la fila in cima a ogni schermata. Dice quale casa è aperta, un tocco apre
- *  l'altra sulla stessa schermata. L'ordine non cambia mai, così ogni casa resta al suo posto. */
-export function FilaCase({ stato, rotta, vai }) {
-  const esempio = useEsempio();
-  const fila = useRef(null);
-  const case_ = useMemo(() => elencoCase().map((c, i) => {
-    const s = c.attiva ? stato : statoCasa(c.id);
-    return { ...c, nome: nomeCasa(c, i), daFare: s?.casa ? calcolaAvvisi(s).filter((a) => a.livello !== 'info').length : 0 };
-  }), [stato]);
-  const id = stato.casa?.id;
-  const tutte = rotta === 'case', fuori = tutte || rotta === 'nuova-casa'; // schermate che non parlano della casa aperta
-  useEffect(() => {
-    const f = fila.current, el = f?.querySelector('.on');
-    if (el) f.scrollTo({ left: el.offsetLeft - (f.clientWidth - el.offsetWidth) / 2 });
-  }, [id, fuori]);
-  if (esempio || case_.length < 2) return null;
-  const apri = (c) => {
-    const dopo = schermataPer(c, rotta);
-    if (!c.attiva) cambiaCasa(c.id);
-    if (dopo !== rotta) vai(dopo);
-    // Mentre si aggiunge una spesa si cambia solo la destinazione: la pagina resta ferma.
-    else if (!c.attiva && !rotta.startsWith('aggiungi')) window.scrollTo(0, 0);
-  };
-  return (
-    <nav className="ca-case" aria-label="Le tue case">
-      <div className="ca-case-f" ref={fila}>
-        {case_.map((c) => (
-          <button key={c.id} type="button" className={'ca-case-b' + (c.attiva && !fuori ? ' on' : '')} aria-current={c.attiva && !fuori ? 'true' : undefined} onClick={() => apri(c)}>
-            <span className="ca-case-n">{c.nome}</span>
-            {c.daFare > 0 && !c.attiva && <b className="ca-case-p" role="img" aria-label={`${c.daFare} da fare`} />}
-          </button>
-        ))}
-      </div>
-      <a href="#/case" className={'ca-case-b ca-case-t' + (tutte ? ' on' : '')} aria-current={tutte ? 'page' : undefined}>Tutte</a>
-      <span className="ca-sr" role="status">Casa aperta: {nomeCasa(stato.casa)}</span>
-    </nav>
-  );
-}
-
-/** Con più case: dove finisce la spesa che si sta aggiungendo. */
-export function Destinazione({ stato }) {
-  if (elencoCase().length < 2) return null;
-  return <p className="ca-dest"><Icona nome={USI[usoDi(stato.casa)].icona} size={18} /><span>Si aggiunge a <strong>{nomeCasa(stato.casa)}</strong>. Se è di un'altra casa, toccala qui in alto.</span></p>;
-}
-
-/** Casa presente solo sull'account: finché non è scaricata non si mostrano stime al suo posto. */
-export function CasaDaScaricare({ stato, vai }) {
-  const acc = useAccount();
-  const nome = nomeCasa(stato.casa);
-  if (!acc.utente) return <section className="ca-page"><Testata titolo={nome} sotto="Questa casa è sul tuo account. Accedi con la tua email per aprirla." /><Account /></section>;
-  if (acc.stato !== 'errore') return <p className="ca-sync-wait" aria-busy="true">Apro {nome}…</p>;
-  return (
-    <section className="ca-page">
-      <Testata titolo={nome} sotto="Non riesco a scaricarla. Controlla la connessione e riprova." />
-      <div className="ca-casa-azioni">
-        <button type="button" className="btn btn-ink" onClick={sincronizzaOra}>Riprova</button>
-        <button type="button" className="btn btn-line" onClick={() => vai('case')}>Le tue case</button>
-      </div>
-    </section>
-  );
-}
-
-/** Con una casa sola: il suo nome in cima alla schermata Casa, da cui si aggiunge la seconda. */
-export function NomeCasa({ stato, vai }) {
+/** Il nome della casa in cima alla schermata Casa: apre l'elenco delle case. */
+export function SelettoreCasa({ stato, vai }) {
   const [aperto, setAperto] = useState(false);
   const esempio = useEsempio();
   const uso = usoDi(stato.casa);
@@ -101,13 +30,66 @@ export function NomeCasa({ stato, vai }) {
         {uso !== 'principale' && <span className="ca-uso-chip">{USI[uso].l}</span>}
         <Icona nome="freccia" size={14} className="ca-casa-sel-i" />
       </button>
-      <Foglio aperto={aperto} onChiudi={() => setAperto(false)} titolo="Le tue case">
-        <p>Puoi aggiungere una seconda casa o una casa che affitti. Ogni casa ha le sue spese, le sue scadenze e le persone che inviti. Quando ne hai più di una, passi dall'una all'altra con un tocco in cima a ogni schermata.</p>
-        <div className="ca-casa-azioni">
-          <button type="button" className="btn btn-ink" onClick={() => { setAperto(false); vai('nuova-casa'); }}><Icona nome="piu" size={18} /> Aggiungi una casa</button>
-        </div>
-      </Foglio>
+      <ElencoCase aperto={aperto} onChiudi={() => setAperto(false)} stato={stato} vai={vai} />
     </>
+  );
+}
+
+/** L'elenco delle case. Aprirne una porta alla sua schermata Casa; con `resta` si sceglie solo la casa e si rimane dove si è. */
+function ElencoCase({ aperto, onChiudi, stato, vai, resta = false }) {
+  const case_ = useMemo(() => elencoCase(), [stato, aperto]);
+  return (
+    <Foglio aperto={aperto} onChiudi={onChiudi} titolo="Le tue case">
+      <div className="ca-list">
+        {case_.map((c, i) => (
+          <button key={c.id} type="button" className={'ca-row ca-casa-r' + (c.attiva ? ' on' : '')} aria-current={c.attiva ? 'true' : undefined}
+            onClick={() => { onChiudi(); if (!c.attiva) { cambiaCasa(c.id); if (!resta) { location.hash = '#/'; window.scrollTo(0, 0); } } }}>
+            <span className="ca-casa-ico"><Icona nome={USI[usoDi(c)].icona} size={18} /></span>
+            <span className="ca-row-main">
+              <span className="ca-row-t">{nomeCasa(c, i)}</span>
+              <span className="ca-row-s">{USI[usoDi(c)].l}{c.remota ? ' · sul tuo account' : ''}</span>
+            </span>
+            {c.attiva ? <Icona nome="ok" size={18} /> : <Icona nome="freccia" size={18} />}
+          </button>
+        ))}
+      </div>
+      {!resta && <>
+        <div className="ca-casa-azioni">
+          <button type="button" className="btn btn-ink" onClick={() => { onChiudi(); vai('nuova-casa'); }}><Icona nome="piu" size={18} /> Aggiungi una casa</button>
+          {case_.length > 1 && <button type="button" className="btn" onClick={() => { onChiudi(); vai('case'); }}>Conti di tutte le case</button>}
+        </div>
+        <p className="ca-muted small">Ogni casa ha le sue spese, le sue scadenze e le persone che inviti. Puoi aggiungere la casa in cui vivi, una seconda casa o una casa che affitti.</p>
+      </>}
+    </Foglio>
+  );
+}
+
+/** Con più case: dove finisce la spesa che si sta aggiungendo, e come cambiarla senza riscrivere i dati. */
+export function Destinazione({ stato, vai }) {
+  const [aperto, setAperto] = useState(false);
+  if (elencoCase().length < 2) return null;
+  return (
+    <>
+      <p className="ca-dest ca-muted">Si aggiunge a {nomeCasa(stato.casa)}. <button type="button" className="ca-link" onClick={() => setAperto(true)}>Cambia casa</button></p>
+      <ElencoCase aperto={aperto} onChiudi={() => setAperto(false)} stato={stato} vai={vai} resta />
+    </>
+  );
+}
+
+/** Casa presente solo sull'account: finché non è scaricata non si mostrano stime al suo posto. */
+export function CasaDaScaricare({ stato, vai }) {
+  const acc = useAccount();
+  const nome = nomeCasa(stato.casa);
+  if (!acc.utente) return <section className="ca-page"><Testata titolo={nome} sotto="Questa casa è sul tuo account. Accedi con la tua email per aprirla." onIndietro={() => vai('case')} /><Account /></section>;
+  if (acc.stato !== 'errore') return <p className="ca-sync-wait" aria-busy="true">Apro {nome}…</p>;
+  return (
+    <section className="ca-page">
+      <Testata titolo={nome} sotto="Non riesco a scaricarla. Controlla la connessione e riprova." />
+      <div className="ca-casa-azioni">
+        <button type="button" className="btn btn-ink" onClick={sincronizzaOra}>Riprova</button>
+        <button type="button" className="btn btn-line" onClick={() => vai('case')}>Le tue case</button>
+      </div>
+    </section>
   );
 }
 
@@ -185,7 +167,7 @@ export function LeTueCase({ stato, vai }) {
           ))}
         </div>
       </div>
-      <button type="button" className="btn btn-line" onClick={() => vai('nuova-casa')}><Icona nome="piu" size={18} /> Aggiungi una casa</button>
+      <button type="button" className="btn" onClick={() => vai('nuova-casa')}><Icona nome="piu" size={18} /> Aggiungi una casa</button>
 
       {fisco.nBrevi > 0 && (
         <section className="ca-dash-s" aria-labelledby="fisco-h">

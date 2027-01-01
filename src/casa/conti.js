@@ -47,10 +47,12 @@ export function saldi(movimenti, conviventi) {
   return s;
 }
 
-/** Il minimo di passaggi di denaro per mettere tutti in pari. [{ da, a, importo (euro) }] */
+/** Il minimo di passaggi di denaro per mettere tutti in pari. [{ da, a, importo (euro) }]
+ *  A parità di importo decide l'id: così ogni telefono, e il link dei conti, propone gli stessi passaggi. */
 export function pareggio(saldiC) {
-  const creditori = Object.entries(saldiC).filter(([, v]) => v > 0).map(([id, v]) => ({ id, v })).sort((a, b) => b.v - a.v);
-  const debitori = Object.entries(saldiC).filter(([, v]) => v < 0).map(([id, v]) => ({ id, v: -v })).sort((a, b) => b.v - a.v);
+  const ordine = (a, b) => b.v - a.v || (a.id < b.id ? -1 : 1);
+  const creditori = Object.entries(saldiC).filter(([, v]) => v > 0).map(([id, v]) => ({ id, v })).sort(ordine);
+  const debitori = Object.entries(saldiC).filter(([, v]) => v < 0).map(([id, v]) => ({ id, v: -v })).sort(ordine);
   const out = [];
   let i = 0, j = 0;
   while (i < debitori.length && j < creditori.length) {

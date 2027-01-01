@@ -169,7 +169,9 @@ const EVENTI = new Set(['apertura', 'onboarding', 'bolletta_letta', 'bolletta_er
   // Migrazione 8: letture confermate di documenti diversi dalle bollette, schermate e funzioni nuove.
   'spesa_letta', 'schermata', 'registro_voce', 'lettera', 'quanto_costa',
   // Migrazione 10: più case e affitti.
-  'casa_aggiunta', 'soggiorno', 'soggiorni_importati', 'simulatore_affitti']);
+  'casa_aggiunta', 'soggiorno', 'soggiorni_importati', 'simulatore_affitti',
+  // Migrazione 12: link in sola lettura ai conti di Dividi.
+  'conti_link_creato']);
 
 if (finestra) window.sbConta = (n, d) => conta(n, d);
 

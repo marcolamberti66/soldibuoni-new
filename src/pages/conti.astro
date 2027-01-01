@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContiLink from '../components/ContiLink.jsx';
+// Conti di Dividi aperti da un link in sola lettura, creato dall'app (src/casa/link-conti.js).
+// La pagina è uguale per tutti: i dati arrivano dal database solo con un codice valido.
+---
+<Layout
+  title="I conti di casa | SoldiBuoni"
+  description="Chi deve quanto a chi nelle spese di casa. Si apre senza registrarsi."
+  noindex senzaAnalisi
+>
+  <section class="wrap clp">
+    <p class="eyebrow">In sola lettura · senza registrazione</p>
+    <h1 class="display clp-t">I conti<br /><em>di casa.</em></h1>
+    <ContiLink client:only="react"><div slot="fallback" class="cl-box cl-attesa" aria-busy="true"><p>Leggo i conti…</p></div></ContiLink>
+    <noscript><p>Per vedere i conti serve JavaScript attivo.</p></noscript>
+    <div class="clp-app">
+      <h2 class="display">Cos'è SoldiBuoni</h2>
+      <p>Un sito gratuito per gestire le spese della casa, senza pubblicità e senza affiliazioni. Chi ti ha mandato il link lo usa per dividere le spese con te.</p>
+      <p class="clp-l"><a href="/dividi">Dividi una spesa senza account</a><a href="/casa">Crea la tua casa</a></p>
+      <p class="clp-n">Con questo link si vedono solo nomi e importi. Se il tuo nome compare qui e vuoi toglierlo, chiedilo a chi ti ha mandato il link o scrivici: i dettagli sono nell'<a href="/privacy">informativa privacy</a>.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .clp { max-width: 680px; padding-top: clamp(28px, 5vw, 64px); padding-bottom: 88px; }
+  .clp-t { font-size: clamp(48px, 8vw, 84px); line-height: .94; margin: 12px 0 28px; }
+  .clp-t em { color: var(--brass); }
+  .clp-app { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .clp-app h2 { font-size: 30px; margin-bottom: 10px; }
+  .clp-app p { font-size: 16px; margin-bottom: 14px; }
+  .clp-app a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; }
+  .clp-l { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .clp-l a { padding: 8px 0; font-weight: 600; }
+  .clp-app .clp-n { font-size: 14px; color: var(--ink-3); }
+
+  :global(.cl) { display: grid; gap: 14px; }
+  :global(.cl-box) { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(20px, 4vw, 30px); }
+  :global(.cl-box .btn) { margin-top: 16px; }
+  :global(.cl-attesa) { min-height: 360px; display: grid; place-items: center; color: var(--ink-3); }
+  :global(.cl-t) { font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--ink); margin-bottom: 8px; }
+  :global(.cl-k) { font-family: var(--f-ui); font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+  :global(.cl-scuro) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  :global(.cl-scuro .cl-k) { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+  :global(.cl-pass), :global(.cl-saldi) { list-style: none; margin: 0; padding: 0; }
+  :global(.cl-pass li) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; padding: 12px 0; font-family: var(--f-display); font-size: clamp(22px, 5vw, 28px); line-height: 1.25; }
+  :global(.cl-pass li + li) { border-top: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }
+  :global(.cl-pass b) { font-weight: 500; overflow-wrap: anywhere; }
+  :global(.cl-pass b.num) { font-family: var(--f-ui); color: #e6c98f; margin-left: auto; white-space: nowrap; }
+  :global(.cl-pari) { font-family: var(--f-display); font-size: 30px; color: inherit; }
+  :global(.cl-saldi li) { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink); }
+  :global(.cl-saldi li span:first-child) { overflow-wrap: anywhere; min-width: 0; }
+  :global(.cl-saldi .num) { color: var(--ink-2); white-space: nowrap; }
+  :global(.cl-saldi .pos) { color: var(--ok); font-weight: 600; }
+  :global(.cl-saldi .neg) { color: var(--warn); font-weight: 600; }
+  :global(.cl-nota) { font-size: 14px; color: var(--ink-3); }
+</style>

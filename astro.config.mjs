@@ -48,7 +48,7 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (url) => !/\/(api|offline|statistiche|widget|calendario)(\/|$)/.test(url) && !fuoriDaGoogle(new URL(url).pathname.replace(/\/$/, '')),
+      filter: (url) => !/\/(api|offline|statistiche|widget|calendario|conti)(\/|$)/.test(url) && !fuoriDaGoogle(new URL(url).pathname.replace(/\/$/, '')),
       changefreq: 'weekly',
       // Una sitemap per tipo di pagina: in Search Console si vede quale gruppo viene indicizzato.
       chunks: {

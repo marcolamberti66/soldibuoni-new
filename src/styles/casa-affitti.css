@@ -7,30 +7,9 @@
 .ca-casa-sel-i { transform: rotate(90deg); color: var(--ink-3); }
 .ca-uso-chip { white-space: nowrap; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--brass-soft); color: var(--brass); letter-spacing: .01em; }
 
-/* Con due o più case: la fila in cima a ogni schermata, ferma mentre si scorre. */
-.ca-case { view-transition-name: ca-case; position: sticky; top: 0; z-index: 30; display: flex; align-items: center; margin: -28px calc(-1 * clamp(18px, 4vw, 40px)) 16px; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-.ca-case-f { position: relative; display: flex; flex: 1; min-width: 0; gap: 6px; padding: 8px 8px 8px clamp(18px, 4vw, 40px); overflow-x: auto; scrollbar-width: none; }
-.ca-case-f::-webkit-scrollbar { display: none; }
-.ca-case-b { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 14.5px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-.ca-case-b:hover { border-color: var(--ink); color: var(--ink); }
-.ca-case-b.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.ca-case-b:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-/* Resta fuori dalla parte che scorre: elenco, conti di tutte e nuova casa sempre a un tocco. */
-.ca-case-t { margin: 0 clamp(12px, 4vw, 40px) 0 6px; background: transparent; border-color: transparent; padding: 0 8px; text-decoration: underline; text-underline-offset: 4px; }
-.ca-case-t.on { text-decoration: none; padding: 0 13px; }
-.ca-case-n { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-.ca-case-p { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-.ca-dest { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; font-size: 15px; color: var(--ink-2); }
-.ca-dest svg { flex: none; margin-top: 2px; }
-.ca-dest strong { color: var(--ink); font-weight: 600; }
-.ca-case ~ .ca-dash .ca-casa-hd .ca-h2, .ca-case ~ .ca-page .ca-casa-hd .ca-h2 { margin: 0; }
-.ca-case ~ .ca-page .ca-casa-hd { margin-bottom: 12px; }
-.ca-case ~ .ca-page .ca-lett-out { top: 84px; }
-@media (min-width: 900px) { .ca-case { margin: -40px -48px 28px; } .ca-case-f { flex: 0 1 auto; padding: 12px 8px 12px 48px; } }
-@media (display-mode: standalone) { .ca-case { margin-top: calc(-18px - env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); } }
-@media print { .ca-case { display: none; } }
-
+.ca-casa-r.on { background: var(--paper); }
 .ca-casa-ico { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--paper-2); color: var(--ink-2); flex: none; }
+.ca-dest { margin: 0 0 18px; font-size: 15px; }
 .ca-casa-azioni { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
 
 .ca-rend-mini-b { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px; align-items: end; text-align: left; color: var(--ink); }

@@ -132,12 +132,13 @@ export function ciSonoInAttesa() {
 }
 
 // ── elenco delle case ────────────────────────────────────────
-/** Tutte le case, sempre nell'ordine in cui sono state aggiunte: aprirne una non le sposta. */
+/** Tutte le case: quella aperta per prima, poi le altre nell'ordine in cui sono state aggiunte. */
 export function elencoCase() {
   carica();
   if (esempio) return stato.casa ? [{ ...metaDi(stato.casa), attiva: true }] : [];
+  const l = indiceConAttiva();
   const id = stato.casa?.id;
-  return indiceConAttiva().map((x) => (x.id === id ? { ...x, attiva: true } : x));
+  return [...l.filter((x) => x.id === id).map((x) => ({ ...x, attiva: true })), ...l.filter((x) => x.id !== id)];
 }
 
 /** Lo stato salvato di una casa non aperta (null se è solo sull'account). */
