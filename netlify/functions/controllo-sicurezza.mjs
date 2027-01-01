@@ -32,7 +32,7 @@ export default async () => {
     try { return [t, giudica((await chiedi(`${encodeURIComponent(t)}?select=*&limit=0`, PUBBLICA)).status)]; }
     catch { return [t, 'non verificata']; }
   }));
-  // Controprova: l'unica funzione pubblica deve rispondere. Se non lo fa la chiave non è valida e i rifiuti qui sopra non provano nulla.
+  // Controprova: una funzione pubblica (l'altra è conti_da_link) deve rispondere. Se non lo fa la chiave non è valida e i rifiuti qui sopra non provano nulla.
   try { if (!(await chiedi('rpc/invito_valido?p_codice=AAAAAAAA', PUBBLICA)).ok) esiti.push(['chiave pubblica', 'non verificata']); }
   catch { esiti.push(['chiave pubblica', 'non verificata']); }
   const aperte = esiti.filter(([, e]) => e === 'aperta').map(([t]) => t);

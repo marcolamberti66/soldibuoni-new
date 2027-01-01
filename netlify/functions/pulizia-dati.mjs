@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // Una volta al mese applica i tempi di conservazione dichiarati
 // nell'informativa privacy (punto 5):
-// · eventi anonimi d'uso e pagine viste: cancellati dopo 24 mesi.
+// · eventi anonimi d'uso e pagine viste: cancellati dopo 24 mesi;
+// · link ai conti di Dividi scaduti: cancellati.
 // Richiede su Netlify SUPABASE_SERVICE_ROLE_KEY; se manca, non fa nulla.
 // ─────────────────────────────────────────────────────────────
 import { createClient } from '@supabase/supabase-js';
@@ -24,6 +25,10 @@ export default async () => {
   const vis = await db.from('visite').delete({ count: 'exact' }).lt('giorno', giorno);
   if (vis.error) console.error('pulizia-dati visite', vis.error.message);
   else console.log(`pulizia-dati: visite anteriori al ${giorno} cancellate: ${vis.count ?? 0}`);
+  // Link ai conti scaduti (migrazione 12): non si aprono già più, qui sparisce anche la riga.
+  const lk = await db.from('conti_link').delete({ count: 'exact' }).lt('scade_il', new Date().toISOString());
+  if (lk.error) console.error('pulizia-dati link dei conti', lk.error.message);
+  else console.log(`pulizia-dati: link dei conti scaduti cancellati: ${lk.count ?? 0}`);
   return new Response('ok', { status: 200 });
 };
 

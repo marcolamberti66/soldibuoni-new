@@ -77,6 +77,7 @@ export default function Statistiche() {
       ['Inviti alla casa, tutti', ultimi(30, 'invito_creato')],
       ['Conti di Dividi mandati con il link', ultimi(30, 'dividi_link', (r) => r.dettaglio !== 'senza_link')],
       ['Conti di Dividi aperti dal link', ultimi(30, 'dividi_link_aperto')],
+      ['Link in sola lettura creati dall\'app', ultimi(30, 'conti_link_creato')],
       ['Immagini del controllo bolletta condivise', ultimi(30, 'immagine_condivisa', (r) => !r.dettaglio?.endsWith('annullato'))],
       ['Visualizzazioni del widget TARI', ultimi(30, 'widget_tari')],
     ];

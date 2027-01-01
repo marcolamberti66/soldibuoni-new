@@ -111,6 +111,85 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 insert into prova.esiti select 'Carla', 'dopo essere stata tolta non legge più', '0', count(*)::text from public.documenti;
 reset role;
 
+-- Link in sola lettura ai conti (migrazione 12): chi ha il codice vede nomi e saldi, nient'altro, finché è attivo.
+-- Anna paga 30 € (10,01 suoi, 19,99 di Dario), Dario le ridà 5 €.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+delete from public.conviventi; delete from public.movimenti; delete from public.conti_link;
+insert into public.conviventi (id, casa_id, nome) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000a', 'Anna'),
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-00000000000a', 'Dario'),
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000a', 'Elia');
+insert into public.movimenti (id, casa_id, tipo, descrizione, importo, data, pagato_da, a_chi, quote) values
+  (gen_random_uuid(), '10000000-0000-0000-0000-00000000000a', 'spesa', 'SEGRETO', 30, '2026-12-01', '20000000-0000-0000-0000-000000000001', null,
+   '{"20000000-0000-0000-0000-000000000001": 10.01, "20000000-0000-0000-0000-000000000002": 19.99}'),
+  (gen_random_uuid(), '10000000-0000-0000-0000-00000000000a', 'rimborso', 'Rimborso', 5, '2026-12-02', '20000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', null);
+reset role;
+create table prova.codici (n int, c text); grant all on prova.codici to anon, authenticated;
+create function prova.apre(k int) returns text language sql as $$ select coalesce(public.conti_da_link((select c from prova.codici where n = k)) ->> 'persone', 'chiuso') $$;
+create function prova.nuovo(k int) returns void language sql as $$ insert into prova.codici select k, public.crea_conti_link('10000000-0000-0000-0000-00000000000a') ->> 'codice' $$;
+grant execute on all functions in schema prova to anon, authenticated;
+
+set role authenticated;
+select prova.nuovo(1);
+set role anon;
+insert into prova.esiti select 'link', 'mostra solo nomi e saldi', '[{"nome": "Anna", "saldo": 1499}, {"nome": "Dario", "saldo": -1499}, {"nome": "Elia", "saldo": 0}]', prova.apre(1);
+insert into prova.esiti select 'link', 'non contiene altri campi', 'persone,scade_il', string_agg(k, ',' order by k) from jsonb_object_keys(public.conti_da_link((select c from prova.codici where n = 1))) k;
+insert into prova.esiti select 'link', 'codice sbagliato, vuoto, nullo o con caratteri jolly', '0',
+  count(public.conti_da_link(x))::text from unnest(array[repeat('0', 32), '', null, '%', repeat('_', 32)]) x;
+do $$ declare r text; begin
+  begin perform public.crea_conti_link('10000000-0000-0000-0000-00000000000a'); r := 'PASSA'; exception when insufficient_privilege then r := 'bloccato'; end;
+  insert into prova.esiti values ('senza accesso', 'crea un link', 'bloccato', r);
+end $$;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ declare r text; n int; begin
+  begin perform public.crea_conti_link('10000000-0000-0000-0000-00000000000a'); r := 'PASSA'; exception when insufficient_privilege then r := 'bloccato'; end;
+  insert into prova.esiti values ('estraneo registrato', 'crea un link sulla casa di Anna', 'bloccato', r);
+  begin insert into public.conti_link (casa_id, creato_da, impronta, scade_il) values ('10000000-0000-0000-0000-00000000000b', auth.uid(), repeat('a', 64), now()); r := 'PASSA'; exception when insufficient_privilege then r := 'bloccato'; end;
+  insert into prova.esiti values ('estraneo registrato', 'scrive un link senza la funzione', 'bloccato', r);
+  delete from public.conti_link where casa_id = '10000000-0000-0000-0000-00000000000a'; get diagnostics n = row_count;
+  insert into prova.esiti values ('estraneo registrato', 'spegne il link di Anna', '0', n::text);
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ declare r text; begin
+  begin perform impronta from public.conti_link; r := 'PASSA'; exception when insufficient_privilege then r := 'bloccato'; end;
+  insert into prova.esiti values ('Anna', 'legge l''impronta del codice', 'bloccato', r);
+end $$;
+insert into prova.esiti select 'Anna', 'vede che il suo link è attivo', '1', count(casa_id)::text from public.conti_link;
+select prova.nuovo(2);
+insert into prova.esiti select 'link', 'quello vecchio si chiude quando se ne crea uno nuovo', 'chiuso', prova.apre(1);
+insert into prova.esiti select 'link', 'quello nuovo si apre', 'true', (prova.apre(2) <> 'chiuso')::text;
+delete from public.conti_link where casa_id = '10000000-0000-0000-0000-00000000000a';
+insert into prova.esiti select 'link', 'spento', 'chiuso', prova.apre(2);
+select prova.nuovo(3);
+reset role;
+update public.conti_link set creato_il = now() - interval '31 days', scade_il = now() - interval '1 second';
+set role anon;
+insert into prova.esiti select 'link', 'scaduto', 'chiuso', prova.apre(3);
+set role authenticated;
+select prova.nuovo(4);
+update public.conviventi set nome = 'Elia B.' where nome = 'Elia';
+insert into prova.esiti select 'link', 'resta aperto se cambia un nome', 'true', (prova.apre(4) <> 'chiuso')::text;
+update public.conviventi set attivo = false where nome = 'Dario';
+insert into prova.esiti select 'link', 'si spegne se una persona è tolta dai conti', 'chiuso', prova.apre(4);
+select prova.nuovo(5);
+delete from public.conviventi where nome = 'Elia B.';
+insert into prova.esiti select 'link', 'si spegne se una persona è eliminata dai conti', 'chiuso', prova.apre(5);
+reset role;
+insert into public.case_membri (casa_id, user_id) values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select prova.nuovo(6);
+insert into prova.esiti select 'link', 'creato da chi è stato invitato', 'true', (prova.apre(6) <> 'chiuso')::text;
+delete from public.case_membri where user_id = auth.uid();
+insert into prova.esiti select 'link', 'si spegne se chi è invitato esce dalla casa', 'chiuso', prova.apre(6);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select prova.nuovo(7);
+delete from public.case where nome = 'casa di Anna';
+insert into prova.esiti select 'link', 'si spegne se la casa è eliminata', 'chiuso', prova.apre(7);
+reset role;
+
 select 'CEDE | ' || chi || ' | ' || cosa || ' | atteso ' || atteso || ', ottenuto ' || ottenuto from prova.esiti where ottenuto is distinct from atteso;
 select count(*) || ' prove, ' || count(*) filter (where ottenuto is distinct from atteso) || ' non superate' from prova.esiti;
 do $$ begin if exists (select 1 from prova.esiti where ottenuto is distinct from atteso) then raise exception 'regole di accesso da correggere'; end if; end $$;

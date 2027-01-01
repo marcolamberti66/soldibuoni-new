@@ -354,7 +354,7 @@ export function avviaSync() {
       import('./dispositivo.js').then((m) => m.conta('account')).catch(() => {});
     }
     // Le modifiche in sospeso sono di chi esce: non vanno caricate con un altro account.
-    if (evento === 'SIGNED_OUT') { salvato = null; togliDaSalvare(); set({ utente: null, stato: 'off' }); }
+    if (evento === 'SIGNED_OUT') { try { localStorage.removeItem('sb_conti_link'); } catch {} salvato = null; togliDaSalvare(); set({ utente: null, stato: 'off' }); }
   });
   quandoSiChiude((s) => { if (info.utente && s !== salvato && !s.casa._remota) segnaDaSalvare(s.casa.id); });
   let aperta = getStato().casa?.id;
