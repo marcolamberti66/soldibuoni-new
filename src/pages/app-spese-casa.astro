@@ -25,6 +25,15 @@ const funzioni = [
   ['Funziona anche con più case', 'Seconda casa, casa in affitto lungo o affitto breve: ogni casa ha le sue spese. Per le case in affitto l\'app calcola il rendimento e tiene i soggiorni, senza dati degli ospiti.'],
 ];
 
+// Il metodo vale anche senza l'app: è la risposta a chi cerca "gestione spese casa" e non ha ancora uno strumento.
+const passi = [
+  ['Raccogli un anno di documenti', 'Bollette, rate del condominio, avviso TARI, F24 dell\'IMU, mutuo o affitto, internet, assicurazione. Serve un anno intero, perché il gas di gennaio e quello di luglio hanno importi molto diversi.'],
+  ['Riporta ogni voce al mese', 'Somma gli importi degli ultimi dodici mesi e dividi per dodici, anche per le spese che paghi una volta l\'anno. Il totale è quanto costa la casa al mese.'],
+  ['Segna le date', 'Oltre alle rate, segna la fine delle condizioni di luce e gas, la fine della promozione di internet e il termine per la disdetta dei contratti.'],
+  ['Controlla ogni bolletta quando arriva', 'Confronta i consumi con lo stesso periodo dell\'anno prima e guarda se la lettura è stimata o effettiva. Se paghi con addebito automatico, fallo prima della scadenza.'],
+  ['Dividi le spese comuni una volta al mese', 'Chi vive con altri annota chi ha pagato cosa e pareggia a fine mese, in parti uguali o in proporzione al reddito.'],
+];
+
 const perChi = [
   ['Chi ha un appartamento con il mutuo', 'rata, condominio, utenze, IMU se non è prima casa, e gli interessi da portare nel 730.'],
   ['Chi è in affitto', 'canone, utenze intestate, TARI e la parte di condominio che spetta all\'inquilino.'],
@@ -79,6 +88,19 @@ const schema = [
     <ol class="asc-f">
       {funzioni.map(([t, d], i) => <li><span class="asc-i">{String(i + 1).padStart(2, '0')}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
     </ol>
+  </section>
+
+  <section class="wrap asc-sez asc-due" aria-labelledby="asc-come">
+    <div>
+      <h2 id="asc-come" class="display asc-h2">Come gestire le spese di casa</h2>
+    </div>
+    <div class="asc-testo">
+      <p>Per gestire le spese di casa servono tre informazioni aggiornate: quanto costa ogni voce al mese, quando si paga e chi la paga. Si ottengono in cinque passaggi, con un foglio di calcolo o con l'app.</p>
+      <ol class="asc-p">
+        {passi.map(([t, d]) => <li><b>{t}.</b> {d}</li>)}
+      </ol>
+      <p>Con SoldiBuoni carichi i documenti e l'app fa il calcolo al mese, il calendario e il confronto tra le bollette. Le voci senza documento si inseriscono a mano. L'elenco delle voci con la loro cadenza è nella guida alle <a href="/guida/costi-casa">spese fisse di una casa</a>, i metodi per dividerle in <a href="/guida/dividere-spese-casa">come dividere le spese di casa</a>.</p>
+    </div>
   </section>
 
   <section class="wrap asc-sez asc-due" aria-labelledby="asc-diff">
@@ -151,6 +173,11 @@ const schema = [
   .asc-f p { font-size: 15.5px; }
   .asc-due { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; border-top: 1px solid var(--line); margin-top: 40px; }
   .asc-testo p { font-size: 16px; margin-bottom: 14px; max-width: 620px; }
+  #asc-come { scroll-margin-top: 96px; }
+  .asc-p { padding-left: 22px; margin: 0 0 18px; display: grid; gap: 12px; max-width: 620px; }
+  .asc-p li { font-size: 16px; padding-left: 4px; }
+  .asc-p li::marker { color: var(--brass); }
+  .asc-p b { color: var(--ink); }
   .asc-intro { font-size: 17px; max-width: 700px; margin-bottom: 24px; }
   .asc-conf { width: 100%; border-collapse: collapse; }
   .asc-conf th, .asc-conf td { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
