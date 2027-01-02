@@ -9,6 +9,7 @@ import { casaEsempio } from '../../casa/esempio.js';
 import { vociCosto } from '../../casa/cruscotto.js';
 import { stimaCasa } from '../../data/stima-casa.js';
 import { ISTAT } from '../../data/energia.js';
+import { DESCRITTORE } from '../../data/marchio.js';
 
 // Stessa memoria della stima in home: chi arriva da lì ritrova comune e persone,
 // e le domande di "Crea la tua casa" partono già compilate.
@@ -46,7 +47,7 @@ export default function Accesso({ onEsempio, emailIniziale, onEmailUsata }) {
   return (
     <section className="ca-acc-in">
       <div className="ca-acc-in-hd">
-        <p className="ca-acc-in-k">L'app SoldiBuoni</p>
+        <p className="ca-acc-in-k">{installata ? `SoldiBuoni, ${DESCRITTORE.toLowerCase()}` : 'L\'app SoldiBuoni'}</p>
         <h1 className="display ca-acc-in-t">Tutti i conti della casa, <em>in un posto solo.</em></h1>
       </div>
       {installata && modulo}
