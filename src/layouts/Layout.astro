@@ -4,12 +4,13 @@ import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '../styles/tokens.css';
 import QRCode from 'qrcode';
+import { DESCRITTORE } from '../data/marchio.js';
 
 interface Props { title: string; description?: string; app?: boolean; banda?: boolean; ogImage?: string; schema?: object[]; noindex?: boolean; tipo?: string; senzaAnalisi?: boolean; }
 const {
   title,
   description = 'Tutti i costi della tua casa in un posto solo: carichi la bolletta, SoldiBuoni la legge, la archivia e ti avvisa quando qualcosa cambia.',
-  app = false, banda = false, ogImage = '/og.png', schema = [], noindex = false, tipo = 'website',
+  app = false, banda = false, ogImage = '/og.png?v=2', schema = [], noindex = false, tipo = 'website',
   // Pagine aperte da un link riservato (/conti): Google Analytics non si carica e il banner non serve.
   senzaAnalisi = false,
 } = Astro.props;
@@ -138,7 +139,7 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization', '@id': 'https://soldibuoni.it/#org', name: 'SoldiBuoni', url: 'https://soldibuoni.it/',
+        '@type': 'Organization', '@id': 'https://soldibuoni.it/#org', name: 'SoldiBuoni', slogan: DESCRITTORE, url: 'https://soldibuoni.it/',
         logo: { '@type': 'ImageObject', url: 'https://soldibuoni.it/favicon-192.png', width: 192, height: 192 },
         email: 'redazione.soldibuoni@gmail.com',
         publishingPrinciples: 'https://soldibuoni.it/metodo#codice',
@@ -197,11 +198,11 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   {app ? (
     <header class="hdr hdr-solo">
       <div class="hdr-in hdr-in-solo">
-        <a href="/" class="brand" aria-label="SoldiBuoni, torna al sito">
+        <a href="/" class="brand" aria-label={`SoldiBuoni, ${DESCRITTORE.toLowerCase()}. Torna al sito`}>
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="24" height="24"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 28v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="15" r="2.2" fill="#84652d"/></svg>
           </span>
-          <span class="brand-word">Soldi<i>Buoni</i></span>
+          <span class="brand-nome"><span class="brand-word">Soldi<i>Buoni</i></span><span class="brand-desc">{DESCRITTORE}</span></span>
         </a>
         <nav class="hdr-siti" aria-label="Da leggere sul sito">
           <a href="/guida" class="hdr-sito">Guide <span aria-hidden="true">↗</span></a>
@@ -212,11 +213,11 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   ) : (
   <header class="hdr">
     <div class="wrap hdr-in">
-      <a href="/" class="brand" aria-label="SoldiBuoni, home">
+      <a href="/" class="brand" aria-label={`SoldiBuoni, ${DESCRITTORE.toLowerCase()}. Home`}>
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 28v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="15" r="2.2" fill="#84652d"/></svg>
         </span>
-        <span class="brand-word">Soldi<i>Buoni</i></span>
+        <span class="brand-nome"><span class="brand-word">Soldi<i>Buoni</i></span><span class="brand-desc">{DESCRITTORE}</span></span>
       </a>
       <nav class="nav" aria-label="Principale">
         {nav.map((n) => (
@@ -250,7 +251,7 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
     <div class="wrap">
       <div class="ftr-top">
         <div class="ftr-brand">
-          <p class="display ftr-claim">I costi della casa,<br /><em>in conti chiari.</em></p>
+          <p class="display ftr-claim">Le spese di casa<br /><em>in ordine.</em></p>
           <p class="ftr-small">Nessun link di affiliazione, nessuna pubblicità, nessuna offerta sponsorizzata. Ti diciamo quanto paghi e perché: la scelta resta tua.</p>
         </div>
         <div class="ftr-cols">
@@ -501,6 +502,8 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
   .hdr-in { height: 68px; display: flex; align-items: center; gap: 32px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
   .brand-word { font-family: var(--f-display); font-size: 24px; font-weight: 600; letter-spacing: -0.015em; line-height: 1; }
+  .brand-nome { display: flex; flex-direction: column; gap: 4px; }
+  .brand-desc { font-size: 12px; line-height: 1; color: var(--ink-2); white-space: nowrap; }
   .brand-word i { font-style: italic; font-weight: 400; color: var(--brass); }
   .nav { display: flex; gap: 4px; margin-left: auto; }
   .nav-a { font-size: 15px; color: var(--ink-2); padding: 8px 14px; border-radius: 999px; transition: background .2s var(--ease), color .2s var(--ease); }
@@ -540,6 +543,7 @@ const icoTel = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tru
     .brand-mark svg { width: 24px; height: 24px; }
   }
   @media (max-width: 389px) { .hdr-app svg { display: none; } .hdr-app { padding: 0 12px; } }
+  @media (max-width: 359px) { .hdr-solo .brand-desc { display: none; } }
   @media (max-width: 340px) { .hdr-app span { font-size: 12.5px; } .brand-word { font-size: 19px; } }
 
   .app-dlg [hidden] { display: none !important; }
